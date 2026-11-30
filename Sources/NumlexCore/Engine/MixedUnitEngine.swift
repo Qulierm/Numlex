@@ -261,12 +261,8 @@ enum MixedUnitScanner {
             value = raw
         }
         guard value.isFinite else { return nil }
-        // A glued `%` folds into the number: `20%` = 0.2.
-        if end < line.endIndex, line[end] == "%" {
-            value /= 100
-            guard value.isFinite else { return nil }
-            end = line.index(after: end)
-        }
+        // A `%` stays its own token: the parser needs to know that the
+        // number is a share (`200 km + 10%`), not the plain 0.1.
         return (value, end)
     }
 
@@ -700,6 +696,11 @@ enum MixedUnitParser {
             switch t {
             case .number(let v, range: _):
                 q = .plain(v)
+                if case .percent? = peek() {
+                    self.skip()
+                    q = Quantity(value: v / 100, display: Quantity.unitless.display,
+                                 presentation: .percent)
+                }
             case .quantity(let x, range: _):
                 q = x
             case .unit(let u, range: _):
@@ -768,6 +769,12 @@ enum MixedUnitParser {
         }
 
         func tryAdd(_ a: Quantity, _ b: Quantity, negative: Bool) -> Quantity? {
+            // A percent literal added to anything else is a share of it.
+            if b.presentation == .percent, a.presentation != .percent, a.isLinear {
+                let v = a.value * (negative ? 1 - b.value : 1 + b.value)
+                guard v.isFinite else { return nil }
+                return withPresentation(Quantity(value: v, display: a.display), a)
+            }
             let r = negative ? a.subtracted(b) : a.added(b)
             guard case .success(let q) = r else { return nil }
             return withPresentation(q, a, b)
@@ -959,19 +966,17 @@ enum MixedUnitLine {
     /// when no keyword is present). The keyword must be a whole word
     /// surrounded by whitespace (or line start/end).
     static func splitTarget(_ line: String) -> (body: String, target: String?) {
-        let lower = line.lowercased()
-        var best = -1
+        // Searched in the line ITSELF: a lowercased copy can be longer
+        // (`İ`), and its indices do not belong to this string.
+        var best: Range<String.Index>?
         for kw in [" to ", " in ", " as "] {
-            var from = lower.startIndex
-            while let r = lower.range(of: kw, range: from..<lower.endIndex) {
-                best = max(best, line.distance(from: line.startIndex, to: r.lowerBound))
-                from = r.upperBound
-            }
+            guard let r = line.range(of: kw, options: [.caseInsensitive, .backwards]) else { continue }
+            if let b = best, b.lowerBound >= r.lowerBound { continue }
+            best = r
         }
-        guard best >= 0 else { return (line, nil) }
-        let kwStart = line.index(line.startIndex, offsetBy: best)
-        let body = String(line[line.startIndex..<kwStart])
-        let target = String(line[line.index(kwStart, offsetBy: 4)...])
+        guard let best else { return (line, nil) }
+        let body = String(line[line.startIndex..<best.lowerBound])
+        let target = String(line[best.upperBound...])
             .trimmingCharacters(in: .whitespaces)
         guard !target.isEmpty else { return (line, nil) }
         return (body, target)

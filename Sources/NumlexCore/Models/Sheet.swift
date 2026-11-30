@@ -56,7 +56,7 @@ public struct Sheet: Identifiable, Codable, Equatable, Sendable {
         // Normalize: one ID per logical line, only references whose
         // marker really points at a U+FFFC in the content.
         self.lineIDs = (lineIDs.count == content.components(separatedBy: "\n").count)
-            ? lineIDs
+            ? Sheet.uniqueLineIDs(lineIDs)
             : content.components(separatedBy: "\n").map { _ in UUID() }
         self.references = Sheet.sanitizeReferences(references, in: content)
         self.folderID = folderID
@@ -105,7 +105,7 @@ public struct Sheet: Identifiable, Codable, Equatable, Sendable {
         let storedLineIDs = try c.decodeIfPresent([UUID].self, forKey: .lineIDs) ?? []
         let lineCount = content.components(separatedBy: "\n").count
         lineIDs = (storedLineIDs.count == lineCount)
-            ? storedLineIDs
+            ? Sheet.uniqueLineIDs(storedLineIDs)
             : content.components(separatedBy: "\n").map { _ in UUID() }
         let storedRefs = try c.decodeIfPresent([AnswerReference].self, forKey: .references) ?? []
         references = Sheet.sanitizeReferences(storedRefs, in: content)
@@ -117,16 +117,15 @@ public struct Sheet: Identifiable, Codable, Equatable, Sendable {
         // `answerDisplay` key (decode []), a wrong-typed value falls
         // back to [] instead of failing the sheet, and stale/clamped
         // entries are sanitized against the final line table.
-        let storedDisplay: [AnswerDisplayPreference] = (try? c.decodeIfPresent([AnswerDisplayPreference].self, forKey: .answerDisplay)) ?? []
+        let storedDisplay = (try? c.decode(
+            [Attempt<AnswerDisplayPreference>].self, forKey: .answerDisplay))?.compactMap(\.value) ?? []
         answerDisplay = AnswerDisplay.sanitize(storedDisplay, lineIDs: lineIDs)
         // r87: additive and failure-proof — pre-r87 stores carry no
         // `highlights` key (decode []), a wrong-typed value falls back
         // to [] instead of failing the sheet, and a malformed single
         // ENTRY (bad color, missing lineID) drops only that entry.
-        let rawHighlights: [LineHighlightEntry] = (try? c.decodeIfPresent([LineHighlightEntry].self, forKey: .highlights)) ?? []
-        let storedHighlights: [LineHighlightPreference] = rawHighlights.compactMap { entry in
-            entry.color.map { LineHighlightPreference(lineID: entry.lineID, color: $0) }
-        }
+        let storedHighlights = (try? c.decode(
+            [Attempt<LineHighlightPreference>].self, forKey: .highlights))?.compactMap(\.value) ?? []
         highlights = LineHighlightPreference.sanitize(storedHighlights, lineIDs: lineIDs)
     }
 
@@ -145,6 +144,25 @@ public struct Sheet: Identifiable, Codable, Equatable, Sendable {
                 && ns.character(at: r.location) == answerTokenMarkerUTF16
         }
         return kept.sorted { $0.location < $1.location }
+    }
+
+    /// One line, one ID. A document from disk may repeat an ID; the first
+    /// line keeps it (and everything stored under it), the others get a
+    /// fresh one.
+    public static func uniqueLineIDs(_ ids: [UUID]) -> [UUID] {
+        var seen = Set<UUID>()
+        return ids.map { seen.insert($0).inserted ? $0 : UUID() }
+    }
+
+    /// Adds references born from an internal paste. A marker carries
+    /// exactly ONE reference: a pasted token that lands on a marker the
+    /// reconciliation kept for a replaced token supersedes it.
+    public static func registerReferences(_ fresh: [AnswerReference],
+                                          into existing: [AnswerReference],
+                                          content: String) -> [AnswerReference] {
+        let taken = Set(fresh.map(\.location))
+        return sanitizeReferences(existing.filter { !taken.contains($0.location) } + fresh,
+                                  in: content)
     }
 
     // MARK: Automatic titles
@@ -184,6 +202,7 @@ public struct Sheet: Identifiable, Codable, Equatable, Sendable {
             guard !line.isEmpty else { continue }
             if SheetLineAnalysis.parse(line).kind == .heading
                 || line.hasPrefix("//") { continue }
+            guard LineBudget.accepts(line) else { continue }
             if WeatherQuery.parse(line) != nil {
                 let collapsed = line
                     .split(whereSeparator: { $0.isWhitespace })
@@ -292,6 +311,25 @@ public struct SheetExport: Codable, Sendable {
         self.references = references
         self.answerDisplay = answerDisplay
         self.highlights = highlights
+    }
+
+    /// The text is the document; everything else is metadata about it.
+    /// A file without its text is not a sheet, but one unreadable piece of
+    /// metadata (a highlight color from a newer version, say) costs only
+    /// itself.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        func each<T: Decodable>(_ key: CodingKeys) -> [T]? {
+            (try? c.decode([Attempt<T>].self, forKey: key))?.compactMap(\.value)
+        }
+        title = try c.decode(String.self, forKey: .title)
+        content = try c.decode(String.self, forKey: .content)
+        isTitleCustom = try? c.decode(Bool.self, forKey: .isTitleCustom)
+        // Positional: a partial ID table would name the wrong lines.
+        lineIDs = try? c.decode([UUID].self, forKey: .lineIDs)
+        references = each(.references)
+        answerDisplay = each(.answerDisplay)
+        highlights = each(.highlights)
     }
 
     /// The portable `.nlx` snapshot of one concrete sheet. App-local folder

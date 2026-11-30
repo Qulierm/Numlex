@@ -87,6 +87,11 @@ enum WorkCalendarLane {
               let amount = Double(numberText.replacingOccurrences(of: ",", with: "")),
               amount.isFinite else { return .error("Invalid work rate") }
         // `/workday` (or `per workday`).
+        // The input pass spaces the slash (`$500 / workday`), like every
+        // other money rate.
+        if rest.hasPrefix("/") {
+            rest = "/" + rest.dropFirst().trimmingCharacters(in: .whitespaces)
+        }
         let lowered = rest.lowercased()
         var consumedPer = false
         for per in ["/workday", "/workdays", "per workday", "per workdays",
@@ -128,7 +133,7 @@ enum WorkCalendarLane {
         guard let (count, unit) = parseCountMaybe(right), countAliases.contains(unit) else {
             return nil
         }
-        guard abs(count - count.rounded()) < 1e-9, count <= 100_000 else {
+        guard abs(count - count.rounded()) < 1e-9, abs(count) <= 100_000 else {
             return .error("Invalid workday count")
         }
         guard let date = parseDate(split.left, temporal: temporal) else { return nil }

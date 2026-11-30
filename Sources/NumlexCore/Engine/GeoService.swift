@@ -160,7 +160,15 @@ public actor GeoRefresher {
     /// snapshot; failure returns the stale last-good snapshot (or nil
     /// when the place was never cached) and never overwrites it.
     public func refresh(displayPlace: String, placeKey: String) async -> GeoSnapshot? {
-        if let t = inFlight[placeKey]?.task { return await t.value }
+        // A shared flight cancelled by the caller that started it says
+        // nothing about this query: whoever still wants it starts over.
+        while let flight = inFlight[placeKey] {
+            let shared = await flight.task.value
+            guard flight.task.isCancelled, !Task.isCancelled else { return shared }
+            if inFlight[placeKey]?.token == flight.token {
+                inFlight.removeValue(forKey: placeKey)
+            }
+        }
         let token = UUID()
         let child = Task<GeoSnapshot?, Never> {
             await self.fetchAndStore(displayPlace: displayPlace, placeKey: placeKey)
@@ -189,7 +197,7 @@ public actor GeoRefresher {
     // MARK: Internals
 
     private func fetchAndStore(displayPlace: String, placeKey: String) async -> GeoSnapshot? {
-        await acquireSlot()
+        guard await acquireSlot() else { return cache[placeKey] }
         defer { releaseSlot() }
         // A fetch cancelled before (or during) the network run installs
         // nothing: the caller keeps the pre-fetch last-good value.
@@ -216,10 +224,12 @@ public actor GeoRefresher {
         return snap.isValid ? snap : nil
     }
 
-    private func acquireSlot() async {
+    /// False when the wait ended by cancellation: the caller then holds
+    /// no slot and must not release one.
+    private func acquireSlot() async -> Bool {
         if running < Self.maxConcurrentFetches {
             running += 1
-            return
+            return true
         }
         let id = UUID()
         await withTaskCancellationHandler {
@@ -229,7 +239,7 @@ public actor GeoRefresher {
         } onCancel: {
             Task { await self.cancelWaiter(id) }
         }
-        if cancelledWaiters.remove(id) != nil { return }
+        return cancelledWaiters.remove(id) == nil
     }
 
     private func releaseSlot() {

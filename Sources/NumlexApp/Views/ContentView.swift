@@ -30,7 +30,11 @@ struct ContentView: View {
     @State private var topOffset: CGFloat = 0
     @State private var metrics = LineMetrics(lines: [])
     @State private var editorBridge: NotebookEditorCoordinator?
+    /// The window this view lives in (see `CommandWindows`).
+    @State private var commandWindow = CommandWindowBox()
+    private var ownsMenuCommands: Bool { CommandWindows.owns(commandWindow.window) }
     @State private var showImport = false
+    @State private var importFailed = false
     @State private var showExport = false
     /// Session-only export/print options and the frozen presentation.
     @State private var exportPresentation: ExportPresentation?
@@ -795,16 +799,33 @@ struct ContentView: View {
             // highlight the new one.
             hoveredSourceID = nil
         }
-        .onReceive(NotificationCenter.default.publisher(for: .newSheet)) { _ in model.newSheet() }
-        .onReceive(NotificationCenter.default.publisher(for: .importSheet)) { _ in showImport = true }
-        .onReceive(NotificationCenter.default.publisher(for: .exportSheet)) { _ in showExport = true }
+        // Every window receives every menu command; exactly one answers.
+        .background(CommandWindowReader(box: commandWindow))
+        .modifier(StoreIssueAlert(model: model))
+        .modifier(ImportFailureAlert(isPresented: $importFailed, language: model.settings.language))
+        .modifier(RateRefreshTriggers(model: model))
+        .onReceive(NotificationCenter.default.publisher(for: .newSheet)) { _ in
+            guard ownsMenuCommands else { return }
+            model.newSheet()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .importSheet)) { _ in
+            guard ownsMenuCommands else { return }
+            showImport = true
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .exportSheet)) { _ in
+            guard ownsMenuCommands else { return }
+            showExport = true
+        }
         .onReceive(NotificationCenter.default.publisher(for: .exportSheetPDF)) { _ in
+            guard ownsMenuCommands else { return }
             presentExport(.pdf)
         }
         .onReceive(NotificationCenter.default.publisher(for: .printSheet)) { _ in
+            guard ownsMenuCommands else { return }
             presentExport(.print)
         }
-        .modifier(SubtotalCommandReceiver(handler: handleAddSubtotal,
+        .modifier(SubtotalCommandReceiver(isOwner: { ownsMenuCommands },
+                                          handler: handleAddSubtotal,
                                           onRecalculate: { model.recalculateDynamicValues() }))
         .sheet(item: $exportPresentation) { presentation in
             ExportDialogView(
@@ -830,6 +851,7 @@ struct ContentView: View {
         // row animation is driven by the sheet-ID list change, so this and
         // the context-menu deletion animate identically.
         .onReceive(NotificationCenter.default.publisher(for: .deleteSheet)) { _ in
+            guard ownsMenuCommands else { return }
             model.deleteSelected()
         }
         // r87: Format > Highlight — every logical line intersecting
@@ -838,13 +860,18 @@ struct ContentView: View {
         // bridge is sheet-ID guarded; a stale/missing bridge is a
         // no-op. Selection, caret, focus and scroll are untouched.
         .onReceive(NotificationCenter.default.publisher(for: .applyHighlight)) { note in
+            guard ownsMenuCommands else { return }
             handleHighlightNotification(note)
         }
         .fileImporter(isPresented: $showImport, allowedContentTypes: [.nlx, .json], allowsMultipleSelection: false) { result in
-            if case .success(let urls) = result, let url = urls.first {
+            guard case .success(let urls) = result else {
+                importFailed = true
+                return
+            }
+            if let url = urls.first {
                 let accessing = url.startAccessingSecurityScopedResource()
                 defer { if accessing { url.stopAccessingSecurityScopedResource() } }
-                model.importSheet(from: url)
+                importFailed = !model.importSheet(from: url)
             }
         }
         .fileExporter(isPresented: $showExport, document: NLXDocument(model: model), contentType: .nlx, defaultFilename: SheetExport.suggestedFilename(for: model.selectedSheet?.title ?? "Sheet")) { result in
@@ -1702,19 +1729,20 @@ private func applyNoSeparatorChrome(to window: NSWindow) {    // The horizontal 
 /// Package 7: the ONE modifier that receives both subtotal commands —
 /// extracting them keeps the main body inside the type-checker budget.
 private struct SubtotalCommandReceiver: ViewModifier {
+    let isOwner: () -> Bool
     let handler: (Bool) -> Void
     let onRecalculate: () -> Void
 
     func body(content: Content) -> some View {
         content
             .onReceive(NotificationCenter.default.publisher(for: .addSubtotal)) { _ in
-                handler(false)
+                if isOwner() { handler(false) }
             }
             .onReceive(NotificationCenter.default.publisher(for: .addGrandTotal)) { _ in
-                handler(true)
+                if isOwner() { handler(true) }
             }
             .onReceive(NotificationCenter.default.publisher(for: .recalculateDynamic)) { _ in
-                onRecalculate()
+                if isOwner() { onRecalculate() }
             }
     }
 }

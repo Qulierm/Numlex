@@ -89,9 +89,7 @@ public enum LocalUnitConversion {
             case (3, 0, 0, 0, 0): return .volume
             case (2, 0, 0, 0, 0): return .area
             case (1, 0, -1, 0, 0): return .speed
-            // Acceleration uses the catalog's L²/T² vector (the
-            // m-per-s2 / ft-per-s2 / standard-gravity atom family).
-            case (2, 0, -2, 0, 0): return .acceleration
+            case (1, 0, -2, 0, 0): return .acceleration
             case (-1, 1, -2, 0, 0): return .pressure
             default: return nil
             }

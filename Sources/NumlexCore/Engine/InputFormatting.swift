@@ -78,18 +78,50 @@ public enum InputFormatting {
         context: NumberFormatContext = .legacy
     ) -> (text: String, map: [Int])? {
         guard !line.isEmpty else { return nil }
+        // Comments, titles, headings, dividers and tag-only rows are the
+        // user's own prose: the evaluator never reads them, so the pass
+        // never rewrites them (`// 2026 budget` must stay a title).
+        switch SheetLineAnalysis.parse(line).kind {
+        case .expression, .totalCommand: break
+        case .blank, .heading, .commentTitle, .comment, .divider, .tagOnly: return nil
+        }
+        guard LineBudget.accepts(line) else { return nil }
+        // An ISO date-time is one literal, not a subtraction. It is only
+        // recognizable once its `T` arrives, so the spacing and grouping
+        // the pass applied to the prefix are undone here.
+        if let iso = restoredISODateTime(line, context: context) {
+            return iso.text == line ? nil : iso
+        }
+        let envBefore = env
+        let now = Date()
+        let calendar = Calendar.current
+        // What the sheet would do with the line: the same tag-stripped
+        // projection, the same sheet commands (`total last 1000` is a
+        // command, `total last 1,000` is not), the same evaluation.
+        func meaning(_ text: String) -> Meaning {
+            let analysis = SheetLineAnalysis.parse(text)
+            let body = analysis.evaluationProjection
+            var scratch = envBefore
+            return Meaning(
+                kind: analysis.kind,
+                tags: analysis.tags.map(\.key),
+                total: InlineTotal.parse(body, env: envBefore),
+                aggregate: SheetAggregateCommand.parse(body, env: envBefore, context: context),
+                tagAggregate: TagAggregateLane.parse(analysis)?.kind,
+                result: evalLineTyped(body, env: &scratch, rates: rates,
+                                      decimalPlaces: decimalPlaces, now: now,
+                                      calendar: calendar, context: context))
+        }
+        // Also records an assignment for the LATER lines (legacy parity).
+        let result = evalLineTyped(line, env: &env, rates: rates, decimalPlaces: decimalPlaces,
+                                   now: now, calendar: calendar, context: context)
         var kind: PassKind = .none
         var groupable = false
-        if NotebookFormatting.isNaturalShape(line, env: env) {
+        if NotebookFormatting.isNaturalShape(line, env: envBefore) {
             kind = .natural
             groupable = true
-            // Record the assignment for the later lines (legacy parity).
-            _ = evalLineTyped(line, env: &env, rates: rates, decimalPlaces: decimalPlaces,
-                              now: Date(), calendar: Calendar.current, context: context)
-        } else if let res = evalLineTyped(line, env: &env, rates: rates, decimalPlaces: decimalPlaces,
-                                          now: Date(), calendar: Calendar.current,
-                                          context: context) {
-                switch res {
+        } else if let result {
+                switch result {
                 case .number(let v, _, _, _): kind = .math; groupable = v.isFinite
                 case .variable: kind = .math; groupable = true
                 case .variableInt, .integer:
@@ -104,46 +136,161 @@ public enum InputFormatting {
         }
         guard kind != .none else { return nil }
 
-        // Stage 1: 1:1 glyph substitutions (core order preserved).
+        // Stage 1: 1:1 glyph substitutions (core order preserved). The
+        // QuickOperators deliberately change the meaning, so everything
+        // after this stage is measured against ITS output.
         var chars = Array(line.utf16)
         applyGlyphs(&chars, prefs: prefs)
-        var text = String(utf16CodeUnits: chars, count: chars.count)
+        let base = String(utf16CodeUnits: chars, count: chars.count)
+        // Only a line the pass wants to rewrite pays for the comparison.
+        lazy var baseMeaning = meaning(base)
+        var text = base
         var map = Array(0...chars.count)
+
+        // Stages 2 and 3 are presentation. Each is applied only when the
+        // rewritten line still MEANS the same thing.
+        func keepsMeaning(_ candidate: String, regrouped: Bool) -> Bool {
+            let changed = meaning(candidate)
+            // The spacing pass may complete a line that means nothing yet
+            // (it is being typed), but it never turns one proven meaning
+            // into another, never breaks a tag, and digits only move in a
+            // line that is proven.
+            guard changed.tags == baseMeaning.tags else { return false }
+            if baseMeaning.isProven {
+                guard changed == baseMeaning else { return false }
+            } else if regrouped {
+                return false
+            }
+            // The pass runs over the whole document on every keystroke: a
+            // result it would rewrite again keeps mutating while the user
+            // types somewhere else (`max(1,000,2000)` -> `max(10,002,000)`).
+            var again = candidate
+            if prefs.padOperators {
+                again = spaced(again, kind: kind, prefs: prefs, env: envBefore).text
+            }
+            if let g = grouped(again, prefs: prefs, context: context, groupable: groupable) {
+                again = g.text
+            }
+            return again == candidate || (!regrouped && strippingGroups(again, context: context)
+                == strippingGroups(candidate, context: context))
+        }
 
         // Stage 2: spacing, only when the user wants it.
         if prefs.padOperators {
-            switch kind {
-            case .natural, .money:
-                let r = NotebookFormatting.naturalOperatorCanonical(text, replaceStar: prefs.replaceAsterisk)
-                if r.text != text { text = r.text; map = r.map }
-            case .math, .none:
-                let canon = NotebookFormatting.canonicalMathText(text, replaceStar: prefs.replaceAsterisk)
-                if canon != text {
-                    text = canon
-                    map = NotebookFormatting.insertionMap(from: String(line), to: canon)
-                }
+            let r = spaced(text, kind: kind, prefs: prefs, env: envBefore)
+            if r.text != text, keepsMeaning(r.text, regrouped: false) {
+                text = r.text
+                map = r.map
             }
         }
 
         // Stage 3: thousand separators on computed lines only. The
         // grouping stage maps ITS input (the text after the spacing
-        // pass); compose with the accumulated map when the spacing
-        // pass moved anything.
-        let groupOn = context.legacy ? prefs.groupNumbers : context.displayGrouping
-        if groupOn && groupable, let (grouped, gmap) = groupDigits(Array(text.utf16), context: context) {
-            text = String(utf16CodeUnits: grouped, count: grouped.count)
-            if prefs.padOperators {
-                map = map.indices.map { gmap[map[$0]] }
-            } else {
-                map = gmap
-            }
+        // pass); compose with the accumulated map.
+        if let g = grouped(text, prefs: prefs, context: context, groupable: groupable),
+           keepsMeaning(g.text, regrouped: true) {
+            map = map.map { g.map[$0] }
+            text = g.text
         }
 
         guard text != line else { return nil }
         return (text, map)
     }
 
+    /// Stage 2 for one line. Names the sheet already declares keep their
+    /// operand reading (`a-1`); every other word keeps its own signs.
+    private static func spaced(_ text: String, kind: PassKind, prefs: InputPreferences,
+                               env: TypedEnv) -> (text: String, map: [Int]) {
+        let isDeclared: (String) -> Bool = { env.entry(display: $0) != nil }
+        switch kind {
+        case .natural, .money:
+            return NotebookFormatting.naturalOperatorCanonical(
+                text, replaceStar: prefs.replaceAsterisk, isDeclared: isDeclared)
+        case .math, .none:
+            let canon = NotebookFormatting.canonicalMathText(
+                text, replaceStar: prefs.replaceAsterisk, isDeclared: isDeclared)
+            return (canon, NotebookFormatting.insertionMap(from: text, to: canon))
+        }
+    }
+
+    /// Stage 3 for one line (nil when grouping is off or changes nothing).
+    private static func grouped(_ text: String, prefs: InputPreferences,
+                                context: NumberFormatContext,
+                                groupable: Bool) -> (text: String, map: [Int])? {
+        let on = context.legacy ? prefs.groupNumbers : context.displayGrouping
+        guard on, groupable,
+              let (chars, map) = groupDigits(Array(text.utf16), context: context) else { return nil }
+        return (String(utf16CodeUnits: chars, count: chars.count), map)
+    }
+
+    /// The text without grouping separators: two spellings that differ
+    /// only in grouping are the same spacing result.
+    private static func strippingGroups(_ text: String, context: NumberFormatContext) -> String {
+        let separator = context.groupingSeparator
+        return separator.isEmpty ? text : text.replacingOccurrences(of: separator, with: "")
+    }
+
+    /// `2,019 - 04 - 01T15:30` (what the pass made of the prefix before
+    /// the `T` arrived) back to `2019-04-01T15:30`. Returns the line
+    /// itself when it already is the compact literal, nil when the line
+    /// does not start with an ISO date-time.
+    private static func restoredISODateTime(_ line: String, context: NumberFormatContext)
+        -> (text: String, map: [Int])? {
+        let c = Array(line.utf16)
+        let separators = Set((context.legacy ? [","] : [context.groupingSeparator]
+            + context.inputGroupingSeparators).compactMap { $0.utf16.first })
+        var keep = [Bool](repeating: true, count: c.count)
+        var i = 0
+        while i < c.count, c[i] == 0x20 || c[i] == 0x09 { i += 1 }
+        func digits(_ n: Int, groupAfterFirst: Bool = false) -> Bool {
+            for k in 0..<n {
+                if groupAfterFirst, k == 1, i < c.count, separators.contains(c[i]) {
+                    keep[i] = false
+                    i += 1
+                }
+                guard i < c.count, isDigit16(c[i]) else { return false }
+                i += 1
+            }
+            return true
+        }
+        func dash() -> Bool {
+            if i < c.count, c[i] == 0x20 { keep[i] = false; i += 1 }
+            guard i < c.count, c[i] == 0x2D else { return false }
+            i += 1
+            if i < c.count, c[i] == 0x20 { keep[i] = false; i += 1 }
+            return true
+        }
+        guard digits(4, groupAfterFirst: true), dash(), digits(2), dash(), digits(2),
+              i < c.count, c[i] == 0x54 || c[i] == 0x74 else { return nil }
+        if i + 1 < c.count, !isDigit16(c[i + 1]) { return nil }
+        var out: [unichar] = []
+        var map = [0]
+        for (k, unit) in c.enumerated() {
+            if keep[k] { out.append(unit) }
+            map.append(out.count)
+        }
+        return (String(utf16CodeUnits: out, count: out.count), map)
+    }
+
     private enum PassKind { case none, natural, math, money }
+
+    /// Everything the sheet reads from one line.
+    private struct Meaning: Equatable {
+        let kind: SheetLineKind
+        let tags: [String]
+        let total: InlineTotalCommand?
+        let aggregate: SheetAggregateCommand?
+        let tagAggregate: TagAggregateKind?
+        let result: LineResult?
+
+        var isProven: Bool {
+            if total != nil || aggregate != nil || tagAggregate != nil { return true }
+            switch result {
+            case .none, .skip, .error: return false
+            default: return true
+            }
+        }
+    }
 
     // MARK: - Stage 1: glyph substitutions (1:1)
 
@@ -249,6 +396,17 @@ public enum InputFormatting {
             decimalGuard = context.decimalComma ? 0x2C : 0x2E
         }
         let n = c.count
+        // Inside a call whose arguments are separated by the very glyph
+        // that groups digits, a typed separator is ALWAYS an argument
+        // boundary: `max(1000,2000)` has two arguments, and neither
+        // inserting nor merging groups there can keep that readable.
+        let callDepth: [Int] = {
+            guard context.argumentSeparator.utf16.first == insSep else { return [] }
+            let line = String(utf16CodeUnits: c, count: c.count)
+            let depth = FunctionCalls.context(line).depth
+            return zip(line, depth).flatMap { ch, d in Array(repeating: d, count: ch.utf16.count) }
+        }()
+        func insideCall(_ k: Int) -> Bool { callDepth.indices.contains(k) && callDepth[k] > 0 }
         // Detect the edit regions: each replaces a pre range with a
         // regrouped digit string (same digits, new comma placement).
         struct Edit { var start: Int; var end: Int; var post: [unichar] }
@@ -259,6 +417,7 @@ public enum InputFormatting {
             let a = i
             while i < n, isDigit16(c[i]) { i += 1 }
             let b = i
+            if insideCall(a) { continue }
             let prev = a > 0 ? c[a - 1] : 0
             // Identifier/exponent/fraction guards apply to the run itself.
             if isIdentChar16(prev) || prev == 0x65 || prev == 0x45 || prev == decimalGuard { continue }

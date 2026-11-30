@@ -126,7 +126,9 @@ public enum IntLiteral {
             }
             guard d < radix else { return nil }
             // Overflow-checked accumulation.
-            guard value <= Int64.max / Int64(radix)
+            // Strictly below the quotient any digit fits; AT the quotient
+            // only the digits up to the remainder do (`…5807`, not `…5808`).
+            guard value < Int64.max / Int64(radix)
                     || (value == Int64.max / Int64(radix)
                         && Int64(d) <= Int64.max % Int64(radix)) else {
                 return nil
@@ -144,28 +146,11 @@ public enum IntLiteral {
     /// added (the canonical form is compact).
     public static func format(_ v: Int64, radix: Int) -> String {
         let sign = v < 0 ? "-" : ""
-        let mag: Int64
-        if v == Int64.min {
-            // |Int64.min| overflows: render the magnitude by folding.
-            var digits: [Character] = []
-            var x = UInt64(bitPattern: v)
-            let r = UInt64(radix)
-            repeat {
-                let d = x / r
-                let rem = x % r
-                digits.append(char(rem))
-                x = d
-            } while x > 0
-            return sign + digits.reversed().map(String.init).joined()
-        } else {
-            // Sign was extracted above; the magnitude must be
-            // positive (Int64.min handled in the fold path).
-            mag = v < 0 ? -v : v
-        }
-        let r = Int64(radix)
-        guard r >= 2 else { return sign + "\(v)" }
+        // The UNSIGNED magnitude: |Int64.min| is not an Int64.
+        guard radix >= 2 else { return "\(v)" }
+        let r = UInt64(radix)
         var digits: [Character] = []
-        var x = mag
+        var x = v.magnitude
         repeat {
             let d = x % r
             digits.append(char(d))
@@ -184,16 +169,14 @@ public enum IntLiteral {
     /// documented no-ops on re-input). No compact notation, no
     /// decimals: base answers copy exactly what they show.
     public static func formatDecimal(_ v: Int64, context: NumberFormatContext) -> String {
-        let sign = v == Int64.min ? "-" : (v < 0 ? "-" : "")
-        let mag = v == Int64.min
-            ? String(UInt64(bitPattern: v))
-            : String(v.magnitude)
+        let sign = v < 0 ? "-" : ""
+        let mag = String(v.magnitude)
         let sep: Character
-        if context.decimalComma {
+        if context.decimalComma, let glyph = context.groupingSeparator.unicodeScalars.first {
             // The decimal-comma grouping glyph: NBSP or plain space
             // presets stay their documented no-op characters; a dot
             // grouping in comma mode is the Eastern preset's `.`.
-            sep = Character(context.groupingSeparator.unicodeScalars.first!)
+            sep = Character(glyph)
         } else {
             sep = ","
         }
@@ -206,11 +189,7 @@ public enum IntLiteral {
         return sign + grouped
     }
 
-    private static func char(_ d: Int64) -> Character {
-        if d < 10 { return Character(UnicodeScalar(UInt8(d) + 48)) }
-        // A–F uppercase per the canonical presentation contract.
-        return Character(UnicodeScalar(UInt8(d - 10) + 65))
-    }
+    /// A–F uppercase per the canonical presentation contract.
     private static func char(_ d: UInt64) -> Character {
         if d < 10 { return Character(UnicodeScalar(UInt8(d) + 48)) }
         return Character(UnicodeScalar(UInt8(d - 10) + 65))

@@ -94,8 +94,8 @@ public enum ExportSnapshotBuilder {
         // Token resolution by document offset.
         var tokenByOffset: [Int: TokenResolution] = [:]
         for t in tokenResolutions { tokenByOffset[t.location] = t }
-        let highlightByID = Dictionary(uniqueKeysWithValues:
-            context.highlights.map { ($0.lineID, $0.color) })
+        let highlightByID = Dictionary(
+            context.highlights.map { ($0.lineID, $0.color) }, uniquingKeysWith: { first, _ in first })
         let displayByID = Dictionary(uniqueKeysWithValues:
             AnswerDisplay.sanitize(context.answerDisplay, lineIDs: context.lineIDs)
                 .map { ($0.lineID, $0) })
@@ -149,7 +149,8 @@ public enum ExportSnapshotBuilder {
             let tokens: [ExportToken] = options.hideComments && isComment
                 ? []
                 : tokens(inLine: index, lines: lines, docOffsets: docOffsets,
-                         stripPrefix: stripPrefix, tokenByOffset: tokenByOffset)
+                         stripPrefix: stripPrefix, tokenByOffset: tokenByOffset,
+                         language: context.language)
             let isInlineTotal = result.isTotal
             if !(displayText.isEmpty && answer == nil && !isInlineTotal) {
                 hasPrintableContent = true
@@ -264,7 +265,8 @@ public enum ExportSnapshotBuilder {
     /// never a marker) with the live capsule labels.
     static func tokens(inLine index: Int, lines: [String], docOffsets: [Int],
                        stripPrefix: Int,
-                       tokenByOffset: [Int: TokenResolution]) -> [ExportToken] {
+                       tokenByOffset: [Int: TokenResolution],
+                       language: AppLanguage) -> [ExportToken] {
         guard lines.indices.contains(index), docOffsets.indices.contains(index) else {
             return []
         }
@@ -291,7 +293,8 @@ public enum ExportSnapshotBuilder {
                     case .activeCoordinate(_, _, _, let display):
                         label = display; active = true
                     case .broken(let lineNumber):
-                        label = "Line \(lineNumber)"; active = false
+                        label = AnswerDisplay.brokenTokenLabel(line: lineNumber, language: language)
+                        active = false
                     }
                     out.append(ExportToken(offset: max(p - stripPrefix, 0),
                                            label: label, active: active))
@@ -309,16 +312,10 @@ public enum ExportSnapshotBuilder {
     static func answerText(for result: LineResult, places: Int,
                            notation: NumberNotation?,
                            context: ExportPresentationContext) -> String? {
-        if case .error(let message) = result {
-            if WeatherQuery.isUnavailableMessage(message) {
-                return L10n.t("weatherUnavailable", language: context.language)
-            }
-            if GeoQueryParse.isUnavailableMessage(message) {
-                return L10n.t("locationUnavailable", language: context.language)
-            }
-            if message == "Rates unavailable" { return "Rates unavailable" }
-            return nil
+        if let status = AnswerDisplay.statusText(for: result, language: context.language) {
+            return status
         }
+        if case .error = result { return nil }
         return AnswerDisplay.displayText(for: result,
                                          decimalPlaces: places,
                                          context: context.numberContext,

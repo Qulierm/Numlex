@@ -13,7 +13,7 @@ private extension DimensionVector {
     static let T2 = DimensionVector(t: -2)
     static let T3 = DimensionVector(t: -3)
     static let LT = DimensionVector(l: 1, t: -1)
-    static let L2T2 = DimensionVector(l: 2, t: -2)
+    static let LT2 = DimensionVector(l: 1, t: -2)
     static let MLT2 = DimensionVector(l: 1, m: 1, t: -2)
     static let ML2T2 = DimensionVector(l: 2, m: 1, t: -2)
     static let MPerLT2 = DimensionVector(l: -1, m: 1, t: -2)
@@ -91,14 +91,14 @@ extension UnitCatalog {
 
         // MARK: Density (base kg/m³) — r84: the cooking-density lane
         // (`200 g of flour to ml`) converts through these units.
-        let densityVec = DimensionVector(l: 3, m: 1, t: -3)
+        let densityVec = DimensionVector(l: -3, m: 1)
         lin("density-kg-m3", densityVec, 1, "kg/m³",
             ["kg/m³", "kg/m3", "kilogram per cubic meter"], [], family: .density)
         lin("density-g-l", densityVec, 1, "g/L",
             ["g/L", "g/l", "gram per liter"], [], family: .density)
         lin("density-g-cm3", densityVec, 1000, "g/cm³",
             ["g/cm³", "g/cm3", "g/mL", "g/ml", "gram per milliliter"], [], family: .density)
-        lin("density-lb-ft3", densityVec, 16.018463, "lb/ft³",
+        lin("density-lb-ft3", densityVec, 0.45359237 / 0.028316846592, "lb/ft³",
             ["lb/ft³", "lb/ft3", "pound per cubic foot"], [], family: .density)
 
         // Typographic point — the label is qualified so it never
@@ -278,13 +278,13 @@ extension UnitCatalog {
             ["Mach", "standard mach", "mach number"], [])
 
         // MARK: Acceleration (base m/s²)
-        lin("m-per-s2", .L2T2, 1, "m/s²",
+        lin("m-per-s2", .LT2, 1, "m/s²",
             ["m/s²", "m/s2", "meters per second squared"], ["k", "K"])
-        lin("ft-per-s2", .L2T2, 0.3048, "ft/s²",
+        lin("ft-per-s2", .LT2, 0.3048, "ft/s²",
             ["ft/s²", "ft/s2", "feet per second squared"], [])
-        lin("standard-gravity", .L2T2, 9.80665, "g₀",
+        lin("standard-gravity", .LT2, 9.80665, "g₀",
             ["standard gravity", "g0", "gn", "gravity", "g-force", "gforce"], [])
-        lin("km-per-h-s", .L2T2, 1.0 / 3.6, "km/h/s",
+        lin("km-per-h-s", .LT2, 1.0 / 3.6, "km/h/s",
             ["km/h/s", "kph/s", "kilometers per hour per second"], [])
 
         // MARK: Angle (dimensionless, family angle; base rad)
@@ -441,9 +441,9 @@ extension UnitCatalog {
             ["MiB", "mebibyte", "mebibytes"], [], family: .data)
         lin("gibibyte", .zero, 8_589_934_592, "GiB",
             ["GiB", "gibibyte", "gibibytes"], [], family: .data)
-        lin("tebibyte", .zero, 1_099_511_627_776, "TiB",
+        lin("tebibyte", .zero, 8_796_093_022_208, "TiB",
             ["TiB", "tebibyte", "tebibytes"], [], family: .data)
-        lin("pebibyte", .zero, 1_125_899_906_842_624, "PiB",
+        lin("pebibyte", .zero, 9_007_199_254_740_992, "PiB",
             ["PiB", "pebibyte", "pebibytes"], [], family: .data)
         lin("kibibit", .zero, 1024, "Kib",
             ["Kib", "kibibit", "kibibits"], [], family: .data)
@@ -621,7 +621,7 @@ extension UnitCatalog {
         lin("sievert", .ML2T2, 1, "Sv",
             ["Sv", "sievert", "sieverts"],
             ["m", "k", "K", "M"], family: .doseEquivalent)
-        lin("rem", .ML2T2, 0.001, "rem",
+        lin("rem", .ML2T2, 0.01, "rem",
             ["rem", "rems"], [], family: .doseEquivalent)
 
         // MARK: Currency (fiat codes; live rates). The code stays the

@@ -552,9 +552,8 @@ enum FinancialPhraseLane {
     /// for strictness (a money operand never contains these words).
     static func splitAtTail(_ body: String)
         -> (operand: String, offset: Int, tail: String)? {
-        let lower = body.lowercased()
         for keyword in [" after ", " for "] {
-            guard let range = lower.range(of: keyword) else { continue }
+            guard let range = body.range(of: keyword, options: .caseInsensitive) else { continue }
             let rawOperand = String(body[body.startIndex..<range.lowerBound])
             let operand = rawOperand.trimmingCharacters(in: .whitespaces)
             let leading = rawOperand.prefix { $0 == " " || $0 == "\t" }.count
@@ -590,10 +589,15 @@ enum FinancialPhraseLane {
             text = text.replacingOccurrences(of: ",", with: ".")
         } else {
             text = text.replacingOccurrences(of: ",", with: "")
+            if !context.legacy {
+                for glyph in [context.groupingSeparator] + context.inputGroupingSeparators
+                where !glyph.isEmpty { text = text.replacingOccurrences(of: glyph, with: "") }
+            }
         }
-        guard text.range(of: #"^[+-]?(\d+(\.\d*)?|\.\d+)$"#,
-                         options: .regularExpression) != nil else { return nil }
-        return Double(text)
+        guard text.range(of: #"^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$"#,
+                         options: .regularExpression) != nil,
+              let value = Double(text), value.isFinite else { return nil }
+        return value
     }
 
     /// The public entry used by `evalLineTyped` (fixed parameter order).

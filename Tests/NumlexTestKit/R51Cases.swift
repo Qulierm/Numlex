@@ -375,12 +375,12 @@ public let r51Cases: [EngineCase] = [
 
     EngineCase("r51-rendered-rows-match-copy-text") {
         // The same effective-decimals input feeds both the row string
-        // and Copy Answer, so they cannot drift. An override above the
-        // global shows the AVAILABLE engine-rounded value (no phantom
-        // precision); an override below it trims.
+        // and Copy Answer, so they cannot drift. The engine keeps
+        // full precision whatever the global setting, so an override above
+        // the global shows the real further digits; one below it trims.
         let rows = r51Results("1 / 3\nx = 10 / 4", decimalPlaces: 2)
-        try expectEqual(AnswerDisplay.text(for: rows[0], decimalPlaces: 4), "0.33",
-                        "no phantom precision above engine rounding")
+        try expectEqual(AnswerDisplay.text(for: rows[0], decimalPlaces: 4), "0.3333",
+                        "the override shows real digits")
         try expectEqual(AnswerDisplay.text(for: rows[1], decimalPlaces: 2), "2.5",
                         "assignment value only")
         let wide = r51Results("1 / 3", decimalPlaces: 6)

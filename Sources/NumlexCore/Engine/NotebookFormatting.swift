@@ -70,6 +70,10 @@ public enum NotebookFormatting {
         let lines = content.components(separatedBy: "\n")
         var out: [String] = []
         for line in lines {
+            guard LineBudget.accepts(line) else {
+                out.append(line)
+                continue
+            }
             if isNaturalShape(line, env: env) {
                 // Advance the shared top-down environment exactly like
                 // the evaluator: a natural assignment records its name
@@ -225,6 +229,16 @@ public enum NotebookFormatting {
     /// the returned map is monotone and exact for caret/selection and
     /// marker remapping.
     public static func naturalOperatorCanonical(_ line: String, replaceStar: Bool = true) -> (text: String, map: [Int]) {
+        naturalOperatorCanonical(line, replaceStar: replaceStar, isDeclared: nil)
+    }
+
+    /// `isDeclared` (the input pipeline) additionally preserves the typed
+    /// form of signs and slashes that belong to ONE word: exponents,
+    /// compound units, hyphenated unit names and zone offsets. nil keeps
+    /// the legacy pass exactly.
+    static func naturalOperatorCanonical(_ line: String, replaceStar: Bool,
+                                         isDeclared: ((String) -> Bool)?)
+        -> (text: String, map: [Int]) {
         let ns = line as NSString
         let n = ns.length
         guard n > 0 else { return (line, [0]) }
@@ -292,7 +306,8 @@ public enum NotebookFormatting {
             // `*` is the ASCII multiplication in natural lines: the same
             // binary rule as `×`, emitted as `×`.
             let op: unichar? = (ch == 0x2A) ? 0x00D7 : (opSet.contains(ch) ? ch : nil)
-            if let op, binary(op, at: i) {
+            if let op, binary(op, at: i),
+               isDeclared.map({ !belongsToWord(c, at: i, isDeclared: $0) }) ?? true {
                 // Left: exactly one space (drop any run, add one).
                 while let last = out.last, last == 0x20 { out.removeLast() }
                 if !out.isEmpty { out.append(0x20) }
@@ -328,6 +343,11 @@ public enum NotebookFormatting {
     /// type-level rules). Idempotent: already-canonical input comes back
     /// unchanged.
     public static func canonicalMathText(_ input: String, replaceStar: Bool = true) -> String {
+        canonicalMathText(input, replaceStar: replaceStar, isDeclared: nil)
+    }
+
+    static func canonicalMathText(_ input: String, replaceStar: Bool,
+                                  isDeclared: ((String) -> Bool)?) -> String {
         // Preserve leading indentation verbatim.
         var prefix = ""
         var i = input.startIndex
@@ -341,7 +361,8 @@ public enum NotebookFormatting {
         if replaceStar { s = s.replacingOccurrences(of: "*", with: "×") }
         s = s.replacingOccurrences(of: " {2,}", with: " ", options: .regularExpression)
         s = s.replacingOccurrences(of: "\t", with: " ")
-        return prefix + reemit(scan(s, replaceStar: replaceStar), replaceStar: replaceStar)
+        return prefix + reemit(scan(s, replaceStar: replaceStar, isDeclared: isDeclared),
+                               replaceStar: replaceStar)
     }
 
     /// UTF-16 insertion-point map: `map[p]` is the position in `to` that
@@ -363,6 +384,15 @@ public enum NotebookFormatting {
         var map = [Int](repeating: 0, count: f.length + 1)
         for p in 0...f.length {
             let coresBefore = prefix[p]
+            if p < f.length, f.character(at: p) == answerTokenMarkerUTF16,
+               coresBefore < corePosInTo.count {
+                // A linked answer: the position must land ON its marker.
+                // A space inserted in front of it (`5+` typed before the
+                // token) would otherwise leave the sidecar pointing at
+                // that space and the link would be dropped.
+                map[p] = corePosInTo[coresBefore]
+                continue
+            }
             map[p] = coresBefore == 0 ? 0 : corePosInTo[coresBefore - 1] + 1
         }
         return map
@@ -403,7 +433,9 @@ public enum NotebookFormatting {
     // MARK: - Scanner
 
     private struct Tok {
-        enum Kind { case op, unary, parenOpen, parenClose, percent, text }
+        /// `glue` is a sign or slash that belongs to one word or literal:
+        /// it carries no spacing rule of its own.
+        enum Kind { case op, unary, parenOpen, parenClose, percent, text, glue }
         let kind: Kind
         let text: String
         let wsBefore: Bool
@@ -416,7 +448,9 @@ public enum NotebookFormatting {
     private static let opChars: Set<Character> = ["+", "-", "×", "÷", "/", "^", "=", "<", ">", "!", "&", "|"]
     private static let signChars: Set<Character> = ["+", "-", "×", "÷", "/", "^"]
 
-    private static func scan(_ s: String, replaceStar: Bool) -> [Tok] {
+    private static func scan(_ s: String, replaceStar: Bool,
+                             isDeclared: ((String) -> Bool)?) -> [Tok] {
+        let units = isDeclared == nil ? [] : Array(s.utf16)
         // With the star replacement OFF, `*` survives the input and must
         // still be treated as a binary operator for the padding rules.
         let ops = replaceStar ? opChars : opChars.union(["*"])
@@ -438,14 +472,22 @@ public enum NotebookFormatting {
                 if j < s.endIndex {
                     let pair = "\(c)\(s[j])"
                     if pair == "<=" || pair == ">=" || pair == "==" || pair == "!="
-                        || pair == "&&" || pair == "||" {
+                        || pair == "&&" || pair == "||"
+                        // The bit shifts: `8 > > 1` is not a shift.
+                        || pair == "<<" || pair == ">>" {
                         toks.append(Tok(kind: .op, text: pair, wsBefore: wsBefore))
                         wsBefore = false
                         i = s.index(after: j)
                         continue
                     }
                 }
-                if c == "!" {
+                if let isDeclared,
+                   belongsToWord(units, at: s.utf16.distance(from: s.utf16.startIndex, to: i),
+                                 isDeclared: isDeclared) {
+                    // Part of one word or literal (`1e-3`, `km/h`,
+                    // `ton-force`, `UTC+5`, `at -5%`): typed form kept.
+                    kind = .glue
+                } else if c == "!" {
                     // Logical negation: a prefix glyph that sticks to
                     // its operand, exactly like a unary sign.
                     kind = .unary
@@ -495,8 +537,70 @@ public enum NotebookFormatting {
             return true
         case .parenOpen:
             return true
-        case .parenClose, .percent, .text:
+        case .parenClose, .percent, .text, .glue:
             return false
+        }
+    }
+
+    // MARK: - Signs and slashes inside one word
+
+    /// Phrase words after which a sign attached to its operand is unary
+    /// (`after 2 years at -5%`): a preposition is never a left operand.
+    private static let prepositions: Set<String> = [
+        "at", "by", "of", "to", "in", "than", "over", "from",
+    ]
+
+    /// Whether the operator glyph at `i` belongs to one word or literal,
+    /// so spacing it would change what was typed. Every rule requires the
+    /// glyph to be ADJACENT to the word it belongs to, and a word the
+    /// sheet declares (`a-1`, `x/2`) always stays an operand:
+    /// - an exponent sign: `1e-3`, `1.5E+17` (and the prefix `1e-`);
+    /// - a zone offset: `UTC+5`, `GMT-3`;
+    /// - a compound unit: `km/h`, `kg/m³`, `L/100km`;
+    /// - a hyphenated word: `ton-force`, `light-year`;
+    /// - a sign attached to its operand after a preposition: `at -5%`.
+    static func belongsToWord(_ c: [unichar], at i: Int,
+                              isDeclared: (String) -> Bool) -> Bool {
+        let op = c[i]
+        guard op == 0x2B || op == 0x2D || op == 0x2F else { return false }
+        func digit(_ u: unichar) -> Bool { (0x30...0x39).contains(u) }
+        func letter(_ u: unichar) -> Bool {
+            UnicodeScalar(u).map { CharacterSet.letters.contains($0) } ?? false
+        }
+        func wordUnit(_ u: unichar) -> Bool {
+            letter(u) || digit(u) || u == 0x5F || u == 0xB2 || u == 0xB3 || u == 0xB0
+        }
+        guard i > 0 else { return false }
+        let next: unichar? = i + 1 < c.count ? c[i + 1] : nil
+        if c[i - 1] == 0x20 {
+            // `at -5%`: attached on the right, a preposition on the left.
+            guard op == 0x2D, let next, next != 0x20 else { return false }
+            var end = i - 1
+            while end > 0, c[end - 1] == 0x20 { end -= 1 }
+            var start = end
+            while start > 0, wordUnit(c[start - 1]) { start -= 1 }
+            guard start < end else { return false }
+            let word = String(utf16CodeUnits: Array(c[start..<end]), count: end - start)
+            return prepositions.contains(word.lowercased()) && !isDeclared(word)
+        }
+        var start = i
+        while start > 0, wordUnit(c[start - 1]) { start -= 1 }
+        guard start < i else { return false }
+        let word = String(utf16CodeUnits: Array(c[start..<i]), count: i - start)
+        if op != 0x2F, c[i - 1] == 0x65 || c[i - 1] == 0x45, next.map(digit) ?? true {
+            // `1e-`: the run before the `e` is the mantissa digits, and it
+            // is not the tail of an identifier.
+            let mantissa = c[start..<(i - 1)]
+            if !mantissa.isEmpty, mantissa.allSatisfy(digit) { return true }
+        }
+        guard letter(c[start]), !isDeclared(word) else { return false }
+        switch op {
+        case 0x2B, 0x2D:
+            if word == "UTC" || word == "GMT" { return next.map(digit) ?? true }
+            guard op == 0x2D, word.utf16.allSatisfy(letter) else { return false }
+            return next.map(letter) ?? true
+        default:
+            return next != 0x20 && UnitCatalog.resolveToken(word) != nil
         }
     }
 
@@ -579,6 +683,12 @@ public enum NotebookFormatting {
                     if !lastWasOp, out.hasSuffix(" ") { out.removeLast() }
                 }
                 out.append("%")
+                lastWasOp = false
+                justUnary = false
+            case .glue:
+                // The typed adjacency on both sides is the meaning.
+                if t.wsBefore, !out.isEmpty, !out.hasSuffix(" ") { out.append(" ") }
+                out.append(t.text)
                 lastWasOp = false
                 justUnary = false
             case .text:

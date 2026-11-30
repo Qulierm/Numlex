@@ -161,7 +161,7 @@ public let richConversionCases: [EngineCase] = [
     },
     EngineCase("rich-nuclear-magnetic-photometric") {
         try expectRich("1 Ci to Bq", 37000000000, "Bq")
-        try expectRich("1 rem to Sv", 0.001, "Sv")
+        try expectRich("1 rem to Sv", 0.01, "Sv")
         try expectRich("1 Gy to rads", 100, "rad (dose)")
         try expectRich("1 gauss to T", 0.0001, "T")
         try expectRich("1 fc to lx", 10.76391041670972, "lx")

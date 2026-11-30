@@ -100,15 +100,15 @@ public func normalizeExprCorrect(_ expr: String, context: NumberFormatContext) -
             }
             continue
         }
-        if context.decimalComma, groupChars.contains(ch), isWellFormedGroup(i) {
+        if groupChars.contains(ch), isWellFormedGroup(i) {
             continue // strip the well-formed group separator
         }
         out.append(ch)
     }
     var s = String(out)
     func expand(_ input: String, suffix: String, mult: String) -> String {
-        let pattern = "(\\d+(?:\\.\\d+)?)\\s*\(suffix)\\b"
-        guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive) else { return input }
+        guard input.utf16.contains(where: { $0 | 0x20 == suffix.utf16.first || $0 == 0x212A }),
+              let regex = compactSuffixPatterns[suffix] else { return input }
         let ns = input as NSString
         var result = input
         let matches = regex.matches(in: input, range: NSRange(location: 0, length: ns.length)).reversed()
@@ -124,8 +124,21 @@ public func normalizeExprCorrect(_ expr: String, context: NumberFormatContext) -
     return s
 }
 
+// Compiled once: these run for every line on every keystroke.
+private let compactSuffixPatterns: [String: NSRegularExpression] = {
+    var patterns: [String: NSRegularExpression] = [:]
+    for suffix in ["k", "m"] {
+        patterns[suffix] = try? NSRegularExpression(
+            pattern: "(\\d+(?:\\.\\d+)?)\\s*\(suffix)\\b", options: .caseInsensitive)
+    }
+    return patterns
+}()
+private let identifierPattern = try? NSRegularExpression(pattern: #"^[A-Za-z_]\w*$"#)
+private let assignmentPattern = try? NSRegularExpression(pattern: #"^\s*([A-Za-z_]\w*)\s*="#)
+private let wordPattern = try? NSRegularExpression(pattern: #"[A-Za-z_]\w*"#)
+
 func isValidIdentifier(_ name: String) -> Bool {
-    guard let regex = try? NSRegularExpression(pattern: #"^[A-Za-z_]\w*$"#) else { return false }
+    guard let regex = identifierPattern else { return false }
     return regex.firstMatch(in: name, range: NSRange(name.startIndex..., in: name)) != nil
 }
 
@@ -151,9 +164,10 @@ func typedTable(_ env: TypedEnv) -> [String: TypedScalar] {
 
 private func tryEvaluateCleaned(_ line: String, variables: [String: Double],
                              context: NumberFormatContext = .legacy) -> Double? {
+    guard !MeaningfulWords.present(in: line, variables: variables) else { return nil }
     // Replace unknown words with empty
     var cleaned = line
-    if let regex = try? NSRegularExpression(pattern: #"[A-Za-z_]\w*"#) {
+    if let regex = wordPattern {
         let ns = line as NSString
         let matches = regex.matches(in: line, range: NSRange(location: 0, length: ns.length)).reversed()
         for m in matches {
@@ -769,9 +783,9 @@ func evalLineTyped(_ line: String,
                                                 context: context,
                                                 unitContext: unitContext,
                                                 env: env)
-            return .number(value: roundResult(q2.value,
-                                              decimalPlaces: max(decimalPlaces, 10)),
-                           unit: q2.display.label,
+            return .number(value: q2.presentation == .duration ? roundDuration(q2.value)
+                               : roundResult(q2.value, decimalPlaces: decimalPlaces),
+                           unit: q2.isPlain ? nil : q2.display.label,
                            kind: q2.presentation == .duration ? .duration : .plain,
                            fraction: nil)
         }
@@ -820,10 +834,16 @@ func evalLineTyped(_ line: String,
             env.set(display: a.name, qty: .money(v, code: c))
             return .money(value: v, code: c)
         case .quantity(let q):
+            // A quotient whose units cancelled is an ordinary number.
+            if q.isPlain {
+                let v = roundResult(q.value, decimalPlaces: decimalPlaces)
+                env.set(display: a.name, qty: .scalar(v))
+                return .variable(name: a.name, value: v)
+            }
             // r84: a unit-bearing right-hand side records a quantity.
             env.set(display: a.name, qty: .quantity(q))
-            return .number(value: roundResult(q.value,
-                                              decimalPlaces: max(decimalPlaces, 10)),
+            return .number(value: q.presentation == .duration ? roundDuration(q.value)
+                               : roundResult(q.value, decimalPlaces: decimalPlaces),
                            unit: q.display.label,
                            kind: q.presentation == .duration ? .duration : .plain,
                            fraction: nil)
@@ -1138,7 +1158,7 @@ public func declaredVariables(_ source: String) -> [String: Bool] {
                 continue
             }
         }
-        if let regex = try? NSRegularExpression(pattern: #"^\s*([A-Za-z_]\w*)\s*="#) {
+        if let regex = assignmentPattern {
             let ns = line as NSString
             if let m = regex.firstMatch(in: line, range: NSRange(location: 0, length: ns.length)), m.numberOfRanges >= 2 {
                 let name = ns.substring(with: m.range(at: 1))

@@ -80,7 +80,7 @@ public enum NaturalCalculation {
         "w", "wk", "wks", "week", "weeks",
     ]
 
-    private static let wordRe = try? NSRegularExpression(
+    static let wordRe = try? NSRegularExpression(
         pattern: #"(?<![0-9])[A-Za-z_]\w*"#)
 
     // MARK: - Time factors
@@ -497,6 +497,24 @@ public enum NaturalCalculation {
         }
     }
 
+    /// The three time-rate forms of every time word, longest word first,
+    /// compiled once: they run over every line on every keystroke.
+    private static let timePatterns: (per: [(Double, NSRegularExpression)],
+                                      slash: [(Double, NSRegularExpression)],
+                                      duration: [(Double, NSRegularExpression)]) = {
+        func compile(_ head: String) -> [(Double, NSRegularExpression)] {
+            timeWords.sorted { ($1.count, $0) < ($0.count, $1) }.compactMap { w in
+                guard let f = timeFactor(word: w), f.isFinite, f > 0,
+                      let re = try? NSRegularExpression(
+                        pattern: head + w + "(?![a-z0-9])", options: .caseInsensitive)
+                else { return nil }
+                return (f, re)
+            }
+        }
+        return (compile("(?<![A-Za-z0-9_])per\\s+"), compile("/\\s*"),
+                compile("(\\d+(?:\\.\\d+)?)\\s+"))
+    }()
+
     /// Rewrites the typed time-rate forms with exact catalog seconds
     /// factors: `per day` → `/ 86400`, `/ hr` → `/ 3600`,
     /// `30 days` → `(30 * 86400)`. Reports how many rates were opened
@@ -506,12 +524,7 @@ public enum NaturalCalculation {
                                 durationCount: inout Int) -> String {
         var s = input
         // 1. `per <time>` (word boundary, case-insensitive).
-        for w in timeWords.sorted(by: { $0.count > $1.count }) {
-            guard let f = timeFactor(word: w), f.isFinite, f > 0 else { continue }
-            let re = try? NSRegularExpression(
-                pattern: "(?<![A-Za-z0-9_])per\\s+" + w + "(?![a-z0-9])",
-                options: .caseInsensitive)
-            guard let re else { continue }
+        for (f, re) in timePatterns.per {
             let full = NSRange(location: 0, length: (s as NSString).length)
             let hits = re.matches(in: s, range: full).count
             guard hits > 0 else { continue }
@@ -520,11 +533,7 @@ public enum NaturalCalculation {
             rateCount += hits
         }
         // 2. `<time>` right after a slash: `$85 / hr`.
-        for w in timeWords.sorted(by: { $0.count > $1.count }) {
-            guard let f = timeFactor(word: w), f.isFinite, f > 0 else { continue }
-            let re = try? NSRegularExpression(
-                pattern: "/\\s*" + w + "(?![a-z0-9])", options: .caseInsensitive)
-            guard let re else { continue }
+        for (f, re) in timePatterns.slash {
             let full = NSRange(location: 0, length: (s as NSString).length)
             let hits = re.matches(in: s, range: full).count
             guard hits > 0 else { continue }
@@ -533,12 +542,7 @@ public enum NaturalCalculation {
             rateCount += hits
         }
         // 3. `<number> <time>` durations.
-        for w in timeWords.sorted(by: { $0.count > $1.count }) {
-            guard let f = timeFactor(word: w), f.isFinite, f > 0 else { continue }
-            let re = try? NSRegularExpression(
-                pattern: "(\\d+(?:\\.\\d+)?)\\s+" + w + "(?![a-z0-9])",
-                options: .caseInsensitive)
-            guard let re else { continue }
+        for (f, re) in timePatterns.duration {
             let full = NSRange(location: 0, length: (s as NSString).length)
             let hits = re.matches(in: s, range: full).count
             guard hits > 0 else { continue }
@@ -550,7 +554,7 @@ public enum NaturalCalculation {
     }
 
     private static func literal(_ f: Double) -> String {
-        f.truncatingRemainder(dividingBy: 1) == 0 ? String(Int(f)) : String(f)
+        Int(exactly: f).map(String.init) ?? String(f)
     }
 
     /// A terminal prose period (a `.` at the very end, NOT a decimal

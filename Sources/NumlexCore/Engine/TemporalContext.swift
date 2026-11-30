@@ -185,18 +185,24 @@ public struct TemporalContext: Equatable, Sendable {
     /// The elapsed/laptime text: always `HH:MM:SS` with at least two digits
     /// per field, fractional seconds when present.
     public static func laptimeText(seconds: Double) -> String {
+        guard seconds.isFinite else { return "—" }
         let negative = seconds < 0
-        let total = abs(seconds)
-        let hours = Int(total / 3600)
+        // Rounded to the shown hundredths BEFORE it is split, so the carry
+        // reaches minutes and hours (59.999 s is 00:01:00, not 00:00:60).
+        let raw = abs(seconds)
+        let total = raw < 1e13 ? (raw * 100).rounded() / 100 : raw
+        // The hour count is unbounded; it is formatted as a Double because
+        // it need not fit an Int.
+        let hours = String(format: "%02.0f", (total / 3600).rounded(.down))
         let minutes = Int(total.truncatingRemainder(dividingBy: 3600) / 60)
         let secs = total.truncatingRemainder(dividingBy: 60)
         let secsText: String
-        if abs(secs - secs.rounded()) < 1e-9 {
+        if abs(secs - secs.rounded()) < 1e-6 {
             secsText = String(format: "%02d", Int(secs.rounded()))
         } else {
             secsText = String(format: "%05.2f", secs)
         }
-        return "\(negative ? "-" : "")\(String(format: "%02d", hours)):\(String(format: "%02d", minutes)):\(secsText)"
+        return "\(negative ? "-" : "")\(hours):\(String(format: "%02d", minutes)):\(secsText)"
     }
 
     /// The day qualification, localized through the app's shared table.

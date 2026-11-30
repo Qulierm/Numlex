@@ -536,9 +536,9 @@ public let package7Cases: [EngineCase] = [
     EngineCase("p7-statistics-natural-forms") {
         try expectEqual(p7number(p7rows("median of 1, 2, 3")[0]), 2)
         try expectEqual(p7number(p7rows("count of 1, 2, 3, 4")[0]), 4)
-        // The phrase lane rounds at the CALLER's decimalPlaces (7 here).
+        // The sample standard deviation, sqrt(32/7), at full precision.
         let rows = p7rows("standard deviation of 2, 4, 4, 4, 5, 5, 7, 9")
-        try expectClose(p7number(rows[0]) ?? .nan, 2.1380899, 1e-9)
+        try expectClose(p7number(rows[0]) ?? .nan, (32.0 / 7).squareRoot(), 1e-9)
         let randomRows = p7rows("random number between 1 and 6")
         try expectEqual(randomRows[0].metadata, .dynamic, "random phrase is dynamic")
         // Decimal-comma lists use the semicolon separator.

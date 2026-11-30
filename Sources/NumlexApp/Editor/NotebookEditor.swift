@@ -700,6 +700,7 @@ final class NotebookEditorCoordinator: NSObject {
         }
         self.editorLineIDs = editorLineIDs
         self.onHighlightLines = onHighlightLines
+        let languageChanged = self.appLanguage != appLanguage
         self.appLanguage = appLanguage
         self.onScroll = onScroll
         self.onLayout = onLayout
@@ -711,8 +712,10 @@ final class NotebookEditorCoordinator: NSObject {
         // rebuilt in THIS update — nothing else re-runs the highlight
         // pipeline, and the per-keystroke highlight has already painted
         // with the previous commit's states.
+        // A language switch renames the labels of broken tokens.
         let statesChanged = self.tokenStates != tokenStates
             || self.tokenRefs != tokenRefs
+            || languageChanged
         self.tokenStates = tokenStates
         self.tokenRefs = tokenRefs
         // Newly introduced reference IDs (double-click insertion, valid
@@ -1329,7 +1332,7 @@ final class NotebookEditorCoordinator: NSObject {
                 label = display
                 active = true
             case .broken(let line):
-                label = "Line \(line)"
+                label = AnswerDisplay.brokenTokenLabel(line: line, language: appLanguage)
                 active = false
             }
             let width = TokenAttachment.capsuleWidth(label: label, font: font)
@@ -1356,8 +1359,8 @@ final class NotebookEditorCoordinator: NSObject {
             case .activeBool(_, let d): display = d
             case .activeInteger(_, _, let d): display = d
             case .activeCoordinate(_, _, _, let d): display = d
-            case .broken(let n): display = "Line \(n)"
-            case nil: display = "Line \(ref.labelLine)"
+            case .broken(let n): display = AnswerDisplay.brokenTokenLabel(line: n, language: appLanguage)
+            case nil: display = AnswerDisplay.brokenTokenLabel(line: ref.labelLine, language: appLanguage)
             }
             meta.append((ref.location, ref.sourceLineID, ref.labelLine, display))
         }
@@ -2088,7 +2091,11 @@ final class NotebookTextView: NSTextView {
             }
         }
         if let s = pb.string(forType: .string), s.contains("\u{FFFC}") {
-            replaceCharacters(in: selectedRange(), with: s.replacingOccurrences(of: "\u{FFFC}", with: ""))
+            // insertText, never a direct storage replacement: only the
+            // delegate pipeline pushes the text to the model, so anything
+            // else would be shown, never saved, and lost on the next sync.
+            let clean = s.replacingOccurrences(of: "\u{FFFC}", with: "")
+            if !clean.isEmpty { insertText(clean, replacementRange: selectedRange()) }
         } else {
             // r73: external PLAIN text pastes convert confidently
             // foreign numeric spans into THIS region's notation (the

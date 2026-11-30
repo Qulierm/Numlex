@@ -18,6 +18,9 @@ public enum QuantityPresentation: Equatable, Sendable {
     case standard
     /// The natural compound duration presentation (`1 h 30 min`).
     case duration
+    /// A percent literal (`10%`, a plain 0.1): added to or subtracted from
+    /// a quantity it is a share OF that quantity.
+    case percent
 }
 
 /// One fixed duration component. Only these six units participate in

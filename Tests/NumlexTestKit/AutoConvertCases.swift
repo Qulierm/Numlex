@@ -104,7 +104,7 @@ public let autoConvertCases: [EngineCase] = [
         try expectClose(try autoConvertNumber("100 kPa", .us).value,
                         14.503773773020923, 1e-6, "100 kPa ≈ 14.5 psi")
         try expectClose(try autoConvertNumber("1000 kg/m³", .us).value,
-                        62.42796203356101, 1e-6, "1000 kg/m³ ≈ 62.4 lb/ft³")
+                        62.42796057614462, 1e-6, "1000 kg/m³ ≈ 62.4 lb/ft³")
     },
     EngineCase("auto-convert-metric-and-uk-targets") {
         // Metric: imperial and metric inputs land on the metric ladder.

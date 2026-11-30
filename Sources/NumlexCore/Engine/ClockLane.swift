@@ -276,12 +276,22 @@ enum ClockLane {
         let baseMinutes = (comps.hour ?? 0) * 60 + (comps.minute ?? 0)
         let baseSeconds = (comps.second ?? 0)
         let totalMinutes = Double(baseMinutes) + added / 60
-        let dayCarry = Int(floor(totalMinutes / 1440))
+        guard let dayCarry = dayCarry(totalMinutes / 1440) else {
+            return .error(message: "Invalid clock value")
+        }
         let wallMinutes = Int(totalMinutes - Double(dayCarry) * 1440)
         let hasSeconds = added.rounded().truncatingRemainder(dividingBy: 60) != 0 || baseSeconds != 0
         return clockResult(hour: wallMinutes / 60, minute: wallMinutes % 60,
                            second: Int(baseSeconds), hasSeconds: hasSeconds,
                            dayOffset: dayCarry)
+    }
+
+    /// The whole days an offset crosses, or nil past ten thousand years in
+    /// either direction: beyond that a day count means nothing, and far
+    /// beyond it neither the wall time nor the count is representable.
+    private static func dayCarry(_ days: Double) -> Int? {
+        guard days.isFinite, abs(days) <= 3_652_425 else { return nil }
+        return Int(floor(days))
     }
 
     private static func intervalShape(_ line: String, context: NumberFormatContext,
@@ -357,7 +367,9 @@ enum ClockLane {
     /// exactly (a DST transition in the source day never shifts them).
     private static func clockResult(adding seconds: Double, to clock: ClockValue) -> LineResult {
         let base = Double(clock.hour * 3600 + clock.minute * 60 + clock.second) + seconds
-        let dayCarry = Int(floor(base / 86_400))
+        guard let dayCarry = dayCarry(base / 86_400) else {
+            return .error(message: "Invalid clock value")
+        }
         let mod = base - Double(dayCarry) * 86_400
         let hour = Int(mod / 3600)
         let minute = Int(mod.truncatingRemainder(dividingBy: 3600) / 60)

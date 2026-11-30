@@ -197,7 +197,8 @@ final class AppModel {
                                        unitContext: unitContext,
                                        preferences: settings.temporal,
                                        financial: financialContext,
-                                       random: randomContext(for: sheet.id)).lines
+                                       random: randomContext(for: sheet.id),
+                                    localUnits: localUnitContext).lines
             let rowsNew = resolveSheet(content: sheet.content, lineIDs: sheet.lineIDs,
                                        references: sheet.references,
                                        rates: rates,
@@ -207,7 +208,8 @@ final class AppModel {
                                        unitContext: unitContext,
                                        preferences: settings.temporal,
                                        financial: financialContext,
-                                       random: randomContext(for: sheet.id)).lines
+                                       random: randomContext(for: sheet.id),
+                                    localUnits: localUnitContext).lines
             let lines = sheet.content.components(separatedBy: "\n")
             for row in rowsOld where rowsNew.indices.contains(row.sourceLineIndex) {
                 let other = rowsNew[row.sourceLineIndex]
@@ -416,7 +418,13 @@ final class AppModel {
             }
         }
         var migrated = false
-        if let payload = Persistence.load() {
+        // The guarded open: a store that cannot be read completely is
+        // preserved byte-for-byte before anything may be written, and a
+        // store that cannot be preserved is never written to at all.
+        let opened = Persistence.open()
+        storeIssue = opened.issue
+        storeMayWrite = opened.mayWrite
+        if let payload = opened.payload {
             // r19 store migration: v1 stores get the EXACT pre-r19
             // canonicalization once (marker positions remapped through
             // the real transformation map); v2+ stores are loaded
@@ -461,7 +469,7 @@ final class AppModel {
             }
             folders = repairedFolders
             sheets = repairedSheets
-            selectedIndex = min(payload.selectedIndex, max(sheets.count - 1, 0))
+            selectedIndex = min(max(payload.selectedIndex, 0), max(sheets.count - 1, 0))
         }
         if sheets.isEmpty {
             sheets = [
@@ -723,9 +731,8 @@ final class AppModel {
     func addReferences(_ refs: [AnswerReference]) {
         guard sheets.indices.contains(selectedIndex) else { return }
         var sheet = sheets[selectedIndex]
-        var all = sheet.references
-        all.append(contentsOf: refs)
-        sheet.references = Sheet.sanitizeReferences(all, in: sheet.content)
+        sheet.references = Sheet.registerReferences(refs, into: sheet.references,
+                                                    content: sheet.content)
         sheets[selectedIndex] = sheet
         persist()
         noteAnswerActivity()
@@ -775,7 +782,8 @@ final class AppModel {
                                     context: numberContext, unitContext: unitContext,
                                     preferences: settings.temporal,
                                     financial: financialContext,
-                                    random: randomContext(for: sheet.id))
+                                    random: randomContext(for: sheet.id),
+                                    localUnits: localUnitContext)
         let sourceIsDynamic = resolved.lines.indices.contains(sourceLineIndex)
             && resolved.lines[sourceLineIndex].isDynamic
         guard !sourceIsDynamic else {
@@ -855,7 +863,8 @@ final class AppModel {
                                 context: numberContext, unitContext: unitContext,
                                 preferences: settings.temporal,
                                 financial: financialContext,
-                                random: randomContext(for: sheet.id)).lines
+                                random: randomContext(for: sheet.id),
+                                    localUnits: localUnitContext).lines
         return rows.reduce(0) { count, row in
             guard row.sourceLineIndex < lineIndex, row.metadata == .subtotal,
                   case .number = row.result else { return count }
@@ -932,7 +941,8 @@ final class AppModel {
                                 context: numberContext, unitContext: unitContext,
                                 preferences: settings.temporal,
                                 financial: financialContext,
-                                random: randomContext(for: sheet.id)).lines
+                                random: randomContext(for: sheet.id),
+                                    localUnits: localUnitContext).lines
         guard rows.indices.contains(index),
               rows[index].metadata == .subtotal || rows[index].metadata == .grandTotal,
               case .number(let value, _, _, _) = rows[index].result,
@@ -966,7 +976,9 @@ final class AppModel {
             references: sheet.references,
             constants: settings.customConstants,
             weather: weatherContext, geo: geoContext,
-            random: randomContext(for: sheet.id)
+            context: numberContext, unitContext: unitContext,
+            preferences: settings.temporal, financial: financialContext,
+            random: randomContext(for: sheet.id), localUnits: localUnitContext
         ) else { return false }
         // Honor the operator settings in the inserted text, and apply
         // the pure insertion: marker + separator + operator lands at
@@ -1385,7 +1397,7 @@ final class AppModel {
                 return r.withLocation(p)
             }
         }
-        var lineIDs = obj.lineIDs ?? []
+        var lineIDs = Sheet.uniqueLineIDs(obj.lineIDs ?? [])
         if lineIDs.count != content.components(separatedBy: "\n").count {
             lineIDs = content.components(separatedBy: "\n").map { _ in UUID() }
         }
@@ -1399,13 +1411,17 @@ final class AppModel {
                      highlights: highlights)
     }
 
-    func importSheet(from url: URL) {
-        guard let data = try? Data(contentsOf: url) else { return }
-        importSheet(data: data)
+    /// False when the file could not be read as a sheet: nothing changed,
+    /// and the caller tells the user.
+    @discardableResult
+    func importSheet(from url: URL) -> Bool {
+        guard let data = try? Data(contentsOf: url) else { return false }
+        return importSheet(data: data)
     }
 
-    func importSheet(data: Data) {
-        guard let obj = try? JSONDecoder().decode(SheetExport.self, from: data) else { return }
+    @discardableResult
+    func importSheet(data: Data) -> Bool {
+        guard let obj = try? JSONDecoder().decode(SheetExport.self, from: data) else { return false }
         let sheet = makeImportedSheet(obj)
         sheets.append(sheet)
         selectedIndex = sheets.count - 1
@@ -1413,9 +1429,18 @@ final class AppModel {
         // becomes selected — follow it to the General tab.
         activeGroup = activeGroup(for: sheet.folderID)
         persist()
+        return true
     }
 
+    /// What went wrong opening the store at launch (nil = nothing). The
+    /// main window reports it once; dismissing it clears the value.
+    var storeIssue: StoreIssue?
+    /// False when the store on disk could neither be read nor preserved:
+    /// writing would destroy the only copy of the user's sheets.
+    @ObservationIgnored private var storeMayWrite = true
+
     func persist() {
+        guard storeMayWrite else { return }
         let payload = StorePayload(sheets: sheets, selectedIndex: selectedIndex,
                                   settings: settings,
                                   version: StorePayload.currentVersion,
@@ -1509,9 +1534,23 @@ final class AppModel {
     /// shows an error state for rates, it just uses the last good one.
     @MainActor
     func loadRates() async {
-        let r = await RateRefresher.shared.refresh()
-        rates = r
-        isRatesLoaded = true
+        publishRates(await RateRefresher.shared.refresh())
+    }
+
+    /// The same for an app that stays open for days: fetches only when
+    /// the last fetch is old enough (or failed), so it is cheap to call
+    /// whenever the app becomes active.
+    @MainActor
+    func refreshRatesIfDue() async {
+        guard await RateRefresher.shared.isDue() else { return }
+        await loadRates()
+    }
+
+    /// An unchanged table publishes nothing: no sheet is re-evaluated.
+    @MainActor
+    private func publishRates(_ table: Rates) {
+        if rates != table { rates = table }
+        if !isRatesLoaded { isRatesLoaded = true }
     }
 
     /// Manual/test hook: install a table without any network.

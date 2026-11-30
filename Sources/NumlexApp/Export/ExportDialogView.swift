@@ -116,7 +116,7 @@ struct ExportDialogView: View {
                 Text(t("export.font"))
                     .font(.subheadline).foregroundStyle(.secondary)
                 Picker(t("export.fontFamily"), selection: $options.fontFamily) {
-                    Text("Notebook").tag(String?.none)
+                    Text(t("general.notebook")).tag(String?.none)
                     ForEach(ExportFontCatalog.shared.families, id: \.self) { family in
                         Text(family).tag(String?.some(family))
                     }
@@ -126,7 +126,7 @@ struct ExportDialogView: View {
                        selection: Binding(
                            get: { options.fontFace },
                            set: { options.fontFace = $0 })) {
-                    Text("Regular").tag(String?.none)
+                    Text(t("styling.font.face.regular")).tag(String?.none)
                     ForEach(ExportFontCatalog.shared.faces(for: options.fontFamily)) { face in
                         Text(face.label).tag(String?.some(face.name))
                     }

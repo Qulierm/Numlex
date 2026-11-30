@@ -310,7 +310,7 @@ public let r33Cases: [EngineCase] = [
             throw CaseFailure(message: "token line must be a number, got \(lines[1].result)",
                               location: "R33Cases")
         }
-        try expectClose(w, 12.5663706, 1e-9, "token × 2 (7dp line)")
+        try expectClose(w, 4 * Double.pi, 1e-9, "token × 2 keeps the source's full precision")
         guard case .active(let tv, _, _)? = tokens.last?.state else {
             throw CaseFailure(message: "token must be active, got \(String(describing: tokens.last?.state))",
                               location: "R33Cases")

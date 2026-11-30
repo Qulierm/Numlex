@@ -262,14 +262,15 @@ public struct Quantity: Equatable, Sendable {
         // A plain scalar scales the other side IN PLACE: `50% of 100
         // km` = 20 km (never 20000 m), `7 day / 2` = 3.5 day.
         if isPlain && !other.isPlain {
-            let v = divide ? (other.value / value) : (other.value * value)
+            if divide, other.value == 0 { return .failure(.divisionByZero) }
+            let v = divide ? (value / other.value) : (other.value * value)
             guard v.isFinite else { return .failure(.nonFinite) }
             if !divide {
                 return .success(Quantity(value: v, display: other.display))
             }
-            // plain / dimensional: the inverse-unit rate `1/<unit>`.
-            guard value != 0 else { return .failure(.divisionByZero) }
-            let f = other.display.toBase
+            // plain / dimensional: the inverse-unit rate `1/<unit>`, whose
+            // scale is the inverse of the unit's own.
+            let f = 1 / other.display.toBase
             guard f > 0, f.isFinite else { return .failure(.nonFinite) }
             let inv = DimensionSignature.zero / other.signature
             guard let inv = inv else { return .failure(.exponentOverflow) }
@@ -295,23 +296,22 @@ public struct Quantity: Equatable, Sendable {
         // Family: the numerator (left) family wins; a dimensionless
         // result with `.none` family becomes a plain scalar.
         let family = divide ? family : (family == .none ? other.family : family)
-        let outFamily = (s == .zero) ? .none : family
+        let outFamily = Self.resultFamily(family, of: s)
         if s == .zero && outFamily == .none {
-            return .success(.plain(value2))
+            // The units cancelled, their SCALES did not: `6 Hz × 2 min`
+            // is 720.
+            let v = value2 * factor
+            guard v.isFinite else { return .failure(.nonFinite) }
+            return .success(.plain(v))
         }
         // Label preservation for products:
         //  - equal labels: `10 m × 10 m` keeps `m²` (not the base `m²`
         //    re-derived as `10000 m²`-style base); `10 km × 10 km` → km².
         if !divide, display.label == other.display.label,
-           display.vector == other.vector,
-           display.label != "", display.label != "1" {
-            let exp = s.base.l + s.base.m + s.base.t + s.base.a + s.base.i
-            guard exp == 2 || exp == 3 else {
-                return .failure(.exponentOverflow)
-            }
-            let label = exp == 2 ? display.label + "²" : display.label + "³"
-            let expr = UnitExpr(kind: .factor(s.base, aF * bF), vector: s.base,
-                                family: outFamily, toBase: aF * bF,
+           display.vector == other.vector, Self.isSimpleLabel(display.label) {
+            let label = display.label + "²"
+            let expr = UnitExpr(kind: .factor(s.base, factor), vector: s.base,
+                                family: outFamily, toBase: factor,
                                 label: label, name: label)
             return .success(Quantity(value: value2, display: expr))
         }
@@ -320,14 +320,31 @@ public struct Quantity: Equatable, Sendable {
         if !divide {
             if let (num, den) = Quantity.splitRateLabel(display),
                Quantity.denVectorMatches(other.vector, of: den) {
-                return Quantity.rateSurvivor(value: value2, keep: num,
+                return Quantity.rateSurvivor(baseValue: value2 * factor, keep: num,
                                              s: s, family: outFamily)
             }
             if let (num, den) = Quantity.splitRateLabel(other.display),
                Quantity.denVectorMatches(display.vector, of: den) {
-                return Quantity.rateSurvivor(value: value2, keep: num,
+                return Quantity.rateSurvivor(baseValue: value2 * factor, keep: num,
                                              s: s, family: outFamily)
             }
+        }
+        //  - the third edge of a box: `2 ft × 3 ft × 4 ft` is ft³.
+        if !divide {
+            for (square, edge) in [(display, other.display), (other.display, display)]
+            where square.label == edge.label + "²" && s.custom.isEmpty {
+                let f = square.toBase * edge.toBase
+                guard f.isFinite, f > 0 else { return .failure(.nonFinite) }
+                let label = edge.label + "³"
+                return .success(Quantity(value: value2, display: UnitExpr(
+                    kind: .factor(s.base, f), vector: s.base, family: outFamily,
+                    toBase: f, label: label, name: label)))
+            }
+        }
+        //  - power × time keeps its hour: `1 kW × 1 h` is 1 kWh.
+        if !divide, outFamily == .energy,
+           let hours = Self.wattHours(display, other.display) {
+            return .success(Quantity(value: value2 * factor / hours.toBase, display: hours))
         }
         // Canonicalize to a known unit when vector AND family match.
         if let known = Self.canonicalUnit(vector: s.base, family: outFamily) {
@@ -343,7 +360,10 @@ public struct Quantity: Equatable, Sendable {
             return .success(Quantity(value: outValue, display: knownExpr))
         }
         // Otherwise: a derived compound unit with a pretty label.
-        let label = Self.prettyDerived(vector: s.base, factor: factor)
+        // It is spelled from the operands, because the value is in THEIR
+        // scale: `2 h × 3 km` is 6 h·km. A label made of base dimensions
+        // (`L·T`) would name another unit (litre·tesla).
+        let label = Self.group(display.label) + (divide ? "/" : "·") + Self.group(other.display.label)
         let expr = UnitExpr(kind: .factor(s.base, factor), vector: s.base,
                             family: outFamily, toBase: factor,
                             label: label, name: label)
@@ -384,11 +404,18 @@ public struct Quantity: Equatable, Sendable {
             guard let s = sig else { return .failure(.exponentOverflow) }
             let f = display.toBase / other.display.toBase
             guard f > 0, f.isFinite else { return .failure(.nonFinite) }
-            let label = display.label + "/" + other.display.label
-            let expr = UnitExpr(kind: .factor(s.base, f), vector: s.base,
-                                family: .none, toBase: f, label: label, name: label)
             let v = value / other.value
             guard v.isFinite else { return .failure(.nonFinite) }
+            // Units that share a dimension CANCEL: `6 m² / 2 m` is 3 m,
+            // `100 km / 50 km/h` is 2 h. A genuine rate shares none.
+            if let simple = Self.cancelled(s, numerator: display, denominator: other.display) {
+                let out = v * f / simple.toBase
+                guard out.isFinite else { return .failure(.nonFinite) }
+                return .success(Quantity(value: out, display: simple))
+            }
+            let label = Self.group(display.label) + "/" + Self.group(other.display.label)
+            let expr = UnitExpr(kind: .factor(s.base, f), vector: s.base,
+                                family: .none, toBase: f, label: label, name: label)
             return .success(Quantity(value: v, display: expr))
         }
         return multiplied(other, divide: true)
@@ -407,7 +434,7 @@ public struct Quantity: Equatable, Sendable {
         let v = pow(value, Double(n))
         guard v.isFinite else { return .failure(.nonFinite) }
         if isPlain { return .success(.plain(v)) }
-        let label = n == 2 ? display.label + "²" : display.label + "³"
+        let label = Self.group(display.label) + (n == 2 ? "²" : "³")
         let expr = UnitExpr(kind: .factor(sig.base, f), vector: sig.base,
                             family: family, toBase: f, label: label, name: label)
         return .success(Quantity(value: v, display: expr))
@@ -419,7 +446,13 @@ public struct Quantity: Equatable, Sendable {
     /// denominator) unit labels; nil when the display is not a
     /// `<unit>/<unit>` rate.
     static func splitRateLabel(_ e: UnitExpr) -> (String, String)? {
-        let label = e.label
+        var label = e.label
+        // A speed with a name of its own (`mph`) is the rate its alias
+        // spells (`mi/h`).
+        if !label.contains("/"), e.vector == DimensionVector(l: 1, t: -1),
+           let alias = UnitCatalog.resolveToken(label)?.aliases.first(where: { $0.contains("/") }) {
+            label = alias
+        }
         guard let slash = label.firstIndex(of: "/"), label != "" else { return nil }
         let num = String(label[..<slash])
         let den = String(label[label.index(after: slash)...])
@@ -435,18 +468,21 @@ public struct Quantity: Equatable, Sendable {
     }
 
     /// The survivor of a rate × complementary-unit product: the kept
-    /// label rides its OWN catalog scale (the product value is
-    /// already in that unit's display scale: `30 km/day × 2 day` =
-    /// `60 km`).
-    static func rateSurvivor(value: Double, keep: String,
+    /// label rides its OWN catalog scale. The product arrives in BASE
+    /// units because the two time (or volume…) units may differ:
+    /// `30 km/day × 2 day` = `60 km`, `60 km/h × 30 min` = `30 km`.
+    static func rateSurvivor(baseValue: Double, keep: String,
                              s: DimensionSignature, family: UnitFamily)
         -> Result<Quantity, QuantityError> {
-        guard value.isFinite else { return .failure(.nonFinite) }
+        guard baseValue.isFinite else { return .failure(.nonFinite) }
         guard let twin = UnitCatalog.resolveLabel(keep) ??
             UnitCatalog.resolveExpression(keep)?.unit,
             twin.isLinear, twin.toBase > 0 else {
             return .failure(.incompatible("rate survivor"))
         }
+        let value = baseValue / twin.toBase
+        // The survivor's own family is the result's: `Mbit/s × h` is data.
+        let family = twin.vector == s.base ? twin.family : family
         let expr = UnitExpr(kind: .factor(s.base, twin.toBase), vector: s.base,
                             family: family, toBase: twin.toBase,
                             label: twin.label, name: twin.label)
@@ -465,7 +501,8 @@ public struct Quantity: Equatable, Sendable {
         // base-factor ratio — this covers rate/area/compound displays
         // the built-in engine only knows in their catalog forms.
         if isLinear, target.isLinear, display.vector == target.vector,
-           display.family == target.family,
+           display.family == target.family
+            || (display.family == .none && target.family == .density),
            display.toBase > 0, target.toBase > 0 {
             let v = value * display.toBase / target.toBase
             guard v.isFinite else { return .failure(.nonFinite) }
@@ -489,6 +526,18 @@ public struct Quantity: Equatable, Sendable {
         if let r = convertValue(v, from: from, to: target, rates: rates),
            r.value.isFinite {
             return .success(Quantity(value: r.value, display: target))
+        }
+        // The mirror bridge: litres per distance (vector L², e.g.
+        // `8 L / 100 km in L/100km`) through the L/km anchor.
+        if !target.isLinear, display.vector == DimensionVector(l: 2),
+           display.label.contains("/"),
+           let anchor = UnitCatalog.resolveExpression("L/km")?.unit, !anchor.isLinear {
+            let perKm = value * display.toBase / 1e-6
+            if perKm.isFinite, perKm > 0,
+               let r = convertValue(perKm, from: anchor, to: target, rates: rates),
+               r.value.isFinite {
+                return .success(Quantity(value: r.value, display: target))
+            }
         }
         // Fuel-economy bridge: a custom per-liter result (vector L⁻²,
         // e.g. `1 km / L`) converts through the catalog's km/L anchor
@@ -534,29 +583,84 @@ public struct Quantity: Equatable, Sendable {
 
     /// The built-in catalog unit whose vector AND family match exactly
     /// (used to canonicalize a derived result back to a known unit).
+    /// The coherent unit (factor 1: m³, kg, s) wins over any other.
     static func canonicalUnit(vector: DimensionVector, family: UnitFamily) -> UnitDef? {
+        var first: UnitDef?
         for u in UnitCatalog.all {
-            guard let v = u.vector, v == vector else { continue }
-            guard u.family == family else { continue }
-            if let f = u.linearFactor, f > 0, f.isFinite { return u }
+            guard let v = u.vector, v == vector, u.family == family,
+                  let f = u.linearFactor, f > 0, f.isFinite else { continue }
+            if f == 1 { return u }
+            if first == nil { first = u }
+        }
+        return first
+    }
+
+    private static let energyVector = DimensionVector(l: 2, m: 1, t: -2)
+    private static let powerVector = DimensionVector(l: 2, m: 1, t: -3)
+
+    /// The family a product or quotient really has. A family names a
+    /// QUANTITY, so it does not survive leaving that quantity (density ×
+    /// volume is a mass), and an ordinary product with the dimension of
+    /// work IS energy (N × m, W × s, kg × (m/s)²).
+    static func resultFamily(_ family: UnitFamily, of s: DimensionSignature) -> UnitFamily {
+        if s == .zero { return family == .data ? family : .none }
+        guard s.custom.isEmpty else { return family }
+        switch family {
+        case .none: return s.base == energyVector ? .energy : .none
+        case .density: return s.base == DimensionVector(l: -3, m: 1) ? .density : .none
+        case .energy, .torque: return s.base == energyVector ? family : .none
+        default: return family
+        }
+    }
+
+    /// `kW` with `h` is `kWh`: the watt-hour unit of a power × hour product.
+    private static func wattHours(_ a: UnitExpr, _ b: UnitExpr) -> UnitExpr? {
+        for (power, time) in [(a, b), (b, a)]
+        where power.vector == powerVector && time.label == "h" {
+            if let u = UnitCatalog.resolveToken(power.label + "h"), u.family == .energy {
+                return UnitCatalog.expr(of: u)
+            }
         }
         return nil
     }
-    /// A deterministic pretty label for a derived compound unit that has
-    /// no single catalog owner (e.g. `km/day`, `m²`, `$ / kg`).
-    static func prettyDerived(vector: DimensionVector, factor: Double) -> String {
-        // Build a label from the vector's base dimensions, falling back
-        // to a stable "derived" tag when the vector is unusual.
-        var parts: [String] = []
-        func push(_ dim: Character, _ e: Int8) {
-            guard e != 0 else { return }
-            let core = e == 1 ? String(dim) : "\(dim)^\(e)"
-            parts.append(core)
+
+    /// The single unit a quotient reduces to when the operands share a
+    /// dimension, in the most familiar scale available: the denominator's
+    /// own unit (`km² / km`), the denominator of its rate (`km / (km/h)`
+    /// is hours), then the coherent catalog unit. nil = keep the quotient.
+    private static func cancelled(_ s: DimensionSignature, numerator a: UnitExpr,
+                                  denominator b: UnitExpr) -> UnitExpr? {
+        guard s.custom.isEmpty, s.base != .zero else { return nil }
+        let x = a.vector, y = b.vector
+        let shares = (x.l != 0 && y.l != 0) || (x.m != 0 && y.m != 0) || (x.t != 0 && y.t != 0)
+            || (x.a != 0 && y.a != 0) || (x.i != 0 && y.i != 0)
+            || (a.family != .none && a.family == b.family)
+        guard shares else { return nil }
+        // The family that remains after the quotient: equal named families
+        // cancel with their units.
+        let family = a.family == b.family ? .none : resultFamily(a.family, of: s)
+        var preferred = [b]
+        if let (_, den) = splitRateLabel(b),
+           let u = UnitCatalog.resolveLabel(den) ?? UnitCatalog.resolveExpression(den)?.unit {
+            preferred.append(u)
         }
-        push("L", vector.l); push("M", vector.m); push("T", vector.t)
-        push("A", vector.a); push("I", vector.i)
-        if parts.isEmpty { return "unit" }
-        return parts.joined(separator: "·")
+        for u in preferred where u.isLinear && u.vector == s.base && u.family == family {
+            return u
+        }
+        guard let known = canonicalUnit(vector: s.base, family: family),
+              known.linearFactor == 1 else { return nil }
+        return UnitCatalog.expr(of: known)
+    }
+
+    /// One unit, not a product, quotient or power of units.
+    private static func isSimpleLabel(_ label: String) -> Bool {
+        !label.isEmpty && !label.contains { "/·²³()".contains($0) }
+    }
+
+    /// A label as ONE factor of a larger label: `(m/s)²`, `N/(m/s)`. An
+    /// unbracketed `m/s²` would name a different unit.
+    private static func group(_ label: String) -> String {
+        label.contains { "/·".contains($0) } ? "(\(label))" : label
     }
 }
 

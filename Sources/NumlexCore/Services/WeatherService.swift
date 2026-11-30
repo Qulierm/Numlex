@@ -345,7 +345,15 @@ public actor WeatherRefresher {
     /// snapshot; failure returns the stale last-good snapshot (or nil
     /// when the query was never cached) and never overwrites it.
     public func refresh(_ query: WeatherQuery) async -> WeatherSnapshot? {
-        if let t = inFlight[query.key]?.task { return await t.value }
+        // A shared flight cancelled by the caller that started it says
+        // nothing about this query: whoever still wants it starts over.
+        while let flight = inFlight[query.key] {
+            let shared = await flight.task.value
+            guard flight.task.isCancelled, !Task.isCancelled else { return shared }
+            if inFlight[query.key]?.token == flight.token {
+                inFlight.removeValue(forKey: query.key)
+            }
+        }
         let token = UUID()
         let child = Task<WeatherSnapshot?, Never> {
             await self.fetchAndStore(query)
@@ -374,7 +382,7 @@ public actor WeatherRefresher {
     // MARK: Internals
 
     private func fetchAndStore(_ query: WeatherQuery) async -> WeatherSnapshot? {
-        await acquireSlot()
+        guard await acquireSlot() else { return cache[query.key] }
         defer { releaseSlot() }
         // A fetch cancelled before (or during) the network run installs
         // nothing: the caller keeps the pre-fetch last-good value.
@@ -409,10 +417,12 @@ public actor WeatherRefresher {
         return snap.isValid ? snap : nil
     }
 
-    private func acquireSlot() async {
+    /// False when the wait ended by cancellation: the caller then holds
+    /// no slot and must not release one.
+    private func acquireSlot() async -> Bool {
         if running < Self.maxConcurrentFetches {
             running += 1
-            return
+            return true
         }
         let id = UUID()
         await withTaskCancellationHandler {
@@ -425,7 +435,7 @@ public actor WeatherRefresher {
         // Woken by cancellation (never held a slot): hold nothing.
         // A waiter cancelled after a slot transfer instead proceeds —
         // fetchAndStore sees the cancellation and installs nothing.
-        if cancelledWaiters.remove(id) != nil { return }
+        return cancelledWaiters.remove(id) == nil
     }
 
     private func releaseSlot() {

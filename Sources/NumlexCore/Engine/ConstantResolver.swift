@@ -319,8 +319,7 @@ public enum ConstantResolver {
             covered.append(o.range)
         }
 
-        guard let wordRe = try? NSRegularExpression(pattern: #"(?<![0-9])[A-Za-z_]\w*"#)
-        else { return (pending, false) }
+        guard let wordRe = NaturalCalculation.wordRe else { return (pending, false) }
         for m in wordRe.matches(in: expr, range: full) {
             // A word is covered when it lies INSIDE a matched name
             // (a multiword name covers several word runs), a marker or

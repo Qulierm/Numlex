@@ -60,7 +60,7 @@ enum TimestampLane {
 
         // 3. `<epoch number> to|in date` — Unix seconds/milliseconds.
         if let left = rightSide(trimmed, equals: "date") {
-            if let seconds = epochSeconds(left) {
+            if let seconds = epochSeconds(ungroupedEpoch(left, context: context)) {
                 return epochDate(seconds: seconds, temporal: temporal)
             }
             if let iso = parseISO(left, temporal: temporal) {
@@ -231,6 +231,29 @@ enum TimestampLane {
     }
 
     // MARK: epoch helpers
+
+    /// The editor groups the integer part of a number while it is being
+    /// typed, so the epoch literal arrives as `1,700,000,000`. Strictly
+    /// well-formed groups (1-3 digits, then exactly three per group) in
+    /// the active context read as that integer; anything else is returned
+    /// unchanged and stays subject to the strict literal grammar.
+    static func ungroupedEpoch(_ raw: String, context: NumberFormatContext) -> String {
+        let text = raw.trimmingCharacters(in: .whitespaces)
+        let candidates = context.legacy ? [","]
+            : [context.groupingSeparator] + context.inputGroupingSeparators
+        for separator in candidates where !separator.isEmpty && text.contains(separator) {
+            let negative = text.hasPrefix("-") || text.hasPrefix("+")
+            let groups = (negative ? String(text.dropFirst()) : text)
+                .components(separatedBy: separator)
+            func digits(_ s: String) -> Bool {
+                !s.isEmpty && s.allSatisfy { $0.isASCII && $0.isNumber }
+            }
+            guard groups.count >= 2, digits(groups[0]), groups[0].count <= 3,
+                  groups.dropFirst().allSatisfy({ digits($0) && $0.count == 3 }) else { continue }
+            return (negative ? String(text.prefix(1)) : "") + groups.joined()
+        }
+        return raw
+    }
 
     /// `<number>` (seconds) or `>= 1e12` (milliseconds → /1000). Strict
     /// decimal literal only; nil for anything else.

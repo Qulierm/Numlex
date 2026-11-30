@@ -147,6 +147,7 @@ public func tokenize(_ expr: String, context: NumberFormatContext) throws -> [To
             if dots > 1 || numStr == "." || numStr.isEmpty {
                 throw TokenizeError.invalidNumber(numStr)
             }
+            i = consumeExponent(expr, from: i, into: &numStr)
             // A literal with hundreds of digits can parse to +∞ (or −∞
             // via a later sign); non-finite literals are rejected at the
             // boundary instead of flowing through the evaluator.
@@ -168,6 +169,7 @@ public func tokenize(_ expr: String, context: NumberFormatContext) throws -> [To
                 numStr.append(expr[i])
                 i = expr.index(after: i)
             }
+            i = consumeExponent(expr, from: i, into: &numStr)
             guard let v = Double(numStr), v.isFinite else {
                 throw TokenizeError.invalidNumber(numStr)
             }
@@ -186,4 +188,28 @@ public func tokenize(_ expr: String, context: NumberFormatContext) throws -> [To
         throw TokenizeError.unexpectedCharacter(ch)
     }
     return tokens
+}
+
+/// Scientific notation directly after a digit run: `e`, an optional sign
+/// and at least one digit, ending at a word boundary (`1e3`, `2.5E-4`).
+/// Anything else (`2e`, `1e3x`) is left to the identifier scanner.
+private func consumeExponent(_ expr: String, from start: String.Index,
+                             into number: inout String) -> String.Index {
+    guard let end = exponentEnd(in: expr, from: start) else { return start }
+    number += expr[start..<end].lowercased()
+    return end
+}
+
+/// Where the exponent starting at `start` ends, or nil when none does.
+func exponentEnd(in expr: String, from start: String.Index) -> String.Index? {
+    guard start < expr.endIndex, expr[start] == "e" || expr[start] == "E" else { return nil }
+    var i = expr.index(after: start)
+    if i < expr.endIndex, expr[i] == "+" || expr[i] == "-" { i = expr.index(after: i) }
+    let digits = i
+    while i < expr.endIndex, expr[i].isASCII, expr[i].isNumber { i = expr.index(after: i) }
+    guard i > digits else { return nil }
+    if i < expr.endIndex, expr[i].isLetter || expr[i].isNumber || expr[i] == "_" || expr[i] == "." {
+        return nil
+    }
+    return i
 }

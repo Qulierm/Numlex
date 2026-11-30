@@ -173,7 +173,8 @@ public enum UnitCatalog {
     private static let byExactExpr: [String: UnitDef] = {
         var m: [String: UnitDef] = [:]
         for u in catalog {
-            for a in u.aliases where a.contains(" ") || a.contains("/") || a.contains("*") {
+            for a in u.aliases where a.contains(" ") || a.contains("/") || a.contains("*")
+                || a.contains("-") {
                 m[normalize(a)] = u
             }
         }
@@ -183,7 +184,8 @@ public enum UnitCatalog {
     private static let byFoldedExpr: [String: [UnitDef]] = {
         var m: [String: [UnitDef]] = [:]
         for u in catalog {
-            for a in u.aliases where a.contains(" ") || a.contains("/") || a.contains("*") {
+            for a in u.aliases where a.contains(" ") || a.contains("/") || a.contains("*")
+                || a.contains("-") {
                 let key = normalize(a).lowercased()
                 if m[key]?.first(where: { $0.id == u.id }) == nil {
                     m[key, default: []].append(u)
@@ -503,7 +505,7 @@ public enum UnitCatalog {
                 pos = text.index(after: pos)
                 guard let den = parseExpr(depth: depth + 1) else { return nil }
                 guard let n = linearOf(num), let d = linearOf(den) else { return nil }
-                let v = n.vector / d.vector
+                guard let v = n.vector.subtracting(d.vector) else { return nil }
                 let f = n.factor / d.factor
                 guard f.isFinite, f > 0 else { return nil }
                 // Family propagates from the NUMERATOR (B/s is a data
@@ -519,7 +521,7 @@ public enum UnitCatalog {
             if matchPerOperator() {
                 guard let den = parseExpr(depth: depth + 1) else { return nil }
                 guard let n = linearOf(num), let d = linearOf(den) else { return nil }
-                let v = n.vector / d.vector
+                guard let v = n.vector.subtracting(d.vector) else { return nil }
                 let f = n.factor / d.factor
                 guard f.isFinite, f > 0 else { return nil }
                 let label = UnitCatalog.prettyQuotient(num.unit.label, den.unit.label)
@@ -539,7 +541,7 @@ public enum UnitCatalog {
                 guard let rhs = tryAtom(depth: depth) else { return nil }
                 guard let a = linearOf(left), let b = linearOf(rhs) else { return nil }
                 guard compatible(a.family, b.family) else { return nil }
-                let v = a.vector * b.vector
+                guard let v = a.vector.adding(b.vector) else { return nil }
                 let f = a.factor * b.factor
                 guard f.isFinite, f > 0 else { return nil }
                 let family = a.family == .none ? b.family : a.family

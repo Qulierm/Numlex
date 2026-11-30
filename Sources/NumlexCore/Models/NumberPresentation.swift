@@ -241,24 +241,6 @@ public enum AnswerColumnSurface: String, CaseIterable, Codable, Equatable, Senda
     }
 }
 
-/// r87: one highlight entry decoded TOLERANTLY: a malformed `color`
-/// drops only the entry's color; a malformed `lineID` drops the whole
-/// entry — the sheet never fails because of one bad record.
-struct LineHighlightEntry: Decodable {
-    let lineID: UUID
-    let color: HighlightColor?
-
-    private enum CodingKeys: String, CodingKey {
-        case lineID, color
-    }
-
-    init(from decoder: Decoder) throws {
-        let c = try decoder.container(keyedBy: CodingKeys.self)
-        lineID = try c.decode(UUID.self, forKey: .lineID)
-        color = try? c.decodeIfPresent(HighlightColor.self, forKey: .color)
-    }
-}
-
 // MARK: - r87: persistent per-line highlights (sheet metadata)
 
 /// r87: the six finite highlight colors. Every case is a deterministic
@@ -302,7 +284,9 @@ public struct LineHighlightPreference: Codable, Equatable, Identifiable, Sendabl
     /// returns the survivors in CURRENT line order.
     public static func sanitize(_ prefs: [LineHighlightPreference],
                                 lineIDs: [UUID]) -> [LineHighlightPreference] {
-        let order = Dictionary(uniqueKeysWithValues: lineIDs.enumerated().map { ($1, $0) })
+        // A raw table may repeat an ID: the first line owns it.
+        let order = Dictionary(lineIDs.enumerated().map { ($1, $0) },
+                               uniquingKeysWith: { first, _ in first })
         var seen = Set<UUID>()
         var kept: [LineHighlightPreference] = []
         for p in prefs {
