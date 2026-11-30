@@ -804,8 +804,9 @@ struct ExprParser {
 
     private func relational(_ l: Expr, _ r: Expr, op: String,
                             _ f: (Double, Double) -> Bool) throws -> Bool {
-        let a = try scalar(l, op: op)
-        let b = try scalar(r, op: op)
+        // Compared as the engine would answer them: 0.1 + 0.2 IS 0.3.
+        let a = roundResult(try scalar(l, op: op), decimalPlaces: 15)
+        let b = roundResult(try scalar(r, op: op), decimalPlaces: 15)
         return f(a, b)
     }
 
@@ -816,7 +817,7 @@ struct ExprParser {
         let same: Bool
         switch (a, b) {
         case (.number(let x), .number(let y)):
-            same = (x == y)
+            same = roundResult(x.value, decimalPlaces: 15) == roundResult(y.value, decimalPlaces: 15)
         case (.bool(let x), .bool(let y)):
             same = (x == y)
         case (.number, .bool), (.bool, .number):

@@ -388,12 +388,14 @@ public struct NumberPattern: Equatable, Sendable {
                                 section: NumberPatternSection)
         -> (sign: Bool, intDigits: [Character], fracDigits: [Character]) {
         if let exact = int64 {
-            var d = exact
-            if section.percent { d = d * 100 }
-            if section.perMille { d = d * 1000 }
-            let neg = d < 0
-            let mag = neg ? -d : d
-            return (neg, Array(String(mag)), [])
+            // Scaling an exact integer by 100 or 1000 only appends zeros,
+            // so it is done on the digits and can never leave Int64.
+            var digits = String(exact.magnitude)
+            if exact != 0 {
+                if section.percent { digits += "00" }
+                if section.perMille { digits += "000" }
+            }
+            return (exact < 0, Array(digits), [])
         }
         guard value.isFinite else {
             // Guarded by the caller; the fallback renders as zero.

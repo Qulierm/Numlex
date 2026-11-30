@@ -186,11 +186,16 @@ public struct Rational: Equatable, Sendable {
         var guard_ = 0
         while q1 <= maxDenominator, guard_ < 200 {
             guard_ += 1
+            // The bound is checked on the Double: the conversion itself
+            // traps beyond Int64, and 1/frac grows without limit.
+            guard a0 >= 0, a0 < 4_611_686_018_427_387_904 else { break }
             let a = Int64(a0)
-            guard a >= 0, a < 1 << 62 else { break }
-            let p2 = a &* p1 + p0
-            let q2 = a &* q1 + q0
-            guard p2 >= 0, q2 >= 0, p2 < 1 << 62, q2 <= maxDenominator else { break }
+            let (pa, o1) = a.multipliedReportingOverflow(by: p1)
+            let (p2, o2) = pa.addingReportingOverflow(p0)
+            let (qa, o3) = a.multipliedReportingOverflow(by: q1)
+            let (q2, o4) = qa.addingReportingOverflow(q0)
+            guard !o1, !o2, !o3, !o4 else { break }
+            guard p2 < 1 << 62, q2 <= maxDenominator else { break }
             if q2 == 0 { break }
             p0 = p1; q0 = q1
             p1 = p2; q1 = q2

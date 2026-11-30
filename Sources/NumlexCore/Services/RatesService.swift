@@ -140,6 +140,12 @@ public actor RateRefresher {
     private var current: Rates
     private var lastUpdated: Date?
     private var isRefreshing = false
+    /// When the last fetch by THIS process ended, and whether it worked.
+    /// `lastUpdated` is the provider's publication time (once a day), so
+    /// it cannot say how recently we asked.
+    private var lastAttempt: (at: Date, succeeded: Bool)?
+    /// How soon a failed fetch may be tried again.
+    public static let retryInterval: TimeInterval = 60
 
     public init(base: String = FiatCurrencies.defaultBase,
                 url: URL? = nil,
@@ -173,13 +179,28 @@ public actor RateRefresher {
         return Date().timeIntervalSince(at) > Self.refreshInterval
     }
 
+    /// Whether a background refresh should fetch now: never fetched, the
+    /// last good fetch is older than `refreshInterval`, or the last one
+    /// failed more than `retryInterval` ago.
+    public func isDue(now: Date = Date()) -> Bool {
+        guard !isRefreshing else { return false }
+        guard let last = lastAttempt else { return true }
+        let age = now.timeIntervalSince(last.at)
+        // A clock moved backwards must not postpone the next fetch.
+        return age < 0 || age > (last.succeeded ? Self.refreshInterval : Self.retryInterval)
+    }
+
     /// Fetches and validates a fresh table. Concurrent calls collapse
     /// into one in-flight fetch; failures keep the previous table.
     public func refresh() async -> Rates {
         if isRefreshing { return current }
         guard let url else { return current }
         isRefreshing = true
-        defer { isRefreshing = false }
+        var succeeded = false
+        defer {
+            isRefreshing = false
+            lastAttempt = (Date(), succeeded)
+        }
         do {
             var request = URLRequest(url: url)
             request.timeoutInterval = 8
@@ -189,6 +210,7 @@ public actor RateRefresher {
             guard store.save(snap) else { return current }
             current = snap.ratesTable
             lastUpdated = snap.fetchedAt
+            succeeded = true
         } catch {
             // Offline or malformed payload: serve the stale table.
         }

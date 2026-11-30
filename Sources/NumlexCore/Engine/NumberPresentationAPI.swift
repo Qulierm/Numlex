@@ -135,12 +135,12 @@ public enum NumberPresentation {
             // Exact digits, localized grouping, no fractional part
             // (an integer value has no decimals to show at any
             // precision — documented).
-            let digits = String(abs(v))
+            let digits = String(v.magnitude)
             let useGrouping = (context.displayGrouping || context.legacy)
                 && !context.groupingSeparator.isEmpty
             let sep = context.groupingSeparator.isEmpty ? "," : context.groupingSeparator
             let grouped = useGrouping ? groupDigitsString(digits, separator: sep) : digits
-            let body = v < 0 && v != Int64.min ? "-" + grouped : grouped
+            let body = v < 0 ? "-" + grouped : grouped
             return applyNegative(style: prefs.negativeStyle, to: body)
         case .scientific:
             return applyNegative(style: prefs.negativeStyle,
@@ -153,7 +153,7 @@ public enum NumberPresentation {
         case .fraction:
             // An integer fraction is itself.
             return applyNegative(style: prefs.negativeStyle,
-                                  to: v < 0 && prefs.negativeStyle == .minus ? "-" + String(abs(v)) : String(v))
+                                  to: String(v))
         case .custom:
             if let pattern = NumberPattern.tryValidated(prefs.customPattern) {
                 return renderPattern(pattern, value: Double(v), int64: v,
@@ -170,7 +170,7 @@ public enum NumberPresentation {
     /// exact digits.
     static func exactScientific(_ v: Int64, precision: Int,
                                 engineering: Bool, context: NumberFormatContext) -> String {
-        let digits = String(abs(v))
+        let digits = String(v.magnitude)
         guard digits != "0" else { return "0" }
         let dec = context.legacy || context.decimalSeparator == "." ? "." : context.decimalSeparator
         let dp = digits.count
@@ -212,7 +212,7 @@ public enum NumberPresentation {
             return localizedScientificNotation(value, context: context)
         }
         let p = min(max(precision, 0), 10)
-        var s = String(format: "%.\(p)f", value)
+        var s = fixedPoint(value, p)
         if s.contains(".") {
             while s.hasSuffix("0") { s.removeLast() }
             if s.hasSuffix(".") { s.removeLast() }
@@ -330,9 +330,10 @@ public enum NumberPresentation {
             if frac < 1e-12 { break }
             x = 1 / frac
         }
-        guard let b = best, b.d > 0,
-              Int64(bitPattern: UInt64(b.d)) <= Int64(max(maxDenominator, 1)),
-              Int64(bitPattern: UInt64(b.n)) <= Int64.max else { return nil }
+        // Both parts must BE Int64 values: 2^63 and above have no exact
+        // integer representation, so the caller shows the decimal.
+        guard let b = best, b.d > 0, b.d <= Double(max(maxDenominator, 1)),
+              b.n >= 0, b.n < 9_223_372_036_854_775_808 else { return nil }
         let n = Int64(b.n), d = Int64(b.d)
         let approx = Double(n) / Double(d)
         let tol = 1e-4 * max(1.0, v)
@@ -344,10 +345,10 @@ public enum NumberPresentation {
     /// separates the whole part), proper `1/3`, whole `2`.
     public static func fractionText(_ f: (n: Int64, d: Int64)) -> String {
         let sign = f.n < 0 ? "-" : ""
-        let n = abs(f.n)
-        guard f.d != 0 else { return sign + String(n) }
-        let whole = n / f.d
-        let rem = n % f.d
+        let n = f.n.magnitude, d = f.d.magnitude
+        guard d != 0 else { return sign + String(n) }
+        let whole = n / d
+        let rem = n % d
         if rem == 0 { return sign + String(whole) }
         if whole == 0 { return sign + "\(n)/\(f.d)" }
         return sign + "\(whole) \(rem)/\(f.d)"

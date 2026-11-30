@@ -74,7 +74,10 @@ public enum LineIdentity {
             ? oldLineIDs
             : oldLines.map { _ in UUID() }
 
-        let (newToOld, oldToNew) = alignLines(oldLines, newLines)
+        let (newToOld, oldToNew) = alignEdit(oldContent: oldContent, oldLines: oldLines,
+                                             newContent: newContent, newLines: newLines,
+                                             edit: edit)
+            ?? alignLines(oldLines, newLines)
 
         var lineIDs = [UUID]()
         lineIDs.reserveCapacity(newLines.count)
@@ -96,7 +99,92 @@ public enum LineIdentity {
         return (lineIDs, references)
     }
 
-    // MARK: - Line alignment
+    // MARK: - Line alignment by the announced edit
+
+    /// Aligns lines by WHERE the edit happened. Text alone cannot tell
+    /// equal lines apart (deleting the first of two `5` rows looks exactly
+    /// like deleting the second), and a wrong guess moves a linked answer,
+    /// a highlight and a format override to another line. Lines entirely
+    /// above or below the edited range are therefore never matched by
+    /// text; only the edited lines themselves are decided here:
+    /// - the same number of lines: 1:1 in place;
+    /// - a split or an insertion: the line keeping its leading text keeps
+    ///   the ID (Return at a line start pushes the line down);
+    /// - a merge: the leading line survives, unless it was removed whole;
+    /// - lines replaced wholesale: the content-based alignment of just
+    ///   those lines.
+    /// nil = no usable edit (unknown range, or the stored text is not the
+    /// edit's own result): the content-based fallback decides.
+    private static func alignEdit(
+        oldContent: String, oldLines: [String],
+        newContent: String, newLines: [String],
+        edit: NotebookEdit?
+    ) -> (newToOld: [Int: Int], oldToNew: [Int: Int])? {
+        let ns = oldContent as NSString
+        guard let edit, let range = edit.range, range.location >= 0, range.length >= 0,
+              range.location <= ns.length, range.length <= ns.length - range.location else { return nil }
+        let intermediate = ns.replacingCharacters(in: range, with: edit.replacement)
+        let interLines = intermediate.components(separatedBy: "\n")
+        guard interLines.count == newLines.count,
+              intermediate == newContent
+                || edit.formatMap?.count == (intermediate as NSString).length + 1
+                || NotebookFormatting.canonicalDocument(intermediate) == newContent else { return nil }
+
+        func position(_ offset: Int) -> (line: Int, column: Int) {
+            var start = 0
+            for (i, line) in oldLines.enumerated() {
+                let end = start + (line as NSString).length
+                if offset <= end { return (i, offset - start) }
+                start = end + 1
+            }
+            return (oldLines.count - 1, (oldLines[oldLines.count - 1] as NSString).length)
+        }
+        let first = position(range.location), last = position(range.location + range.length)
+        let removed = last.line - first.line + 1
+        let added = interLines.count - oldLines.count + removed
+        guard removed >= 1, added >= 1 else { return nil }
+
+        var newToOld: [Int: Int] = [:], oldToNew: [Int: Int] = [:]
+        func keep(_ old: Int, as new: Int) { newToOld[new] = old; oldToNew[old] = new }
+        for i in 0..<first.line { keep(i, as: i) }
+        for i in (last.line + 1)..<max(oldLines.count, last.line + 1) {
+            keep(i, as: i + added - removed)
+        }
+        let lastNew = first.line + added - 1
+        let head = (oldLines[first.line] as NSString).substring(to: first.column)
+        let tail = (oldLines[last.line] as NSString).substring(from: last.column)
+        func blank(_ s: String) -> Bool { s.allSatisfy { $0 == " " || $0 == "\t" } }
+
+        if removed == added {
+            for k in 0..<removed { keep(first.line + k, as: first.line + k) }
+        } else if removed == 1, range.length == 0 {
+            // Insertion: the text right of the caret is the line itself
+            // when nothing but indentation stays left of it. Whole lines
+            // inserted above a blank line push that blank line down too;
+            // a plain Return on it leaves it where it is.
+            let wholeLinesAbove = first.column == 0 && edit.replacement.hasSuffix("\n")
+                && !edit.replacement.allSatisfy(\.isNewline)
+            let pushedDown = blank(head) && (!blank(tail) || wholeLinesAbove)
+            keep(first.line, as: pushedDown ? lastNew : first.line)
+        } else if added == 1, edit.replacement.isEmpty, first.column == 0, last.column == 0 {
+            // Whole lines removed: the line that moved up is untouched.
+            keep(last.line, as: first.line)
+        } else if first.column > 0 {
+            keep(first.line, as: first.line)
+            if removed > 1, added > 1, !tail.isEmpty { keep(last.line, as: lastNew) }
+        } else if added == 1, edit.replacement.isEmpty, !tail.isEmpty {
+            keep(last.line, as: first.line)
+        } else if last.column == 0, last.line > first.line {
+            keep(last.line, as: lastNew)
+        } else {
+            let inner = alignLines(Array(oldLines[first.line...last.line]),
+                                   Array(interLines[first.line...lastNew]))
+            for (new, old) in inner.newToOld { keep(first.line + old, as: first.line + new) }
+        }
+        return (newToOld, oldToNew)
+    }
+
+    // MARK: - Content-based line alignment
 
     /// Maps logical line indices between two contents. Stable ends are
     /// anchored by longest common prefix/suffix; the small middle region
@@ -197,14 +285,16 @@ public enum LineIdentity {
                     inter = p - range.length + (edit.replacement as NSString).length
                 } else {
                     // The marker was inside the replaced range. If the
-                    // replacement re-introduces a marker (selection
-                    // replaced by text containing the same token), the
-                    // token survives at the replacement's marker offset;
-                    // otherwise it was deleted with the selection.
-                    let repNS = edit.replacement as NSString
-                    let repRange = repNS.range(of: String(answerTokenMarker))
-                    if repRange.location == NSNotFound { continue }
-                    inter = range.location + repRange.location
+                    // replacement re-introduces markers (selection
+                    // replaced by text containing the same tokens), the
+                    // k-th replaced token survives at the k-th marker of
+                    // the replacement; otherwise it was deleted with the
+                    // selection. Two tokens never share one marker.
+                    let ordinal = markerOffsets(in: (oldContent as NSString).substring(
+                        with: NSRange(location: range.location, length: p - range.location))).count
+                    let offsets = markerOffsets(in: edit.replacement)
+                    guard offsets.indices.contains(ordinal) else { continue }
+                    inter = range.location + offsets[ordinal]
                 }
                 let finalPos: Int
                 if intermediate == newContent {
@@ -235,6 +325,12 @@ public enum LineIdentity {
             }
         }
         return refs.sorted { $0.location < $1.location }
+    }
+
+    /// UTF-16 offsets of every U+FFFC marker in `text`.
+    private static func markerOffsets(in text: String) -> [Int] {
+        let ns = text as NSString
+        return (0..<ns.length).filter { ns.character(at: $0) == answerTokenMarkerUTF16 }
     }
 
     /// Content-based fallback: the marker's old line is mapped to its

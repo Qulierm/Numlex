@@ -136,8 +136,16 @@ public enum PercentageGrammar {
                 // `20% , what` is three pieces, not one), so a span
                 // never absorbs the comma of a ratio form or the
                 // space of a terminal spaced-% conversion.
-                while i < line.endIndex, !isWordStart(line[i]), line[i] != " " {
-                    i = line.index(after: i)
+                // `1e3` is one number: its `e` starts no word.
+                while i < line.endIndex, line[i] != " " {
+                    if !isWordStart(line[i]) {
+                        i = line.index(after: i)
+                    } else if i > start, line[line.index(before: i)].isNumber,
+                              let end = exponentEnd(in: line, from: i) {
+                        i = end
+                    } else {
+                        break
+                    }
                 }
                 let span = line[start..<i]
                 let trimmed = String(span).trimmingCharacters(in: .whitespaces)
@@ -254,15 +262,27 @@ public enum PercentageGrammar {
                              rates: Rates = Rates()) -> Result<OperandValue, OperandFailure> {
         let envCopy = env
         let baseTable = table ?? typedTable(env)
-        var src = text
+        let src = text
         if let named = named {
-            // A single-word operand is a NAMED VALUE: substitute it
-            // with its real (kinded) quantity; otherwise it enters as
-            // an identifier and the residual guard decides (unknown
-            // names fail, active names resolve).
-            if env.entry(display: named) != nil || baseTable[named] != nil {
-                src = src.replacingOccurrences(of: named, with: "\u{1}")
+            // A word operand is a NAMED VALUE: it IS its real (kinded)
+            // quantity. Unknown names fall through and fail below.
+            func scalar(_ v: Double, _ kind: NumericKind) -> Result<OperandValue, OperandFailure> {
+                guard v.isFinite else { return .failure(.malformed) }
+                let shape = shapeForTokenKind(kind)
+                return .success(OperandValue(value: v, kind: kind, shape: shape, currency: nil,
+                                             fraction: shape == .fraction ? Rational.fromDouble(v) : nil))
             }
+            if let entry = env.entry(display: named) {
+                switch entry.qty {
+                case .scalar(let v, let kind, _): return scalar(v, kind)
+                case .integer(let v, _): return scalar(Double(v), .plain)
+                case .money(let v, let code) where v.isFinite:
+                    return .success(OperandValue(value: v, kind: .plain, shape: .plain,
+                                                 currency: code.uppercased(), fraction: nil))
+                default: return .failure(.malformed)
+                }
+            }
+            if case .number(let v, let kind)? = baseTable[named] { return scalar(v, kind) }
         }
         // Money first (markers and money names), then the strict typed
         // engine. A malformed money operand fails the whole phrase.
@@ -570,9 +590,13 @@ public enum PercentageGrammar {
     /// multi-word declared name (a run of consecutive word pieces
     /// that names one active value, longest first) is consumed as a
     /// single named operand.
+    /// The longest declared name in words (see `naturalLHS`).
+    private static let maxNameWords = 6
+
     static func matchResult(form: Form, pcs: [Piece], env: TypedEnv) -> MatchResult {
         var i = 0
         var ops: [Piece] = []
+        let hasCompoundNames = !env.compoundNames.isEmpty
         for slot in form.slots {
             if i >= pcs.count {
                 // Pieces exhausted mid-form: the consumed prefix was
@@ -588,7 +612,10 @@ public enum PercentageGrammar {
                 i += 1
             case .operand:
                 if p.isWord {
-                    if case .word(let pw) = p.kind, PercentageGrammar.allKeywords.contains(pw) {
+                    // A keyword the sheet declares as a NAME is an operand
+                    // again (`x = 200`, then `10% off x`).
+                    if case .word(let pw) = p.kind, PercentageGrammar.allKeywords.contains(pw),
+                       keywordLive(pw, env: env) {
                         return .none
                     }
                     // A multi-word declared name: the longest run of
@@ -596,7 +623,12 @@ public enum PercentageGrammar {
                     // one active value (`monthly rent`).
                     var runEnd = i
                     var found: Piece? = nil
-                    while runEnd + 1 < pcs.count, pcs[runEnd + 1].isWord,
+                    // Only declared multi-word names can match, and no
+                    // name is longer than `maxNameWords`: without both
+                    // bounds a paragraph of prose costs every prefix of
+                    // itself, once per form.
+                    while hasCompoundNames, runEnd - i + 1 < maxNameWords,
+                          runEnd + 1 < pcs.count, pcs[runEnd + 1].isWord,
                           !PercentageGrammar.allKeywords.contains(pcs[runEnd + 1].word() ?? "") {
                         runEnd += 1
                         let nameText = pcs[i...runEnd].map { $0.text }.joined(separator: " ")

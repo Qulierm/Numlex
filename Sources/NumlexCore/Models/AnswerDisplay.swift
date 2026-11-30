@@ -95,7 +95,9 @@ public enum AnswerDisplay {
     /// survivors in CURRENT line order — deterministic, index-free.
     public static func sanitize(_ prefs: [AnswerDisplayPreference],
                                 lineIDs: [UUID]) -> [AnswerDisplayPreference] {
-        let order = Dictionary(uniqueKeysWithValues: lineIDs.enumerated().map { ($1, $0) })
+        // A raw table may repeat an ID: the first line owns it.
+        let order = Dictionary(lineIDs.enumerated().map { ($1, $0) },
+                               uniquingKeysWith: { first, _ in first })
         var seen = Set<UUID>()
         var kept: [AnswerDisplayPreference] = []
         for p in prefs {
@@ -269,6 +271,32 @@ public enum AnswerDisplay {
             if let u = unit { return "\(s) \(unitText(u, value: value))" }
             return s
         }
+    }
+
+    /// The word a row shows instead of a value, in the app language: the
+    /// remembered line of a broken token, or one of the three quiet
+    /// statuses. nil = the row shows a value, or nothing.
+    public static func statusText(for result: LineResult, language: AppLanguage) -> String? {
+        switch result {
+        case .brokenToken(let line):
+            return brokenTokenLabel(line: line, language: language)
+        case .error(let message):
+            if WeatherQuery.isUnavailableMessage(message) {
+                return L10n.t("weatherUnavailable", language: language)
+            }
+            if GeoQueryParse.isUnavailableMessage(message) {
+                return L10n.t("locationUnavailable", language: language)
+            }
+            return message == "Rates unavailable"
+                ? L10n.t("ratesUnavailable", language: language) : nil
+        default:
+            return nil
+        }
+    }
+
+    /// The label of a token whose source line is gone.
+    public static func brokenTokenLabel(line: Int, language: AppLanguage) -> String {
+        L10n.t("token.line", language: language).replacingOccurrences(of: "{n}", with: "\(line)")
     }
 
     public static func text(for result: LineResult, decimalPlaces: Int) -> String? {

@@ -48,7 +48,11 @@ public enum PreviousAnswerPlan {
         weather: WeatherContext = .empty,
         geo: GeoContext = .empty,
         context: NumberFormatContext = .legacy,
-        random: RandomEvaluationContext? = nil
+        unitContext: UnitContext = .builtIns,
+        preferences: TemporalPreferences = .defaults,
+        financial: FinancialContext = .defaults,
+        random: RandomEvaluationContext? = nil,
+        localUnits: LocalUnitSystem? = nil
     ) -> Plan? {
         guard operators.contains(op) else { return nil }
         let ns = content as NSString
@@ -64,7 +68,8 @@ public enum PreviousAnswerPlan {
             content: content, lineIDs: lineIDs, references: references,
             rates: rates, decimalPlaces: decimalPlaces,
             constants: constants, weather: weather, geo: geo, context: context,
-            random: random
+            unitContext: unitContext, preferences: preferences, financial: financial,
+            random: random, localUnits: localUnits
         )
         for i in stride(from: caretLine - 1, through: 0, by: -1) {
             guard resolved.lines.indices.contains(i) else { continue }

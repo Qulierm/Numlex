@@ -81,6 +81,7 @@ enum CPIPhraseLane {
            let worthRange = trimmed.range(of: " be worth in ", options: .caseInsensitive) {
             let afterPrefix = trimmed.index(trimmed.startIndex,
                                             offsetBy: "what will ".count)
+            guard afterPrefix <= worthRange.lowerBound else { return nil }
             let moneyText = String(trimmed[afterPrefix..<worthRange.lowerBound])
             let rest = String(trimmed[worthRange.upperBound...])
             guard let (year, rateText) = splitFutureYearAndRate(rest) else {
@@ -117,6 +118,7 @@ enum CPIPhraseLane {
         if lower.hasPrefix("what is "),
            let worthRange = trimmed.range(of: " worth in ", options: .caseInsensitive) {
             let afterPrefix = trimmed.index(trimmed.startIndex, offsetBy: "what is ".count)
+            guard afterPrefix <= worthRange.lowerBound else { return nil }
             let before = trimmed[afterPrefix..<worthRange.lowerBound]
             guard let inRange = before.range(of: " in ", options: [.backwards, .caseInsensitive]),
                   let y1 = parseYear(String(before[inRange.upperBound...])),
@@ -130,8 +132,9 @@ enum CPIPhraseLane {
         }
 
         // 9. `<money> from <y1> is worth what in <y2>`.
-        if let fromRange = lower.range(of: " from "),
-           let worthWhat = lower.range(of: " is worth what in ") {
+        if let fromRange = trimmed.range(of: " from ", options: .caseInsensitive),
+           let worthWhat = trimmed.range(of: " is worth what in ", options: .caseInsensitive),
+           fromRange.upperBound <= worthWhat.lowerBound {
             let moneyText = String(trimmed[trimmed.startIndex..<fromRange.lowerBound])
             let y1Text = String(trimmed[fromRange.upperBound..<worthWhat.lowerBound])
             let y2Text = String(trimmed[worthWhat.upperBound...])
@@ -147,6 +150,7 @@ enum CPIPhraseLane {
         if lower.hasPrefix("what was "),
            let worthIn = trimmed.range(of: " worth in ", options: .caseInsensitive) {
             let afterPrefix = trimmed.index(trimmed.startIndex, offsetBy: "what was ".count)
+            guard afterPrefix <= worthIn.lowerBound else { return nil }
             let moneyText = String(trimmed[afterPrefix..<worthIn.lowerBound])
             guard let year = parseYear(String(trimmed[worthIn.upperBound...])) else {
                 return nil
@@ -161,6 +165,7 @@ enum CPIPhraseLane {
         if lower.hasPrefix("value of "),
            let inRange = trimmed.range(of: " in ", options: [.backwards, .caseInsensitive]) {
             let afterPrefix = trimmed.index(trimmed.startIndex, offsetBy: "value of ".count)
+            guard afterPrefix <= inRange.lowerBound else { return nil }
             let moneyText = String(trimmed[afterPrefix..<inRange.lowerBound])
             guard let year = parseYear(String(trimmed[inRange.upperBound...])) else {
                 return nil
@@ -190,6 +195,7 @@ enum CPIPhraseLane {
                 continue
             }
             let afterPrefix = trimmed.index(trimmed.startIndex, offsetBy: prefix.count)
+            guard afterPrefix <= fromRange.lowerBound else { continue }
             let moneyText = String(trimmed[afterPrefix..<fromRange.lowerBound])
             guard let year = parseYear(String(trimmed[fromRange.upperBound...])) else {
                 return nil
@@ -202,7 +208,8 @@ enum CPIPhraseLane {
 
         // 6. `<money> from <year> worth [what today]`.
         if let fromRange = trimmed.range(of: " from ", options: .caseInsensitive),
-           let worthRange = trimmed.range(of: " worth", options: [.backwards, .caseInsensitive]) {
+           let worthRange = trimmed.range(of: " worth", options: [.backwards, .caseInsensitive]),
+           fromRange.upperBound <= worthRange.lowerBound {
             let moneyText = String(trimmed[trimmed.startIndex..<fromRange.lowerBound])
             let yearText = String(trimmed[fromRange.upperBound..<worthRange.lowerBound])
             let tail = String(trimmed[worthRange.upperBound...])

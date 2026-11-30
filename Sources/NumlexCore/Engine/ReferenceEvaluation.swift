@@ -816,6 +816,11 @@ public func resolveSheet(
             aggregate.boundary()
             tagAggregates.boundary()
             occupiesLegacySlot = false
+        case .totalCommand where !LineBudget.accepts(lines[i]),
+             .expression where !LineBudget.accepts(lines[i]):
+            // Too long or too deep to evaluate on the main thread's stack:
+            // the row is prose, and its neighbours are unaffected.
+            result = .skip
         case .totalCommand, .expression:
             let work = analysis.evaluationProjection
             random.beginLine(lineIDs.indices.contains(i)
@@ -910,8 +915,7 @@ public func resolveSheet(
 }
 
 private func isValidReferenceIdentifier(_ name: String) -> Bool {
-    guard let regex = try? NSRegularExpression(pattern: #"^[A-Za-z_]\w*$"#) else { return false }
-    return regex.firstMatch(in: name, range: NSRange(name.startIndex..., in: name)) != nil
+    isValidIdentifier(name)
 }
 
 /// r47: replaces the k-th U+FFFC marker (line order) with the
@@ -1416,10 +1420,18 @@ enum TokenExpr {
                 if k + 4 < ns.length, isDigit16(ns.character(at: k + 4)) { return false }
                 return true
             }
+            // The context's own grouping glyphs, in strictly well-formed
+            // groups only (`.` and `,` keep their dedicated rules below).
+            let groupGlyphs = context.legacy ? [] : ([context.groupingSeparator]
+                + context.inputGroupingSeparators).filter { $0 != "." && $0 != "," && !$0.isEmpty }
+            var groupDots: [Int] = []
+            let groupUnits = Set(groupGlyphs.compactMap(\.utf16.first))
             while j < ns.length {
                 let c = ns.character(at: j)
                 if isDigit16(c) {
                     j += 1
+                } else if j > start, !hasDecimal, groupUnits.contains(c), threeGroup(j) {
+                    j += 4
                 } else if c == 0x2E {
                     if hasDecimal { break }
                     // r73: in decimal-comma modes a dot run of EXACTLY
@@ -1427,6 +1439,7 @@ enum TokenExpr {
                     // otherwise the dot is the decimal point — the same
                     // documented rule as the line normalizer.
                     if context.decimalComma, threeGroup(j) {
+                        groupDots.append(j - start)
                         j += 4
                     } else {
                         hasDecimal = true
@@ -1445,6 +1458,10 @@ enum TokenExpr {
             }
             guard j > start else { throw ExprError.invalid }
             var text = ns.substring(with: NSRange(location: start, length: j - start))
+            for at in groupDots.reversed() {
+                text = (text as NSString).replacingCharacters(in: NSRange(location: at, length: 1), with: "")
+            }
+            for glyph in groupGlyphs { text = text.replacingOccurrences(of: glyph, with: "") }
             // Canonicalize: grouping commas (dot modes) / dropped group
             // dots leave only digits and the single decimal point; any
             // remaining comma is the decimal comma -> dot.
@@ -1452,6 +1469,17 @@ enum TokenExpr {
                 text = text.replacingOccurrences(of: ",", with: ".")
             } else {
                 text = text.replacingOccurrences(of: ",", with: "")
+            }
+            // Scientific notation, ending at a word boundary (`1e3`).
+            if j < ns.length, ns.character(at: j) == 0x65 || ns.character(at: j) == 0x45 {
+                var k = j + 1
+                if k < ns.length, ns.character(at: k) == 0x2B || ns.character(at: k) == 0x2D { k += 1 }
+                let digits = k
+                while k < ns.length, isDigit16(ns.character(at: k)) { k += 1 }
+                if k > digits, k >= ns.length || !isLetter16(ns.character(at: k)) {
+                    text += ns.substring(with: NSRange(location: j, length: k - j))
+                    j = k
+                }
             }
             guard let n = Double(text), n.isFinite else { throw ExprError.invalid }
             i = j
@@ -1758,7 +1786,6 @@ private func r85TokenPass(
     var vars = IntegerLane.varTable(env)
     var varRadixes = IntegerLane.varRadixTable(env)
     var intTokens = 0
-    let int64max = 9_223_372_036_854_775_807.0
     for (k, pos) in markerPos.enumerated() {
         guard let st = tokenStates[docStart + pos] else { return nil }
         // A base/variable token contributes its EXACT Int64.
@@ -1774,8 +1801,8 @@ private func r85TokenPass(
         // (the exact lane is Int64 end-to-end; anything else
         // invalidates the pass and the ordinary routes decide).
         if case .active(let v, let unit, _) = st, unit == nil {
-            guard v.isFinite, v == v.rounded(), abs(v) <= int64max else { return nil }
-            vars[namePlaceholder(k)] = .int(Int64(v))
+            guard let exact = exactLinkedInt64(v) else { return nil }
+            vars[namePlaceholder(k)] = .int(exact)
             intTokens += 1
             work.replaceCharacters(in: NSRange(location: pos, length: 1),
                                    with: namePlaceholder(k))

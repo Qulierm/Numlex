@@ -300,10 +300,11 @@ struct AnswerColumnView: View {
         let idx = line.sourceLineIndex
         let places = places(for: idx)
         let effNotation = effectiveNotation(for: idx)
-        guard let text = AnswerDisplay.text(for: line.result, decimalPlaces: places,
-                                            context: numberContext,
-                                            notation: effNotation,
-                                            prefs: presentation) else { return nil }
+        guard let text = AnswerDisplay.statusText(for: line.result, language: language)
+            ?? AnswerDisplay.text(for: line.result, decimalPlaces: places,
+                                  context: numberContext,
+                                  notation: effNotation,
+                                  prefs: presentation) else { return nil }
         let menu = NSMenu()
         menu.autoenablesItems = false  // r54: the custom slider item and
                                        // the disabled caption are enabled
@@ -1123,7 +1124,7 @@ struct AnswerColumnView: View {
             case .brokenToken(let line):
                 // An inactive token on its own line: the remembered
                 // label, dimmed to read as "not live".
-                Text("Line \(line)")
+                Text(AnswerDisplay.brokenTokenLabel(line: line, language: language))
                     .font(Design.labelSmall)
                     .foregroundStyle(.secondary)
             case .error(let msg):
@@ -1144,7 +1145,7 @@ struct AnswerColumnView: View {
                 } else if msg == "Rates unavailable" {
                     // The explicit no-rate state is preserved and
                     // rendered in the fixed dark base.
-                    Text("Rates unavailable")
+                    Text(L10n.t("ratesUnavailable", language: language))
                         .font(Design.labelSmall)
                         .foregroundStyle(Color(nsColor: Design.baseText))
                 } else {

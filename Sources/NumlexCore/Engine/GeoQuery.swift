@@ -283,8 +283,8 @@ public enum GeoQueryParse {
         var numberPart = t
         var cardinal: Character? = nil
         let upper = t.uppercased()
-        if let di = upper.firstIndex(of: "°") {
-            let after = upper[upper.index(after: di)...].trimmingCharacters(in: .whitespaces)
+        if let di = t.firstIndex(of: "°") {
+            let after = t[t.index(after: di)...].trimmingCharacters(in: .whitespaces).uppercased()
             if let c = after.first, after.count == 1, "NSEW".contains(c) {
                 cardinal = c
                 numberPart = String(t[t.startIndex..<di])

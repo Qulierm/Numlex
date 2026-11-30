@@ -340,7 +340,8 @@ public let r47Cases: [EngineCase] = [
         ]
         let r = resolveSheet(content: content, lineIDs: [u0, u1, u2, u3],
                              references: refs, rates: Rates(), decimalPlaces: 2)
-        try expectEqual(num(r.lines[1].result), 26.83, "sqrt of a token")
+        // The display places never round a value the next line uses.
+        try expectClose(num(r.lines[1].result) ?? .nan, 720.0.squareRoot(), 1e-9, "sqrt of a token")
         try expectEqual(num(r.lines[2].result), 723, "sum with token and literals")
         try expectEqual(num(r.lines[3].result), 518400, "token power")
         try expectEqual(r.tokens.count, 3, "three tokens rendered")
@@ -417,9 +418,12 @@ public let r47Cases: [EngineCase] = [
         let r = resolveSheet(content: content, lineIDs: [u0, UUID(), UUID()],
                              references: [AnswerReference(sourceLineID: u0, labelLine: 1, location: 13)],
                              rates: Rates(), decimalPlaces: 2)
-        try expect(r.lines[1].result == .variable(name: "x", value: 26.83), "token function assignment")
+        guard case .variable(name: "x", let assigned, _, _) = r.lines[1].result else {
+            throw CaseFailure(message: "token function assignment")
+        }
+        try expectClose(assigned, 720.0.squareRoot(), 1e-9, "token function assignment")
         // The env keeps full precision (legacy behavior): 2 × sqrt(720).
-        try expectEqual(num(r.lines[2].result), 53.67, "variable from the token assignment")
+        try expectClose(num(r.lines[2].result) ?? .nan, 2 * 720.0.squareRoot(), 1e-9, "variable from the token assignment")
         // A failing token-function assignment must not create the variable.
         let w0 = UUID()
         let c2 = "720\ny = sqr(" + r47M + ")"
@@ -466,10 +470,11 @@ public let r47Cases: [EngineCase] = [
 
     EngineCase("r47-input-grouping-calls-safe") {
         let prefs = InputPreferences.defaults
-        // A call with a 4+ digit argument gets grouped — the SAME
-        // convention the evaluator uses, so the value is preserved.
+        // Digits inside a comma-argument call are NEVER grouped: there
+        // the grouping glyph IS the argument separator, so a grouped
+        // `max(1,000,2000)` merged into one argument on the next pass.
         let r1 = InputFormatting.formatLine("sum(1234, 5678)", prefs: prefs)
-        try expectEqual(r1?.text, "sum(1,234, 5,678)", "arguments grouped")
+        try expect(r1 == nil, "arguments stay exactly as typed")
         // Re-formatting the grouped line is a no-op (idempotent).
         let r2 = InputFormatting.formatLine("sum(1,234, 5,678)", prefs: prefs)
         try expect(r2 == nil, "grouping idempotent")

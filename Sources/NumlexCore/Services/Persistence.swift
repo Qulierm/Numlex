@@ -38,6 +38,56 @@ public struct StorePayload: Codable {
     }
 }
 
+/// Why the store could not simply be opened.
+public enum StoreIssue: Equatable, Sendable {
+    /// Part of the store did not decode. Its exact bytes are kept in
+    /// `backup`; whatever was readable is in the payload.
+    case recovered(backup: URL)
+    /// The store exists but could not be read, or its bytes could not be
+    /// preserved. Nothing may be written over it.
+    case unreadable
+}
+
+/// The outcome of opening the store for a writing session.
+public struct OpenedStore {
+    public let payload: StorePayload?
+    public let issue: StoreIssue?
+    /// Whether saving is safe: never when the only copy of the user's
+    /// data is a file this session could not read or preserve.
+    public var mayWrite: Bool { issue != .unreadable }
+}
+
+/// One array element that may fail to decode without failing the array.
+struct Attempt<T: Decodable>: Decodable {
+    let value: T?
+    init(from decoder: Decoder) throws { value = try? T(from: decoder) }
+}
+
+/// The element-by-element decode of a store whose strict decode failed:
+/// one damaged sheet costs that sheet, damaged settings cost the settings.
+private struct SalvagedStore: Decodable {
+    let payload: StorePayload?
+
+    private enum CodingKeys: String, CodingKey {
+        case sheets, selectedIndex, settings, version, folders
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let sheets = ((try? c.decode([Attempt<Sheet>].self, forKey: .sheets)) ?? [])
+            .compactMap(\.value)
+        guard !sheets.isEmpty else { payload = nil; return }
+        payload = StorePayload(
+            sheets: sheets,
+            selectedIndex: (try? c.decode(Int.self, forKey: .selectedIndex)) ?? 0,
+            settings: (try? c.decode(AppSettings.self, forKey: .settings)) ?? .defaults,
+            // An unreadable version must never trigger the v1 rewrite.
+            version: (try? c.decode(Int.self, forKey: .version)) ?? StorePayload.currentVersion,
+            folders: ((try? c.decode([Attempt<SheetFolder>].self, forKey: .folders)) ?? [])
+                .compactMap(\.value))
+    }
+}
+
 public enum Persistence {
     /// r77b: isolated-data override for validation launches. The launch
     /// argument `--data-dir <path>` (or the `NUMLEX_DATA_DIR`
@@ -103,13 +153,91 @@ public enum Persistence {
         return try? JSONDecoder().decode(StorePayload.self, from: data)
     }
 
-    public static func save(_ payload: StorePayload) {
+    @discardableResult
+    public static func save(_ payload: StorePayload) -> Bool {
         save(payload, to: dataDirectory())
     }
 
-    public static func save(_ payload: StorePayload, to directory: URL) {
-        if let data = try? JSONEncoder().encode(payload) {
-            try? data.write(to: storeURL(in: directory), options: .atomic)
+    @discardableResult
+    public static func save(_ payload: StorePayload, to directory: URL) -> Bool {
+        guard let data = try? JSONEncoder().encode(payload) else { return false }
+        do {
+            try data.write(to: storeURL(in: directory), options: .atomic)
+            return true
+        } catch {
+            return false
         }
+    }
+
+    // MARK: - Guarded open
+
+    public static func open() -> OpenedStore {
+        open(in: dataDirectory())
+    }
+
+    /// Opens the store for a session that is going to write it back.
+    ///
+    /// `load` answers "is there a complete valid payload" and nothing
+    /// else. A session that treated its nil as "no data yet" would replace
+    /// every sheet with the demo content on the next save, so the session
+    /// opens the store here instead:
+    /// - no file: a new install, nothing to protect;
+    /// - a complete payload: used as is, nothing is written;
+    /// - an incomplete or damaged file: its exact bytes are preserved
+    ///   beside it FIRST, then everything that still decodes is used;
+    /// - a file that cannot be read, or whose bytes cannot be preserved:
+    ///   the session may not write the store at all.
+    public static func open(in directory: URL) -> OpenedStore {
+        let url = storeURL(in: directory)
+        let data: Data
+        do {
+            data = try Data(contentsOf: url)
+        } catch {
+            return isMissing(error)
+                ? OpenedStore(payload: nil, issue: nil)
+                : OpenedStore(payload: nil, issue: .unreadable)
+        }
+        if let payload = try? JSONDecoder().decode(StorePayload.self, from: data) {
+            return OpenedStore(payload: payload, issue: nil)
+        }
+        let salvaged = (try? JSONDecoder().decode(SalvagedStore.self, from: data))?.payload
+        guard let backup = preserve(data, in: directory) else {
+            return OpenedStore(payload: salvaged, issue: .unreadable)
+        }
+        return OpenedStore(payload: salvaged, issue: .recovered(backup: backup))
+    }
+
+    private static func isMissing(_ error: Error) -> Bool {
+        let e = error as NSError
+        if e.domain == NSCocoaErrorDomain, e.code == NSFileReadNoSuchFileError { return true }
+        return e.domain == NSPOSIXErrorDomain && e.code == Int(ENOENT)
+    }
+
+    /// Writes `data` to a fresh `store-backup-*.json` beside the store and
+    /// verifies it. An existing backup with the same bytes is reused, so
+    /// repeated launches never pile up copies. nil = not preserved.
+    private static func preserve(_ data: Data, in directory: URL) -> URL? {
+        let manager = FileManager.default
+        let existing = (try? manager.contentsOfDirectory(at: directory,
+                                                         includingPropertiesForKeys: nil)) ?? []
+        for url in existing where url.lastPathComponent.hasPrefix("store-backup-") {
+            if (try? Data(contentsOf: url)) == data { return url }
+        }
+        let stamp = DateFormatter()
+        stamp.locale = Locale(identifier: "en_US_POSIX")
+        stamp.dateFormat = "yyyyMMdd-HHmmss"
+        let name = "store-backup-\(stamp.string(from: Date()))"
+        for attempt in 1...100 {
+            let suffix = attempt == 1 ? "" : "-\(attempt)"
+            let url = directory.appendingPathComponent("\(name)\(suffix).json")
+            guard !manager.fileExists(atPath: url.path) else { continue }
+            do {
+                try data.write(to: url, options: .withoutOverwriting)
+            } catch {
+                return nil
+            }
+            return (try? Data(contentsOf: url)) == data ? url : nil
+        }
+        return nil
     }
 }

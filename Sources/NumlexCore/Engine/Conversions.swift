@@ -2,23 +2,25 @@ import Foundation
 
 // MARK: - Result rounding
 
+/// A duration is a value in its largest unit, so its seconds can sit in
+/// the 16th digit (999,999 weeks 59 s); it keeps ten fixed decimals.
+func roundDuration(_ value: Double) -> Double {
+    guard value.isFinite, abs(value) >= 1e-9, abs(value) < 1e15 else { return value }
+    return Double(String(format: "%.10f", value)) ?? value
+}
+
+/// Removes binary noise by keeping 15 significant digits, the most a
+/// Double carries faithfully. `decimalPlaces` is how many digits the user
+/// wants to SEE and deliberately plays no part: a value rounded for display
+/// would feed the next line (`10/3` shown as 3.33, times 3 = 9.99).
 func roundResult(_ value: Double, decimalPlaces: Int) -> Double {
     // Defense in depth: the engine boundaries reject non-finite results,
     // so this is a pure pass-through safety valve. Without it,
     // String(format:) would emit "inf"/"nan" and Double("inf") would
     // smuggle a non-finite value back into a .number result.
     guard value.isFinite else { return value }
-    if value.truncatingRemainder(dividingBy: 1) != 0 {
-        // Fixed-point rounding only makes sense inside the range it can
-        // represent; sub-1e-9 magnitudes (eV, ...) pass through intact.
-        guard abs(value) >= 1e-9, abs(value) < 1e15 else { return value }
-        let factor = pow(10.0, Double(decimalPlaces))
-        // use formatted to avoid floating noise
-        let s = String(format: "%.\(decimalPlaces)f", value)
-        if let d = Double(s) { return d }
-        return (value * factor).rounded() / factor
-    }
-    return value
+    guard value.truncatingRemainder(dividingBy: 1) != 0 else { return value }
+    return Double(String(format: "%.14e", value)) ?? value
 }
 
 // MARK: - Conversion shape
@@ -79,6 +81,10 @@ private func conversionNumber(_ s: String,
             context.inputGroupingSeparators.forEach(add)
         } else {
             set.insert(",")
+            if !context.legacy {
+                add(context.groupingSeparator)
+                context.inputGroupingSeparators.forEach(add)
+            }
         }
         return set
     }()

@@ -30,16 +30,24 @@ public struct DimensionVector: Hashable, Sendable, Equatable {
 
     public var isDimensionless: Bool { self == .zero }
 
-    /// Multiplication of quantities (exponents add).
-    public static func * (lhs: DimensionVector, rhs: DimensionVector) -> DimensionVector {
-        DimensionVector(l: lhs.l + rhs.l, m: lhs.m + rhs.m, t: lhs.t + rhs.t,
-                        a: lhs.a + rhs.a, i: lhs.i + rhs.i)
+    /// Multiplication of quantities (exponents add); nil when an exponent
+    /// leaves its range — a long enough typed product always does.
+    public func adding(_ other: DimensionVector) -> DimensionVector? {
+        combining(other) { $0.addingReportingOverflow($1) }
     }
 
-    /// Division of quantities (exponents subtract).
-    public static func / (lhs: DimensionVector, rhs: DimensionVector) -> DimensionVector {
-        DimensionVector(l: lhs.l - rhs.l, m: lhs.m - rhs.m, t: lhs.t - rhs.t,
-                        a: lhs.a - rhs.a, i: lhs.i - rhs.i)
+    /// Division of quantities (exponents subtract); nil on overflow.
+    public func subtracting(_ other: DimensionVector) -> DimensionVector? {
+        combining(other) { $0.subtractingReportingOverflow($1) }
+    }
+
+    private func combining(_ other: DimensionVector,
+                           _ op: (Int8, Int8) -> (partialValue: Int8, overflow: Bool))
+        -> DimensionVector? {
+        let r = [op(l, other.l), op(m, other.m), op(t, other.t), op(a, other.a), op(i, other.i)]
+        guard !r.contains(where: \.overflow) else { return nil }
+        return DimensionVector(l: r[0].partialValue, m: r[1].partialValue, t: r[2].partialValue,
+                               a: r[3].partialValue, i: r[4].partialValue)
     }
 
     /// Integer power. Exponents are bounded so a `^2`/`^3` of a legal

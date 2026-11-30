@@ -214,13 +214,23 @@ public struct NumberFormatContext: Equatable, Sendable {
         switch prefs.region {
         case .system:
             let l = locale
-            let dec = (l.decimalSeparator?.isEmpty == false ? l.decimalSeparator! : ".")
-            let grp = l.groupingSeparator ?? ""
+            // Input and output share one notation, so only separators the
+            // engine reads back may be shown. The digits are ASCII in every
+            // locale; the separators of scripts with their own digits
+            // (`٫`, `٬`) become the ASCII pair.
+            let localDecimal = l.decimalSeparator ?? "."
+            let dec = [".", ","].contains(localDecimal) ? localDecimal : "."
+            let readable: Set<String> = [",", ".", " ", "'", "\u{2019}", "\u{00A0}", "\u{202F}"]
+            let localGroup = l.groupingSeparator ?? ""
+            let grp = readable.contains(localGroup) && localGroup != dec
+                ? localGroup : (localGroup.isEmpty ? "" : (dec == "," ? "." : ","))
             return NumberFormatContext(
                 locale: l,
                 decimalSeparator: dec,
-                groupingSeparator: grp.isEmpty ? "," : grp,
-                inputGroupingSeparators: grp.isEmpty ? [] : [grp],
+                groupingSeparator: grp.isEmpty ? (dec == "," ? "." : ",") : grp,
+                // Both apostrophes type the Swiss separator.
+                inputGroupingSeparators: grp.isEmpty ? []
+                    : (["\u{2019}", "'"].contains(grp) ? ["\u{2019}", "'"] : [grp]),
                 argumentSeparator: dec == "," ? ";" : ",",
                 displayGrouping: prefs.showThousandsSeparator,
                 compactNotation: prefs.useCompactNotation,

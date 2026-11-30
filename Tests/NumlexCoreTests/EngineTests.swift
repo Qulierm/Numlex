@@ -379,4 +379,24 @@ struct EngineTests {
     func minimalModeCase(`case`: EngineCase) throws {
         try `case`.body()
     }
+
+    @Test(arguments: dataSafetyCases)
+    func dataSafetyCase(`case`: EngineCase) throws {
+        try `case`.body()
+    }
+
+    @Test(arguments: crashSafetyCases)
+    func crashSafetyCase(`case`: EngineCase) throws {
+        try `case`.body()
+    }
+
+    @Test(arguments: calculationCases)
+    func calculationCase(`case`: EngineCase) throws {
+        try `case`.body()
+    }
+
+    @Test(arguments: robustnessCases)
+    func robustnessCase(`case`: EngineCase) throws {
+        try `case`.body()
+    }
 }

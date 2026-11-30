@@ -94,6 +94,9 @@ enum TimezoneLane {
         case .ambiguous: return nil
         case .unknown: break
         }
+        // The official name carries the word the everyday one drops
+        // (`New York City`).
+        if case .zone(let zone) = catalog.zone(forCity: text + " City") { return zone }
         // Country name, country code, then airport codes.
         if let country = catalog.zone(forCountryName: text) { return country }
         if text.count == 2, let country = catalog.zone(forCountry: text) { return country }
@@ -138,13 +141,16 @@ enum TimezoneLane {
         case "SGT": return "UTC+8"
         default: break
         }
-        guard upper.hasPrefix("GMT") else { return nil }
+        // `UTC±H[:MM]` reads exactly like `GMT±H[:MM]`.
+        guard upper.hasPrefix("GMT") || upper.hasPrefix("UTC") else { return nil }
         let rest = String(upper.dropFirst(3))
         guard rest.hasPrefix("+") || rest.hasPrefix("-") else { return nil }
         let sign = rest.hasPrefix("-") ? -1 : 1
         let body = rest.dropFirst()
         let parts = body.split(separator: ":")
-        guard parts.count <= 2, let hours = Int(parts[0]), hours <= 14 else { return nil }
+        // `GMT+` alone (the line is still being typed) has no fields.
+        guard (1...2).contains(parts.count), let hours = Int(parts[0]),
+              (0...14).contains(hours) else { return nil }
         var minutes = 0
         if parts.count == 2 {
             guard let m = Int(parts[1]), m >= 0, m <= 59 else { return nil }
@@ -176,6 +182,9 @@ enum TimezoneLane {
             let parts = rest.dropFirst().split(separator: ":")
             guard let hours = Int(parts.first ?? "0") else { return nil }
             let minutes = parts.count > 1 ? Int(parts[1]) ?? 0 : 0
+            // A custom zone's identifier is free text: bound both fields
+            // before multiplying (no zone is further than 18 hours out).
+            guard (0...18).contains(hours), (0...59).contains(minutes) else { return nil }
             return TimeZone(secondsFromGMT: sign * (hours * 3600 + minutes * 60))
         }
         return nil
@@ -239,11 +248,7 @@ enum TimezoneLane {
                                        preferences: temporal.preferences) else {
             return .error("Unknown timezone")
         }
-        guard let zone = timeZone(zoneID), let catalogZone = catalog.canonicalZone(zoneID)
-                ?? (TimeZone(identifier: zoneID) != nil ? zoneID : nil) else {
-            return .error("Unknown timezone")
-        }
-        _ = catalogZone
+        guard let zone = timeZone(zoneID) else { return .error("Unknown timezone") }
         return .result(render(instant: temporal.now, in: zone, wantsDate: wantsDate,
                               localZone: temporal.timeZone, temporal: temporal))
     }

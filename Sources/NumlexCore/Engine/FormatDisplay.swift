@@ -61,7 +61,7 @@ public func formatDisplayValue(_ value: Double, decimalPlaces: Int,
     // r51: trim ONLY fractional trailing zeros — a whole value like
     // "0" (%.0f of 0.33) or "-0" has no decimal point and must be
     // kept verbatim (the old unconditional trim ate them to ""/"-").
-    var s = String(format: "%.\(decimalPlaces)f", value)
+    var s = fixedPoint(value, decimalPlaces)
     if s.contains(".") {
         while s.hasSuffix("0") { s.removeLast() }
         if s.hasSuffix(".") { s.removeLast() }
@@ -88,6 +88,19 @@ public func formatDisplayValue(_ value: Double, decimalPlaces: Int,
         }
     }
     return s
+}
+
+/// `%.Nf` that never prints digits the value does not have. A `Double`
+/// holds about 16 significant digits; past them `%f` prints the binary
+/// expansion (9460730472580.8 as 9460730472580.80078125), so the decimals
+/// stop where the shortest text that reads back as the same value stops.
+func fixedPoint(_ value: Double, _ places: Int) -> String {
+    var places = places
+    let shortest = "\(value)"
+    if places > 0, !shortest.contains("e"), let dot = shortest.firstIndex(of: ".") {
+        places = min(places, shortest.distance(from: dot, to: shortest.endIndex) - 1)
+    }
+    return String(format: "%.\(places)f", value)
 }
 
 /// Groups the digit string `digits` with `separator` every three digits
@@ -118,7 +131,7 @@ func compactNotation(_ value: Double,
     ]
     let tier = tiers.first { mag / $0.factor >= 1 }!
     let mantissa = mag / tier.factor
-    var s = String(format: "%.\(decimalPlaces)f", mantissa)
+    var s = fixedPoint(mantissa, decimalPlaces)
     if s.contains(".") {
         while s.hasSuffix("0") { s.removeLast() }
         if s.hasSuffix(".") { s.removeLast() }
