@@ -144,7 +144,7 @@ python3 "$ROOT/Scripts/inject-appcast-signature.py" "$GENERATED" "$SIGNATURE"
 EXPECTED_URL="${URL_PREFIX%/}/$(python3 -c "import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1]))" "$DMG_NAME")"
 EXPECTED_LENGTH="$(stat -f%z "$DMG")"
 # Validate against the SOURCE Info.plist public key and the exact contract.
-"$ROOT/Scripts/validate-appcast.sh" "$GENERATED" \
+bash "$ROOT/Scripts/validate-appcast.sh" "$GENERATED" \
   --archive "$WORK_DIR/$DMG_NAME" \
   --expect-version "$VERSION" \
   --expect-url "$EXPECTED_URL" \
