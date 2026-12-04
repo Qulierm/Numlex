@@ -31,16 +31,20 @@ public enum StylingFontDesign: String, CaseIterable, Sendable, Equatable, Codabl
 /// r21: one finite color choice for a notebook role. Every case is a
 /// deterministic sRGB swatch (see the app-side palette resolver, which
 /// owns the exact channel values); `standardText` is the editor's fixed
-/// white base. The money-marker, answer-token and caret colors are NOT
+/// base text. The money-marker, answer-token and caret colors are NOT
 /// part of this set — they stay fixed by design. Unknown raw values fall
-/// back to `.standardText`.
+/// back to the role default.
+///
+/// Rebrand (December 2026): five swatches. The former `blue` merged into
+/// `cyan`, `pinkPurple` and `moneyPurple` merged into `purple`, and
+/// `silver` is new. Stores written before the rebrand are translated once
+/// on decode by `LegacyRoleColor` (see `StylingPreferences`).
 public enum RoleColorChoice: String, CaseIterable, Sendable, Equatable, Codable {
     case standardText
     case cyan
     case green
-    case pinkPurple
-    case blue
-    case moneyPurple
+    case purple
+    case silver
 
     public init(from decoder: Decoder) throws {
         let raw = try decoder.singleValueContainer().decode(String.self)
@@ -54,6 +58,52 @@ public enum RoleColorChoice: String, CaseIterable, Sendable, Equatable, Codable 
     public func encode(to encoder: Encoder) throws {
         var c = encoder.singleValueContainer()
         try c.encode(rawValue)
+    }
+}
+
+/// Rebrand (December 2026): translation of a pre-rebrand stored role
+/// color. Pure and deterministic, so decoding the same old store always
+/// yields the same result.
+///
+/// 1. A role that still holds its OLD factory default gets its NEW
+///    factory default. Old stores write every role explicitly, so this is
+///    the only way to tell "never changed" from "chose it": without it,
+///    every untouched comments role ("blue") would become cyan like the
+///    numbers.
+/// 2. Any other known old value maps to its successor: blue → cyan,
+///    pinkPurple/moneyPurple → purple, the rest unchanged.
+/// 3. A missing or unknown value gets the new default.
+///
+/// Custom per-role colors are stored separately and never pass through
+/// here, so they are always kept.
+public enum LegacyRoleColor {
+    /// The factory defaults before the rebrand, by role, as raw values.
+    public static func oldDefault(for role: SyntaxColorRole) -> String {
+        switch role {
+        case .numbers: "cyan"
+        case .variables: "green"
+        case .units: "pinkPurple"
+        case .comments: "blue"
+        case .operators, .specifiers, .headings, .labels: "standardText"
+        }
+    }
+
+    /// The successor of a known pre-rebrand raw value (`nil` = unknown).
+    public static func successor(of raw: String) -> RoleColorChoice? {
+        switch raw {
+        case "standardText": .standardText
+        case "cyan", "blue": .cyan
+        case "green": .green
+        case "pinkPurple", "moneyPurple": .purple
+        default: nil
+        }
+    }
+
+    /// The new choice for one role of a pre-rebrand store.
+    public static func migrate(_ raw: String?, for role: SyntaxColorRole) -> RoleColorChoice {
+        let newDefault = StylingPreferences.defaults.presetChoice(for: role)
+        guard let raw, raw != oldDefault(for: role) else { return newDefault }
+        return successor(of: raw) ?? newDefault
     }
 }
 
@@ -230,10 +280,14 @@ public enum StylingFontName {
 /// unknown font/color value each fall back per field to the defaults —
 /// never fail, never migrate content (StorePayload.version stays 2).
 ///
-/// Defaults reproduce the current app EXACTLY: system proportional
-/// regular font; cyan numbers, green variables, pink-purple units,
-/// blue `// ` comments; operators, specifiers, heading bodies and prose
-/// labels in the fixed white base text.
+/// Defaults: system proportional regular font; cyan numbers, green
+/// variables, purple units, silver `// ` comments; operators,
+/// specifiers, heading bodies and prose labels in the base text color.
+///
+/// Rebrand (December 2026): `syntaxColorSchema` marks which color set the
+/// stored role choices use. A store without it predates the rebrand and
+/// is translated once by `LegacyRoleColor`; the next save writes the
+/// current schema.
 ///
 /// r90 installed fonts: `fontDesign` stays the built-in choice AND the
 /// fallback; `fontFamily`/`fontFace` are the optional installed-font
@@ -280,6 +334,13 @@ public struct StylingPreferences: Codable, Equatable, Sendable {
     /// resolve to the 200 pt default, finite out-of-range values
     /// clamp into `AnswerColumnGeometry.minWidth...maxWidth`.
     public var answerColumnWidth: Double
+    /// The color set the role choices are stored in. Always the current
+    /// schema in memory: older stores are translated while decoding.
+    public private(set) var syntaxColorSchema: Int = StylingPreferences.currentSyntaxColorSchema
+
+    /// The rebrand color set (five swatches). Pre-rebrand stores have no
+    /// schema key.
+    public static let currentSyntaxColorSchema = 2
 
     public init(fontDesign: StylingFontDesign = .system,
                 fontFamily: String? = nil,
@@ -287,10 +348,10 @@ public struct StylingPreferences: Codable, Equatable, Sendable {
                 numbers: RoleColorChoice = .cyan,
                 operators: RoleColorChoice = .standardText,
                 variables: RoleColorChoice = .green,
-                units: RoleColorChoice = .pinkPurple,
+                units: RoleColorChoice = .purple,
                 specifiers: RoleColorChoice = .standardText,
                 headings: RoleColorChoice = .standardText,
-                comments: RoleColorChoice = .blue,
+                comments: RoleColorChoice = .silver,
                 labels: RoleColorChoice = .standardText,
                 answerColumnAlignment: AnswerColumnAlignment = .leading,
                 answerColumnSurface: AnswerColumnSurface = .neutral,
@@ -337,14 +398,29 @@ public struct StylingPreferences: Codable, Equatable, Sendable {
             ? nil
             : StylingFontName.sanitize(
                 try? c.decodeIfPresent(String.self, forKey: .fontFace))
-        numbers = (try? c.decodeIfPresent(RoleColorChoice.self, forKey: .numbers)) ?? d.numbers
-        operators = (try? c.decodeIfPresent(RoleColorChoice.self, forKey: .operators)) ?? d.operators
-        variables = (try? c.decodeIfPresent(RoleColorChoice.self, forKey: .variables)) ?? d.variables
-        units = (try? c.decodeIfPresent(RoleColorChoice.self, forKey: .units)) ?? d.units
-        specifiers = (try? c.decodeIfPresent(RoleColorChoice.self, forKey: .specifiers)) ?? d.specifiers
-        headings = (try? c.decodeIfPresent(RoleColorChoice.self, forKey: .headings)) ?? d.headings
-        comments = (try? c.decodeIfPresent(RoleColorChoice.self, forKey: .comments)) ?? d.comments
-        labels = (try? c.decodeIfPresent(RoleColorChoice.self, forKey: .labels)) ?? d.labels
+        // Rebrand: a store without the schema key predates the five-color
+        // set and is translated role by role (see `LegacyRoleColor`).
+        // A current store decodes directly; an unknown value falls back
+        // to the role default, as before.
+        let schema = (try? c.decodeIfPresent(Int.self, forKey: .syntaxColorSchema)) ?? nil
+        let isLegacy = schema == nil || schema! < Self.currentSyntaxColorSchema
+        func role(_ key: CodingKeys, _ r: SyntaxColorRole) -> RoleColorChoice {
+            if isLegacy {
+                return LegacyRoleColor.migrate(
+                    (try? c.decodeIfPresent(String.self, forKey: key)) ?? nil, for: r)
+            }
+            return (try? c.decodeIfPresent(RoleColorChoice.self, forKey: key))
+                ?? d[keyPath: r.presetKeyPath]
+        }
+        numbers = role(.numbers, .numbers)
+        operators = role(.operators, .operators)
+        variables = role(.variables, .variables)
+        units = role(.units, .units)
+        specifiers = role(.specifiers, .specifiers)
+        headings = role(.headings, .headings)
+        comments = role(.comments, .comments)
+        labels = role(.labels, .labels)
+        syntaxColorSchema = Self.currentSyntaxColorSchema
         answerColumnAlignment = (try? c.decodeIfPresent(AnswerColumnAlignment.self, forKey: .answerColumnAlignment)) ?? d.answerColumnAlignment
         answerColumnSurface = (try? c.decodeIfPresent(AnswerColumnSurface.self, forKey: .answerColumnSurface)) ?? d.answerColumnSurface
         // r89: the whole custom block is optional and tolerant — a wrong

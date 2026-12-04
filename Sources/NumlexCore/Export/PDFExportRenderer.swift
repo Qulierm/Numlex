@@ -64,7 +64,7 @@ public struct ExportPalette: Equatable, Sendable {
                 headingMarker: ExportColor = .gray,
                 headingBody: ExportColor = .black,
                 comment: ExportColor = .gray,
-                tokenFill: ExportColor = ExportColor(red: 0.76, green: 0.86, blue: 1.0),
+                tokenFill: ExportColor = ExportColor(red: 195.0 / 255.0, green: 220.0 / 255.0, blue: 1.0),
                 tokenFillInactive: ExportColor = ExportColor(red: 0.88, green: 0.88, blue: 0.90),
                 tokenText: ExportColor = ExportColor(red: 0.1, green: 0.1, blue: 0.1),
                 tokenTextInactive: ExportColor = ExportColor(red: 0.42, green: 0.42, blue: 0.44),
