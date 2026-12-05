@@ -193,7 +193,7 @@ let r89ModelCases: [EngineCase] = [
                         "custom cleared by the preset choice")
         // Other roles are untouched by one role's choice.
         s.setCustomColor(SyntaxSRGBColor(r: 0, g: 255, b: 0), for: .units)
-        s.choosePreset(.purple, for: .numbers)
+        s.choosePreset(.pinkPurple, for: .numbers)
         try expectEqual(s.customColor(for: .units),
                         SyntaxSRGBColor(r: 0, g: 255, b: 0),
                         "other roles keep their customs")
@@ -225,7 +225,7 @@ let r89ModelCases: [EngineCase] = [
         s.answerColumnAlignment = .trailing
         s.answerColumnSurface = .sand
         s.numbers = .green
-        s.variables = .silver
+        s.variables = .blue
         s.setCustomColor(SyntaxSRGBColor(r: 5, g: 5, b: 5), for: .numbers)
         s.setCustomColor(SyntaxSRGBColor(r: 6, g: 6, b: 6), for: .headings)
         s.resetAllSyntaxColors()

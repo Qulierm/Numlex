@@ -46,29 +46,31 @@ enum Design {
     // MARK: Notebook syntax palette (deterministic sRGB values)
     //
     // r38 dual theme: every chromatic token is the exact explicit
-    // sRGB pair for BOTH appearances. Rebrand (December 2026): light
-    // values pass WCAG 4.5:1 on the white editor, dark values on
-    // #1E1E1E. LIGHT: #1866C7 blue (numbers), #208437 green
-    // (variables/constants), #8E4EC6 purple (units, conversions and
-    // currency markers), #6A6D71 silver (comments). DARK: #A2CAFF blue,
-    // #6CDA76 green, #BE89EC purple, #96989C silver.
+    // sRGB pair for BOTH appearances. LIGHT is the r36 palette on the
+    // white editor: #0070F3 blue (numbers), #46A758 green
+    // (variables/constants), #8E4EC6 purple (units/conversions), the
+    // same blue for comment titles and the same purple for currency
+    // markers. DARK restores the authoritative pre-light palette on
+    // the near-black editor: #99CEFF cyan (numbers), #6CDA76 green
+    // (variables), #BE89EC pink-purple (units), #65BCF6 matte blue
+    // (comment titles) and #C780FF purple (currency markers).
 
-    /// Numeric literals — light #1866C7 (24, 102, 199) / dark #A2CAFF
-    /// (162, 202, 255), the hue of the answer token.
-    static let numberColor = adaptive(light: (24, 102, 199), dark: (162, 202, 255))
-    /// Variable identifiers — light #208437 (32, 132, 55) / dark
+    /// Numeric literals — light #0070F3 (0, 112, 243) / dark #99CEFF
+    /// (153, 206, 255).
+    static let numberColor = adaptive(light: (0, 112, 243), dark: (153, 206, 255))
+    /// Variable identifiers — light #46A758 (70, 167, 88) / dark
     /// #6CDA76 (108, 218, 118).
-    static let variableColor = adaptive(light: (32, 132, 55), dark: (108, 218, 118))
+    static let variableColor = adaptive(light: (70, 167, 88), dark: (108, 218, 118))
     /// Unit words in conversions — light #8E4EC6 (142, 78, 198) / dark
     /// #BE89EC (190, 137, 236).
     static let conversionColor = adaptive(light: (142, 78, 198), dark: (190, 137, 236))
-    /// Silver (the default for comments) — light #6A6D71 (106, 109, 113)
-    /// / dark #96989C (150, 152, 156).
-    static let silverColor = adaptive(light: (106, 109, 113), dark: (150, 152, 156))
+    /// Comment titles — light #0070F3 (0, 112, 243), reusing the number
+    /// blue / dark #65BCF6 (101, 188, 246), the historical matte blue.
+    static let titleColor = adaptive(light: (0, 112, 243), dark: (101, 188, 246))
 
     /// Currency markers on money lines (`$`, `€`, ISO codes) — light
-    /// #8E4EC6 (142, 78, 198) / dark #BE89EC (190, 137, 236): the unit
-    /// purple, since money is a unit too.
+    /// #8E4EC6 (142, 78, 198), reusing the unit purple / dark #C780FF
+    /// (199, 128, 255), the historical money purple.
     /// Package 7: the `#` of a tag and its identifier body (fixed,
     /// non-configurable semantic roles).
     static let tagMarkerColor = adaptive(light: (116, 116, 120), dark: (160, 160, 164))
@@ -76,7 +78,7 @@ enum Design {
     /// Package 7: the `---` divider rule.
     static let dividerColor = adaptive(light: (176, 176, 180), dark: (110, 110, 114))
 
-    static let moneyMarkerColor = adaptive(light: (142, 78, 198), dark: (190, 137, 236))
+    static let moneyMarkerColor = adaptive(light: (142, 78, 198), dark: (199, 128, 255))
 
     /// Editor caret: sRGB(52, 120, 247) — fixed accent blue matched to
     /// the Soulver reference. Constant across appearances; the caret's

@@ -79,8 +79,9 @@ struct NotebookPalette {
         case .standardText: Design.baseText
         case .cyan: Design.numberColor
         case .green: Design.variableColor
-        case .purple: Design.conversionColor
-        case .silver: Design.silverColor
+        case .pinkPurple: Design.conversionColor
+        case .blue: Design.titleColor
+        case .moneyPurple: Design.moneyMarkerColor
         }
     }
 

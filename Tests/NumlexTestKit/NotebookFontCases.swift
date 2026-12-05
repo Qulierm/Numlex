@@ -223,7 +223,7 @@ public let notebookFontCases: [EngineCase] = [
         value.chooseFontFace("Helvetica-Bold")
         value.answerColumnWidth = 321
         value.answerColumnAlignment = .trailing
-        value.choosePreset(.purple, for: .numbers)
+        value.choosePreset(.pinkPurple, for: .numbers)
         value.setCustomColor(SyntaxSRGBColor(r: 1, g: 2, b: 3), for: .units)
         value.resetAllSyntaxColors()
         try expectEqual(value.fontFamily, "Helvetica", "family survives a color reset")
