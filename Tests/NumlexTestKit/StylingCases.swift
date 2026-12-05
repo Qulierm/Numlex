@@ -119,7 +119,7 @@ public let stylingCases: [EngineCase] = [
         """
         let s = try JSONDecoder().decode(StylingPreferences.self, from: Data(stored.utf8))
         try expectEqual(s, StylingPreferences.defaults, "an untouched 4.9.8 profile is the default")
-        try expectEqual(s.comments, .blue, "silver comments become blue, not plain text")
+        try expectEqual(s.comments, .blue, "silver comments keep the gray comment swatch")
         try expectEqual(s.units, .pinkPurple, "purple units become pink-purple")
         try expect(!s.hasNonDefaultSyntaxColors, "nothing counts as changed")
     },
@@ -134,7 +134,7 @@ public let stylingCases: [EngineCase] = [
         try expectEqual(s.operators, .cyan, "cyan stays cyan")
         try expectEqual(s.variables, .standardText, "standard text stays")
         try expectEqual(s.units, .green, "green stays green")
-        try expectEqual(s.specifiers, .standardText, "silver elsewhere → role default")
+        try expectEqual(s.specifiers, .blue, "silver elsewhere → the gray swatch")
         try expectEqual(s.headings, .pinkPurple, "purple → pink-purple")
         try expectEqual(s.comments, .green, "a changed comments role keeps its choice")
         try expectEqual(s.labels, .standardText, "unknown → role default")

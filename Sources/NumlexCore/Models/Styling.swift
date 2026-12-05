@@ -34,6 +34,9 @@ public enum StylingFontDesign: String, CaseIterable, Sendable, Equatable, Codabl
 /// white base. The money-marker, answer-token and caret colors are NOT
 /// part of this set — they stay fixed by design. Unknown raw values fall
 /// back to `.standardText`.
+///
+/// The `blue` swatch is shown as Gray: since December 2026 it holds the
+/// gray comment color. Raw values are storage keys only and stay stable.
 public enum RoleColorChoice: String, CaseIterable, Sendable, Equatable, Codable {
     case standardText
     case cyan
@@ -63,11 +66,10 @@ public enum RoleColorChoice: String, CaseIterable, Sendable, Equatable, Codable 
 /// swatches afterwards; such stores are translated once while decoding.
 ///
 /// 1. A role that still holds its 4.9.8 default gets the 4.9.6 default,
-///    so untouched comments become blue again instead of plain text.
-/// 2. `purple` becomes `pinkPurple`; `standardText`, `cyan` and `green`
-///    are kept.
-/// 3. `silver` on any other role, a missing or an unknown value gets the
-///    role default.
+///    so untouched comments keep the gray comment color.
+/// 2. `purple` becomes `pinkPurple`, `silver` becomes the gray `blue`
+///    swatch; `standardText`, `cyan` and `green` are kept.
+/// 3. A missing or unknown value gets the role default.
 ///
 /// Custom per-role colors are stored separately and are always kept.
 public enum FiveSwatchRoleColor {
@@ -91,6 +93,7 @@ public enum FiveSwatchRoleColor {
         case "cyan": return .cyan
         case "green": return .green
         case "purple": return .pinkPurple
+        case "silver": return .blue
         default: return roleDefault
         }
     }
@@ -271,7 +274,7 @@ public enum StylingFontName {
 ///
 /// Defaults reproduce the current app EXACTLY: system proportional
 /// regular font; cyan numbers, green variables, pink-purple units,
-/// blue `// ` comments; operators, specifiers, heading bodies and prose
+/// gray (`blue` key) `// ` comments; operators, specifiers, heading bodies and prose
 /// labels in the fixed white base text.
 ///
 /// r90 installed fonts: `fontDesign` stays the built-in choice AND the

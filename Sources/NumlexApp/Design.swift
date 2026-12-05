@@ -49,11 +49,10 @@ enum Design {
     // sRGB pair for BOTH appearances. LIGHT is the r36 palette on the
     // white editor: #0070F3 blue (numbers), #46A758 green
     // (variables/constants), #8E4EC6 purple (units/conversions), the
-    // same blue for comment titles and the same purple for currency
-    // markers. DARK restores the authoritative pre-light palette on
-    // the near-black editor: #99CEFF cyan (numbers), #6CDA76 green
-    // (variables), #BE89EC pink-purple (units), #65BCF6 matte blue
-    // (comment titles) and #C780FF purple (currency markers).
+    // same purple for currency markers. DARK: #99CEFF cyan (numbers),
+    // #6CDA76 green (variables), #BE89EC pink-purple (units) and
+    // #C780FF purple (currency markers). Comments are gray in both
+    // themes: light #6A6D71, dark #96989C.
 
     /// Numeric literals — light #0070F3 (0, 112, 243) / dark #99CEFF
     /// (153, 206, 255).
@@ -64,9 +63,10 @@ enum Design {
     /// Unit words in conversions — light #8E4EC6 (142, 78, 198) / dark
     /// #BE89EC (190, 137, 236).
     static let conversionColor = adaptive(light: (142, 78, 198), dark: (190, 137, 236))
-    /// Comment titles — light #0070F3 (0, 112, 243), reusing the number
-    /// blue / dark #65BCF6 (101, 188, 246), the historical matte blue.
-    static let titleColor = adaptive(light: (0, 112, 243), dark: (101, 188, 246))
+    /// Comments (the `blue` storage key, shown as Gray) — light #6A6D71
+    /// (106, 109, 113) / dark #96989C (150, 152, 156). Both pass 4.5:1
+    /// on their editor background.
+    static let titleColor = adaptive(light: (106, 109, 113), dark: (150, 152, 156))
 
     /// Currency markers on money lines (`$`, `€`, ISO codes) — light
     /// #8E4EC6 (142, 78, 198), reusing the unit purple / dark #C780FF
