@@ -1513,6 +1513,23 @@ final class AppModel {
     /// Presentation-only: the persisted `sheets` array keeps its global
     /// order, selection and content — only the sidebar's rendered order
     /// changes.
+    /// Quick calculator: true while the chosen global shortcut could not
+    /// be registered (another app holds it). Transient, never persisted;
+    /// set by `QuickCalculatorController`.
+    var quickShortcutUnavailable = false
+
+    func setQuickCalculatorMenuBarIcon(_ value: Bool) {
+        guard value != settings.quickCalculatorMenuBarIcon else { return }
+        settings.quickCalculatorMenuBarIcon = value
+        persist()
+    }
+
+    func setQuickCalculatorShortcut(_ value: QuickCalculatorShortcut) {
+        guard value != settings.quickCalculatorShortcut else { return }
+        settings.quickCalculatorShortcut = value
+        persist()
+    }
+
     func setSidebarSort(_ value: SidebarSortOrder) {
         guard value != settings.sidebarSort else { return }
         settings.sidebarSort = value

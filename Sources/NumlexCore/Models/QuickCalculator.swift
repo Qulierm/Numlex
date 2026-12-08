@@ -1,0 +1,114 @@
+import Foundation
+
+/// The global shortcut that opens the quick calculator from any app.
+/// A finite set, so the app never registers an arbitrary combination and
+/// the Settings picker cannot store a value the app cannot honour.
+/// Additive app-global preference, failure-proof on decode and never part
+/// of `.nlx`; `StorePayload.currentVersion` stays 2.
+public enum QuickCalculatorShortcut: String, Codable, CaseIterable, Sendable, Equatable {
+    case off
+    case optionSpace
+    case shiftOptionSpace
+    case shiftCommandSpace
+
+    /// The Settings picker order.
+    public static let uiOrder: [QuickCalculatorShortcut] = [
+        .optionSpace, .shiftOptionSpace, .shiftCommandSpace, .off,
+    ]
+
+    public static let `default`: QuickCalculatorShortcut = .optionSpace
+
+    public static func resolve(_ raw: String?) -> QuickCalculatorShortcut {
+        guard let raw, let v = QuickCalculatorShortcut(rawValue: raw) else { return .default }
+        return v
+    }
+
+    /// The modifier keys held with Space (`nil` = no shortcut).
+    public var modifiers: (command: Bool, option: Bool, shift: Bool)? {
+        switch self {
+        case .off: nil
+        case .optionSpace: (false, true, false)
+        case .shiftOptionSpace: (false, true, true)
+        case .shiftCommandSpace: (true, false, true)
+        }
+    }
+
+    /// The menu glyphs in the standard macOS order (⌃⌥⇧⌘), e.g. `⌥Space`.
+    /// `nil` for `off`, which the app names in the user's language.
+    public var symbols: String? {
+        guard let m = modifiers else { return nil }
+        return (m.option ? "⌥" : "") + (m.shift ? "⇧" : "") + (m.command ? "⌘" : "") + "Space"
+    }
+}
+
+/// The answer the quick calculator shows for one line of input.
+public struct QuickCalculationResult: Equatable, Sendable {
+    /// What the answer area shows: the answer, a quiet status such as
+    /// `Rates unavailable`, or `nil` for nothing.
+    public let display: String?
+    /// What Return copies: the same full-precision text as the answer
+    /// column's Copy Answer. `nil` when there is no answer (a status is
+    /// never copied).
+    public let copyText: String?
+
+    public init(display: String?, copyText: String?) {
+        self.display = display
+        self.copyText = copyText
+    }
+
+    public static let empty = QuickCalculationResult(display: nil, copyText: nil)
+}
+
+/// The quick calculator's evaluation: ONE line resolved through the same
+/// `resolveSheet` pass and the same contexts a sheet uses, so `120 € in $`
+/// gives exactly the answer a sheet line would. Pure: no store, sheet,
+/// clipboard or network access.
+public enum QuickCalculation {
+    /// Longest accepted input, in characters. Longer text is cut, so a
+    /// huge paste can never stall the panel.
+    public static let maxInputLength = 1_000
+
+    /// The single logical line evaluated for `input`: line breaks become
+    /// spaces and the text is capped at `maxInputLength`.
+    public static func normalizedLine(_ input: String) -> String {
+        let flat = input.replacingOccurrences(of: "\r\n", with: " ")
+            .replacingOccurrences(of: "\n", with: " ")
+            .replacingOccurrences(of: "\r", with: " ")
+        return String(flat.prefix(maxInputLength))
+    }
+
+    public static func evaluate(
+        _ input: String,
+        rates: Rates,
+        decimalPlaces: Int,
+        language: AppLanguage,
+        now: Date = Date(),
+        calendar: Calendar = .current,
+        constants: [UserConstant] = [],
+        weather: WeatherContext = .empty,
+        geo: GeoContext = .empty,
+        context: NumberFormatContext = .legacy,
+        unitContext: UnitContext = .builtIns,
+        preferences: TemporalPreferences = .defaults,
+        financial: FinancialContext = .defaults,
+        presentation: NumberPresentationPreferences = .defaults,
+        localUnits: LocalUnitSystem? = nil
+    ) -> QuickCalculationResult {
+        let line = normalizedLine(input)
+        guard !line.trimmingCharacters(in: .whitespaces).isEmpty else { return .empty }
+        let resolved = resolveSheet(
+            content: line, lineIDs: [UUID()], references: [],
+            rates: rates, decimalPlaces: decimalPlaces,
+            now: now, calendar: calendar, constants: constants,
+            weather: weather, geo: geo, context: context,
+            unitContext: unitContext, preferences: preferences,
+            financial: financial, random: nil, localUnits: localUnits)
+        guard let result = resolved.lines.first?.result else { return .empty }
+        if let status = AnswerDisplay.statusText(for: result, language: language) {
+            return QuickCalculationResult(display: status, copyText: nil)
+        }
+        let text = AnswerDisplay.text(for: result, decimalPlaces: decimalPlaces,
+                                      context: context, prefs: presentation)
+        return QuickCalculationResult(display: text, copyText: text)
+    }
+}

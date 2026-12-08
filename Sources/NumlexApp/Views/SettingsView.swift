@@ -555,6 +555,38 @@ private struct GeneralSettingsPage: View {
                 }
             }
 
+            SettingsGroup(title: L10n.t("quick.group", language: language)) {
+                SettingsRow(title: L10n.t("quick.menuBarIcon", language: language),
+                            detail: L10n.t("quick.menuBarIconCap", language: language),
+                            symbol: "menubar.rectangle") {
+                    SettingsSwitch(
+                        title: L10n.t("quick.menuBarIcon", language: language),
+                        isOn: Binding(
+                            get: { model.settings.quickCalculatorMenuBarIcon },
+                            set: { model.setQuickCalculatorMenuBarIcon($0) }))
+                }
+                SettingsRow(title: L10n.t("quick.shortcut", language: language),
+                            detail: L10n.t(model.quickShortcutUnavailable
+                                           ? "quick.shortcutUnavailable" : "quick.shortcutCap",
+                                           language: language),
+                            symbol: "keyboard",
+                            divider: true) {
+                    Picker("", selection: Binding(
+                        get: { model.settings.quickCalculatorShortcut },
+                        set: { model.setQuickCalculatorShortcut($0) }
+                    )) {
+                        ForEach(QuickCalculatorShortcut.uiOrder, id: \.self) { value in
+                            Text(value.symbols ?? L10n.t("quick.shortcut.off", language: language))
+                                .tag(value)
+                        }
+                    }
+                    .labelsHidden()
+                    .pickerStyle(.menu)
+                    .fixedSize()
+                    .accessibilityLabel(L10n.t("quick.shortcut", language: language))
+                }
+            }
+
             SettingsGroup(title: L10n.t("tax.group", language: language)) {
                 SettingsRow(
                     title: L10n.t("tax.preset", language: language),

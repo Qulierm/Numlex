@@ -1,0 +1,156 @@
+import Foundation
+import NumlexCore
+
+// MARK: - Quick calculator
+//
+// The one-line panel evaluates through the same `resolveSheet` pass and
+// copies the same text as the answer column's Copy Answer. Its two
+// preferences are additive store keys with failure-proof defaults.
+
+private let quickRates = Rates(base: "USD", rates: ["USD": 1, "EUR": 0.8])
+
+private func quick(_ input: String, rates: Rates = quickRates,
+                   language: AppLanguage = .en) -> QuickCalculationResult {
+    QuickCalculation.evaluate(input, rates: rates, decimalPlaces: 10, language: language)
+}
+
+/// What the answer column's Copy Answer gives for the same line.
+private func sheetCopy(_ line: String, rates: Rates = quickRates) -> String? {
+    let resolved = resolveSheet(content: line, lineIDs: [UUID()], references: [],
+                                rates: rates, decimalPlaces: 10)
+    guard let result = resolved.lines.first?.result else { return nil }
+    return AnswerDisplay.text(for: result, decimalPlaces: 10, context: .legacy)
+}
+
+private func appSource(_ path: String) throws -> String {
+    let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+        .deletingLastPathComponent().deletingLastPathComponent()
+    return try String(contentsOf: root.appendingPathComponent("Sources/NumlexApp/" + path),
+                      encoding: .utf8)
+}
+
+public let quickCalculatorCases: [EngineCase] = [
+    EngineCase("quick-arithmetic") {
+        let r = quick("2 + 3 × 4")
+        try expectEqual(r.copyText, "14")
+        try expectEqual(r.display, "14")
+    },
+    EngineCase("quick-currency-matches-the-sheet") {
+        for line in ["€120 in USD", "120 EUR in USD", "120 euro in dollars"] {
+            let r = quick(line)
+            try expect(r.copyText != nil, "\(line) has an answer")
+            try expectEqual(r.copyText, sheetCopy(line), "same text as a sheet line")
+            try expect(r.copyText?.contains("150") == true,
+                       "120 EUR at 0.8 is 150 USD: \(r.copyText ?? "nil")")
+        }
+    },
+    EngineCase("quick-units-match-the-sheet") {
+        for line in ["10 km to mi", "3 h 20 min in min", "20% of 350", "sqrt(16)"] {
+            let r = quick(line)
+            try expect(r.copyText != nil, "\(line) has an answer")
+            try expectEqual(r.copyText, sheetCopy(line), line)
+        }
+    },
+    EngineCase("quick-empty-and-blank-input-show-nothing") {
+        try expectEqual(quick(""), .empty)
+        try expectEqual(quick("   "), .empty)
+    },
+    EngineCase("quick-prose-shows-nothing-and-copies-nothing") {
+        let r = quick("hello there")
+        try expectEqual(r.copyText, nil)
+    },
+    EngineCase("quick-line-breaks-become-one-line") {
+        try expectEqual(QuickCalculation.normalizedLine("2 +\n3\r\n+ 1"), "2 + 3 + 1")
+        try expectEqual(quick("2 +\n3").copyText, "5")
+    },
+    EngineCase("quick-long-input-is-capped") {
+        let long = String(repeating: "1 + ", count: 2_000) + "1"
+        try expectEqual(QuickCalculation.normalizedLine(long).count, QuickCalculation.maxInputLength)
+        _ = quick(long) // must return, never stall or trap
+    },
+    EngineCase("quick-status-is-shown-but-never-copied") {
+        let r = quick("€5 in $", rates: Rates(base: "USD", rates: [:]), language: .ru)
+        if let display = r.display {
+            try expectEqual(r.copyText, nil, "a status (\(display)) is not copied")
+        }
+    },
+    EngineCase("quick-uses-global-constants") {
+        let constants = [UserConstant(name: "rent", expression: "1200")]
+        let r = QuickCalculation.evaluate("rent / 3", rates: quickRates, decimalPlaces: 10,
+                                          language: .en, constants: constants)
+        try expectEqual(r.copyText, "400")
+    },
+
+    // MARK: Preferences
+
+    EngineCase("quick-shortcut-set-is-finite") {
+        try expectEqual(Set(QuickCalculatorShortcut.uiOrder), Set(QuickCalculatorShortcut.allCases))
+        try expectEqual(QuickCalculatorShortcut.optionSpace.symbols, "⌥Space")
+        try expectEqual(QuickCalculatorShortcut.shiftOptionSpace.symbols, "⌥⇧Space")
+        try expectEqual(QuickCalculatorShortcut.shiftCommandSpace.symbols, "⇧⌘Space")
+        try expectEqual(QuickCalculatorShortcut.off.symbols, nil)
+        try expect(QuickCalculatorShortcut.off.modifiers == nil, "off registers nothing")
+    },
+    EngineCase("quick-legacy-store-gets-defaults") {
+        let json = """
+        {"sheets":[],"selectedIndex":0,
+         "settings":{"decimalPlaces":7,"fontSizeKey":"ts","language":"ru",
+                     "sheetName":"S","lineNumbers":false,"fontColor":"white"},
+         "version":2}
+        """
+        let payload = try JSONDecoder().decode(StorePayload.self, from: Data(json.utf8))
+        try expectEqual(payload.version, 2, "store version unchanged")
+        try expectEqual(payload.settings.quickCalculatorMenuBarIcon, true)
+        try expectEqual(payload.settings.quickCalculatorShortcut, .optionSpace)
+        try expectEqual(AppSettings.defaults.quickCalculatorMenuBarIcon, true)
+        try expectEqual(AppSettings.defaults.quickCalculatorShortcut, .optionSpace)
+    },
+    EngineCase("quick-malformed-values-fall-back-independently") {
+        let json = """
+        {"sheets":[],"selectedIndex":0,
+         "settings":{"decimalPlaces":7,"fontSizeKey":"ts","language":"en",
+                     "sheetName":"S","lineNumbers":false,"fontColor":"white",
+                     "quickCalculatorMenuBarIcon":"yes","quickCalculatorShortcut":"hyperSpace",
+                     "commandN":"newWindow"},
+         "version":2}
+        """
+        let payload = try JSONDecoder().decode(StorePayload.self, from: Data(json.utf8))
+        try expectEqual(payload.settings.quickCalculatorMenuBarIcon, true, "wrong type falls back")
+        try expectEqual(payload.settings.quickCalculatorShortcut, .optionSpace, "unknown raw falls back")
+        try expectEqual(payload.settings.commandN, .newWindow, "other keys are untouched")
+    },
+    EngineCase("quick-preferences-round-trip") {
+        var settings = AppSettings.defaults
+        settings.quickCalculatorMenuBarIcon = false
+        settings.quickCalculatorShortcut = .off
+        let back = try JSONDecoder().decode(AppSettings.self,
+                                            from: JSONEncoder().encode(settings))
+        try expectEqual(back.quickCalculatorMenuBarIcon, false)
+        try expectEqual(back.quickCalculatorShortcut, .off)
+        try expectEqual(back, settings)
+    },
+    EngineCase("quick-every-language-names-the-feature") {
+        let keys = ["quick.group", "quick.menuBarIcon", "quick.menuBarIconCap", "quick.shortcut",
+                    "quick.shortcutCap", "quick.shortcut.off", "quick.shortcutUnavailable",
+                    "quick.placeholder", "quick.menu.open", "quick.menu.showNumlex", "quick.menu.quit"]
+        for language in AppLanguage.allCases {
+            for key in keys {
+                let value = L10n.t(key, language: language)
+                try expect(!value.isEmpty && value != key, "\(language) \(key)")
+            }
+        }
+    },
+    EngineCase("quick-app-wiring") {
+        let app = try appSource("NumlexApp.swift")
+        try expect(app.contains("QuickCalculatorController.shared.start()"), "started at launch")
+        try expect(app.contains("QuickCalculatorController.shared.model = _model.wrappedValue"), "shares the one model")
+        let controller = try appSource("QuickCalculatorController.swift")
+        try expect(controller.contains("QuickCalculation.evaluate("), "uses the core evaluation")
+        try expect(controller.contains(".nonactivatingPanel"), "never activates Numlex")
+        try expect(controller.contains("copyText"), "copies only a real answer")
+        let settings = try appSource("Views/SettingsView.swift")
+        try expect(settings.contains("model.setQuickCalculatorMenuBarIcon(")
+                   && settings.contains("model.setQuickCalculatorShortcut("),
+                   "Settings write through the model")
+    },
+]
