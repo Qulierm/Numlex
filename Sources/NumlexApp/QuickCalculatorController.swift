@@ -231,6 +231,28 @@ final class QuickCalculatorController: NSObject {
         panel.showAnswer(lastResult, animated: animated)
     }
 
+    /// Snapshot harness only: types `text` character by character into a
+    /// panel that is never shown, through the same delegate path as real
+    /// typing, and returns the panel.
+    func typeForSnapshot(_ text: String, appearance: NSAppearance.Name) -> QuickCalculatorPanel {
+        let panel = makePanel()
+        panel.appearance = NSAppearance(named: appearance)
+        self.panel = panel
+        applyStyle(to: panel)
+        panel.makeFirstResponder(panel.input)
+        panel.input.selectAll(nil)
+        refresh(animated: false)
+        for ch in text {
+            guard let event = NSEvent.keyEvent(
+                with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+                windowNumber: panel.windowNumber, context: nil,
+                characters: String(ch), charactersIgnoringModifiers: String(ch),
+                isARepeat: false, keyCode: 0) else { continue }
+            panel.sendEvent(event)
+        }
+        return panel
+    }
+
     private func copyAndClose() {
         guard let copy = lastResult.copyText else {
             panel?.shakeAnswer()
@@ -444,6 +466,10 @@ final class QuickInputTextView: NSTextView {
         isContinuousSpellCheckingEnabled = false
         isGrammarCheckingEnabled = false
         insertionPointColor = Design.caretColor
+        // The panel opens with the last calculation selected; a selection
+        // keeps the syntax colors and only gets the selection background
+        // (the system default would repaint it in one plain color).
+        selectedTextAttributes = [.backgroundColor: NSColor.selectedTextBackgroundColor]
         font = palette.editorFont(size: QuickCalculatorPanel.fontSize)
     }
 
@@ -643,6 +669,16 @@ enum QuickCalculatorSnapshot {
                 write(panel.contentView, appearance: appearance,
                       to: dir.appendingPathComponent("panel-\(name)-\(n).png"))
             }
+            let typed = QuickCalculatorController.shared.typeForSnapshot(
+                "2 + 3 × 4 km in m", appearance: appearance)
+            var dump = ""
+            typed.input.textStorage?.enumerateAttribute(
+                .foregroundColor, in: NSRange(location: 0, length: typed.input.string.utf16.count)) { v, r, _ in
+                dump += "\(r.location)-\(NSMaxRange(r)): \((v as? NSColor)?.description ?? "nil")\n"
+            }
+            try? dump.write(to: dir.appendingPathComponent("typed-\(name).txt"), atomically: true, encoding: .utf8)
+            write(typed.contentView, appearance: appearance,
+                  to: dir.appendingPathComponent("typed-\(name).png"))
             let iconView = NSImageView(image: QuickCalculatorIcon.menuBarImage())
             iconView.frame = NSRect(x: 0, y: 0, width: 22, height: 18)
             iconView.contentTintColor = appearance == .aqua ? .black : .white

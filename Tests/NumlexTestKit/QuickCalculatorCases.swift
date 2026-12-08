@@ -155,6 +155,8 @@ public let quickCalculatorCases: [EngineCase] = [
         try expect(controller.contains("SyntaxClassifier.spans(")
                    && controller.contains("palette.color(forRole:"),
                    "the input uses the sheet's syntax colors")
+        try expect(controller.contains("selectedTextAttributes = [.backgroundColor:"),
+                   "a selected calculation keeps its syntax colors")
         try expect(controller.contains("accessibilityDisplayShouldReduceMotion"),
                    "answer animation honours Reduce Motion")
         try expect(controller.contains("image.isTemplate = true"),
