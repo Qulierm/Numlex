@@ -151,8 +151,15 @@ final class QuickCalculatorController: NSObject {
         }
     }
 
+    /// Hides the panel. With Keep Last Calculation off, the input and
+    /// answer are cleared so the next open starts empty.
     private func closePanel() {
-        panel?.orderOut(nil)
+        guard let panel else { return }
+        panel.orderOut(nil)
+        if model?.settings.quickCalculatorKeepInput == false {
+            panel.clear()
+            lastResult = .empty
+        }
     }
 
     private func makePanel() -> QuickCalculatorPanel {
@@ -166,14 +173,11 @@ final class QuickCalculatorController: NSObject {
 
     @objc private func panelResignedKey() { closePanel() }
 
-    /// The user's notebook font, answer surface and alignment, and the
-    /// app language for the placeholder.
+    /// The user's notebook font and syntax palette, and the app
+    /// language for the placeholder.
     private func applyStyle(to panel: QuickCalculatorPanel) {
         guard let model else { return }
-        let styling = model.settings.styling
-        panel.applyStyle(palette: NotebookPalette(styling: styling),
-                         surface: Design.answerSurfaceColor(styling.answerColumnSurface),
-                         alignment: styling.answerColumnAlignment,
+        panel.applyStyle(palette: NotebookPalette(styling: model.settings.styling),
                          placeholder: text("quick.placeholder"))
     }
 
@@ -274,20 +278,19 @@ extension QuickCalculatorController: NSTextViewDelegate {
 
 // MARK: - Panel
 
-/// The floating one-line panel: the input on the editor background and the
-/// answer in an answer-column strip, both in the app's own light or dark
-/// colors. Non-activating, so typing in it leaves the user's app active.
+/// The floating one-line panel: the input and the right-aligned answer on
+/// one editor-colored surface, in the app's own light or dark colors.
+/// Non-activating, so typing in it leaves the user's app active.
 @MainActor
 final class QuickCalculatorPanel: NSPanel {
     let input = QuickInputTextView()
     private let surface = QuickPanelSurface()
     private let scroll = NSScrollView()
     private let answer = NSTextField(labelWithString: "")
-    private var alignment: AnswerColumnAlignment = .leading
     private var shownAnswer: String?
 
     static let size = NSSize(width: 600, height: 60)
-    /// The share of the width the answer strip takes.
+    /// The share of the width the answer takes.
     static let answerShare: CGFloat = 0.38
     static let fontSize: CGFloat = 22
 
@@ -323,8 +326,9 @@ final class QuickCalculatorPanel: NSPanel {
         scroll.documentView = input
         surface.addSubview(scroll)
 
-        answer.frame = NSRect(x: inputWidth + 16, y: (Self.size.height - lineHeight) / 2 - 1,
-                              width: Self.size.width * Self.answerShare - 32, height: lineHeight)
+        answer.frame = NSRect(x: inputWidth, y: (Self.size.height - lineHeight) / 2 - 1,
+                              width: Self.size.width * Self.answerShare - 18, height: lineHeight)
+        answer.alignment = .right
         answer.lineBreakMode = .byTruncatingMiddle
         answer.isSelectable = false
         answer.wantsLayer = true
@@ -335,18 +339,21 @@ final class QuickCalculatorPanel: NSPanel {
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
 
-    func applyStyle(palette: NotebookPalette, surface color: NSColor,
-                    alignment: AnswerColumnAlignment, placeholder: String) {
-        surface.answerSurface = color
-        surface.answerShare = Self.answerShare
+    func applyStyle(palette: NotebookPalette, placeholder: String) {
         surface.needsDisplay = true
         input.palette = palette
         input.font = palette.editorFont(size: Self.fontSize)
         input.placeholder = placeholder
         input.needsDisplay = true
         answer.font = palette.editorFont(size: Self.fontSize, weight: .semibold)
-        self.alignment = alignment
-        answer.alignment = alignment == .trailing ? .right : .left
+    }
+
+    /// Empties the input and the answer (no animation).
+    func clear() {
+        input.string = ""
+        input.undoManager?.removeAllActions()
+        shownAnswer = nil
+        answer.stringValue = ""
     }
 
     /// Shows the answer. A new answer slides up into place, a changed one
@@ -388,13 +395,11 @@ final class QuickCalculatorPanel: NSPanel {
     }
 }
 
-/// The panel background: the editor surface with the answer strip on the
-/// right, a hairline border and rounded corners. Colors resolve under the
-/// panel's own appearance on every draw, so Light and Dark are exact.
+/// The panel background: one editor-colored surface with a hairline border
+/// and rounded corners. Colors resolve under the panel's own appearance on
+/// every draw, so Light and Dark are exact.
 @MainActor
 final class QuickPanelSurface: NSView {
-    var answerSurface: NSColor = Design.answerSurfaceColor(.neutral)
-    var answerShare: CGFloat = QuickCalculatorPanel.answerShare
     static let radius: CGFloat = 14
 
     override var isFlipped: Bool { false }
@@ -405,14 +410,6 @@ final class QuickPanelSurface: NSView {
         let shape = NSBezierPath(roundedRect: rect, xRadius: Self.radius, yRadius: Self.radius)
         Design.editorBackground.setFill()
         shape.fill()
-        NSGraphicsContext.saveGraphicsState()
-        shape.addClip()
-        let split = bounds.width * (1 - answerShare)
-        answerSurface.setFill()
-        NSRect(x: split, y: 0, width: bounds.width - split, height: bounds.height).fill()
-        NSColor.separatorColor.setFill()
-        NSRect(x: split, y: 0, width: 1, height: bounds.height).fill()
-        NSGraphicsContext.restoreGraphicsState()
         NSColor.separatorColor.setStroke()
         shape.lineWidth = 1
         shape.stroke()
@@ -627,10 +624,7 @@ enum QuickCalculatorSnapshot {
             for (n, sample) in samples.enumerated() {
                 let panel = QuickCalculatorPanel()
                 panel.appearance = NSAppearance(named: appearance)
-                let styling = model.settings.styling
-                panel.applyStyle(palette: NotebookPalette(styling: styling),
-                                 surface: Design.answerSurfaceColor(styling.answerColumnSurface),
-                                 alignment: styling.answerColumnAlignment,
+                panel.applyStyle(palette: NotebookPalette(styling: model.settings.styling),
                                  placeholder: L10n.t("quick.placeholder",
                                                      language: model.settings.language))
                 panel.input.string = sample

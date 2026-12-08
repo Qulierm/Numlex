@@ -102,6 +102,8 @@ public let quickCalculatorCases: [EngineCase] = [
         try expectEqual(payload.version, 2, "store version unchanged")
         try expectEqual(payload.settings.quickCalculatorMenuBarIcon, true)
         try expectEqual(payload.settings.quickCalculatorShortcut, .optionSpace)
+        try expectEqual(payload.settings.quickCalculatorKeepInput, true)
+        try expectEqual(AppSettings.defaults.quickCalculatorKeepInput, true)
         try expectEqual(AppSettings.defaults.quickCalculatorMenuBarIcon, true)
         try expectEqual(AppSettings.defaults.quickCalculatorShortcut, .optionSpace)
     },
@@ -123,15 +125,17 @@ public let quickCalculatorCases: [EngineCase] = [
         var settings = AppSettings.defaults
         settings.quickCalculatorMenuBarIcon = false
         settings.quickCalculatorShortcut = .off
+        settings.quickCalculatorKeepInput = false
         let back = try JSONDecoder().decode(AppSettings.self,
                                             from: JSONEncoder().encode(settings))
         try expectEqual(back.quickCalculatorMenuBarIcon, false)
         try expectEqual(back.quickCalculatorShortcut, .off)
+        try expectEqual(back.quickCalculatorKeepInput, false)
         try expectEqual(back, settings)
     },
     EngineCase("quick-every-language-names-the-feature") {
         let keys = ["quick.group", "quick.menuBarIcon", "quick.menuBarIconCap", "quick.shortcut",
-                    "quick.shortcutCap", "quick.shortcut.off", "quick.shortcutUnavailable",
+                    "quick.shortcutCap", "quick.shortcut.off", "quick.keepInput", "quick.keepInputCap", "quick.shortcutUnavailable",
                     "quick.placeholder", "quick.menu.open", "quick.menu.showNumlex", "quick.menu.quit"]
         for language in AppLanguage.allCases {
             for key in keys {
@@ -156,11 +160,17 @@ public let quickCalculatorCases: [EngineCase] = [
         try expect(controller.contains("image.isTemplate = true"),
                    "the menu bar icon is a template image")
         try expect(controller.contains("Design.editorBackground")
-                   && controller.contains("Design.answerSurfaceColor("),
-                   "the panel uses the app's own light and dark surfaces")
+                   && !controller.contains("Design.answerSurfaceColor("),
+                   "the panel is one surface in the app's own light and dark colors")
+        try expect(controller.contains("quickCalculatorKeepInput == false")
+                   && controller.contains("panel.clear()"),
+                   "closing clears the input when Keep Last Calculation is off")
+
         let settings = try appSource("Views/SettingsView.swift")
         try expect(settings.contains("model.setQuickCalculatorMenuBarIcon(")
                    && settings.contains("model.setQuickCalculatorShortcut("),
                    "Settings write through the model")
+        try expect(settings.contains("model.setQuickCalculatorKeepInput("),
+                   "the keep switch writes through the model")
     },
 ]

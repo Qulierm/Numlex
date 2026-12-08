@@ -565,6 +565,16 @@ private struct GeneralSettingsPage: View {
                             get: { model.settings.quickCalculatorMenuBarIcon },
                             set: { model.setQuickCalculatorMenuBarIcon($0) }))
                 }
+                SettingsRow(title: L10n.t("quick.keepInput", language: language),
+                            detail: L10n.t("quick.keepInputCap", language: language),
+                            symbol: "clock.arrow.circlepath",
+                            divider: true) {
+                    SettingsSwitch(
+                        title: L10n.t("quick.keepInput", language: language),
+                        isOn: Binding(
+                            get: { model.settings.quickCalculatorKeepInput },
+                            set: { model.setQuickCalculatorKeepInput($0) }))
+                }
                 SettingsRow(title: L10n.t("quick.shortcut", language: language),
                             detail: L10n.t(model.quickShortcutUnavailable
                                            ? "quick.shortcutUnavailable" : "quick.shortcutCap",

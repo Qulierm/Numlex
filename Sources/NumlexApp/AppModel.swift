@@ -1524,6 +1524,12 @@ final class AppModel {
         persist()
     }
 
+    func setQuickCalculatorKeepInput(_ value: Bool) {
+        guard value != settings.quickCalculatorKeepInput else { return }
+        settings.quickCalculatorKeepInput = value
+        persist()
+    }
+
     func setQuickCalculatorShortcut(_ value: QuickCalculatorShortcut) {
         guard value != settings.quickCalculatorShortcut else { return }
         settings.quickCalculatorShortcut = value
