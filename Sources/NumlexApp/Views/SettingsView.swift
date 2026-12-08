@@ -594,24 +594,14 @@ private struct GeneralSettingsPage: View {
                     .accessibilityLabel(L10n.t("quick.placement", language: language))
                 }
                 SettingsRow(title: L10n.t("quick.shortcut", language: language),
-                            detail: L10n.t(model.quickShortcutUnavailable
+                            detail: L10n.t(model.quickShortcutRecording
+                                           ? "quick.shortcut.recordHint"
+                                           : model.quickShortcutUnavailable
                                            ? "quick.shortcutUnavailable" : "quick.shortcutCap",
                                            language: language),
                             symbol: "keyboard",
                             divider: true) {
-                    Picker("", selection: Binding(
-                        get: { model.settings.quickCalculatorShortcut },
-                        set: { model.setQuickCalculatorShortcut($0) }
-                    )) {
-                        ForEach(QuickCalculatorShortcut.uiOrder, id: \.self) { value in
-                            Text(value.symbols ?? L10n.t("quick.shortcut.off", language: language))
-                                .tag(value)
-                        }
-                    }
-                    .labelsHidden()
-                    .pickerStyle(.menu)
-                    .fixedSize()
-                    .accessibilityLabel(L10n.t("quick.shortcut", language: language))
+                    QuickShortcutRecorder(model: model, language: language)
                 }
             }
 
@@ -3112,5 +3102,80 @@ private struct AppIconPicker: View {
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : [.isButton])
         .accessibilityValue(selected ? "selected" : "not selected")
         .help(label)
+    }
+}
+
+/// The quick calculator's shortcut field: shows the current shortcut and,
+/// when clicked, records the next key press with its modifiers. Esc
+/// cancels, Delete turns the shortcut off, and a combination that could
+/// swallow ordinary typing (no ⌘, ⌥ or ⌃, and not a function key) is
+/// refused with a beep. The current shortcut is released while recording
+/// (the model's `quickShortcutRecording`), so it can be recorded again.
+private struct QuickShortcutRecorder: View {
+    @Bindable var model: AppModel
+    let language: AppLanguage
+    @State private var monitor: Any?
+
+    private var recording: Bool { model.quickShortcutRecording }
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Button {
+                recording ? stop() : start()
+            } label: {
+                Text(recording
+                     ? L10n.t("quick.shortcut.recording", language: language)
+                     : model.settings.quickCalculatorShortcut.symbols
+                        ?? L10n.t("quick.shortcut.off", language: language))
+                    .font(.system(size: 13))
+                    .frame(minWidth: 96)
+            }
+            .accessibilityLabel(L10n.t("quick.shortcut", language: language))
+            if !recording, !model.settings.quickCalculatorShortcut.isOff {
+                Button {
+                    model.setQuickCalculatorShortcut(.off)
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+                .help(L10n.t("quick.shortcut.clear", language: language))
+                .accessibilityLabel(L10n.t("quick.shortcut.clear", language: language))
+            }
+        }
+        .onDisappear { stop() }
+    }
+
+    private func start() {
+        guard monitor == nil else { return }
+        model.quickShortcutRecording = true
+        monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            MainActor.assumeIsolated { handle(event) }
+            return nil
+        }
+    }
+
+    private func handle(_ event: NSEvent) {
+        let flags = event.modifierFlags.intersection([.command, .option, .control, .shift])
+        if flags.isEmpty, event.keyCode == 53 { stop(); return }           // Esc
+        if flags.isEmpty, event.keyCode == 51 || event.keyCode == 117 {    // Delete
+            model.setQuickCalculatorShortcut(.off)
+            stop()
+            return
+        }
+        guard let label = QuickShortcutKeyName.label(for: event) else { NSSound.beep(); return }
+        let shortcut = QuickCalculatorShortcut(
+            keyCode: event.keyCode, command: flags.contains(.command),
+            option: flags.contains(.option), control: flags.contains(.control),
+            shift: flags.contains(.shift), keyLabel: label)
+        guard shortcut.isValid else { NSSound.beep(); return }
+        model.setQuickCalculatorShortcut(shortcut)
+        stop()
+    }
+
+    private func stop() {
+        if let monitor { NSEvent.removeMonitor(monitor) }
+        monitor = nil
+        if model.quickShortcutRecording { model.quickShortcutRecording = false }
     }
 }

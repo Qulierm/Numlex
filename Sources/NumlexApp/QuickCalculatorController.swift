@@ -30,6 +30,9 @@ final class QuickCalculatorController: NSObject {
     private var placing = false
     /// The user dragged the panel since it was shown.
     private var movedByUser = false
+    /// The center guides drawn while the user drags the panel.
+    private let guides = QuickGuideOverlay()
+    private var wasSnapped = (x: false, y: false)
 
     /// Applies the current preferences and keeps them applied.
     func start() {
@@ -40,8 +43,11 @@ final class QuickCalculatorController: NSObject {
     private func observeSettings() {
         guard let model else { return }
         withObservationTracking {
+            // While Settings records a new shortcut the current one is
+            // released, so pressing it again can be recorded.
             apply(icon: model.settings.quickCalculatorMenuBarIcon,
-                  shortcut: model.settings.quickCalculatorShortcut)
+                  shortcut: model.quickShortcutRecording ? .off
+                      : model.settings.quickCalculatorShortcut)
         } onChange: { [weak self] in
             Task { @MainActor in self?.observeSettings() }
         }
@@ -182,6 +188,14 @@ final class QuickCalculatorController: NSObject {
     private func makePanel() -> QuickCalculatorPanel {
         let panel = QuickCalculatorPanel()
         panel.input.delegate = self
+        panel.onDragMove = { [weak self, weak panel] proposed in
+            guard let self, let panel else { return proposed }
+            return self.dragged(panel, to: proposed)
+        }
+        panel.onDragEnd = { [weak self] in
+            self?.guides.hide()
+            self?.wasSnapped = (false, false)
+        }
         NotificationCenter.default.addObserver(
             self, selector: #selector(panelResignedKey),
             name: NSWindow.didResignKeyNotification, object: panel)
@@ -189,6 +203,23 @@ final class QuickCalculatorController: NSObject {
             self, selector: #selector(panelMoved),
             name: NSWindow.didMoveNotification, object: panel)
         return panel
+    }
+
+    /// A user drag: snaps onto the screen's center lines when close and
+    /// shows the guides (with a light haptic tick on each new snap).
+    private func dragged(_ panel: QuickCalculatorPanel, to proposed: NSPoint) -> NSPoint {
+        let mouse = NSEvent.mouseLocation
+        guard let screen = NSScreen.screens.first(where: { $0.frame.contains(mouse) })
+                ?? panel.screen ?? NSScreen.main else { return proposed }
+        let snap = QuickCalculatorSnap.snap(origin: proposed, panelSize: panel.frame.size,
+                                            visibleFrame: screen.visibleFrame)
+        if (snap.centeredX && !wasSnapped.x) || (snap.centeredY && !wasSnapped.y) {
+            NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
+        }
+        wasSnapped = (snap.centeredX, snap.centeredY)
+        guides.show(on: screen, below: panel,
+                    centeredX: snap.centeredX, centeredY: snap.centeredY)
+        return snap.origin
     }
 
     @objc private func panelMoved() {
@@ -360,7 +391,9 @@ final class QuickCalculatorPanel: NSPanel {
         level = .floating
         hidesOnDeactivate = false
         isReleasedWhenClosed = false
-        isMovableByWindowBackground = true
+        // Dragging is handled by `drag(from:)` (snapping and guides), not
+        // by AppKit's background move.
+        isMovableByWindowBackground = false
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient, .ignoresCycle]
         backgroundColor = .clear
         isOpaque = false
@@ -396,6 +429,28 @@ final class QuickCalculatorPanel: NSPanel {
 
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
+
+    /// Proposed origin → the origin to use (snapping), during a drag.
+    var onDragMove: ((NSPoint) -> NSPoint)?
+    var onDragEnd: (() -> Void)?
+
+    /// Moves the panel with the pointer until the button is released.
+    /// Started by a mouse-down on the margins or the answer (the input
+    /// keeps its own clicks).
+    func drag(from event: NSEvent) {
+        let startMouse = NSEvent.mouseLocation
+        let startOrigin = frame.origin
+        while let next = nextEvent(matching: [.leftMouseDragged, .leftMouseUp],
+                                   until: .distantFuture, inMode: .eventTracking,
+                                   dequeue: true) {
+            if next.type == .leftMouseUp { break }
+            let mouse = NSEvent.mouseLocation
+            let proposed = NSPoint(x: startOrigin.x + mouse.x - startMouse.x,
+                                   y: startOrigin.y + mouse.y - startMouse.y)
+            setFrameOrigin(onDragMove?(proposed) ?? proposed)
+        }
+        onDragEnd?()
+    }
 
     func applyStyle(palette: NotebookPalette, placeholder: String) {
         surface.needsDisplay = true
@@ -466,7 +521,9 @@ final class QuickCalculatorPanel: NSPanel {
 /// The answer label. Dragging it moves the panel, like the margins.
 @MainActor
 final class QuickAnswerLabel: NSTextField {
-    override var mouseDownCanMoveWindow: Bool { true }
+    override func mouseDown(with event: NSEvent) {
+        (window as? QuickCalculatorPanel)?.drag(from: event)
+    }
 }
 
 /// The panel background: one editor-colored surface with a hairline border
@@ -477,7 +534,10 @@ final class QuickPanelSurface: NSView {
     static let radius: CGFloat = 14
 
     override var isFlipped: Bool { false }
-    override var mouseDownCanMoveWindow: Bool { true }
+
+    override func mouseDown(with event: NSEvent) {
+        (window as? QuickCalculatorPanel)?.drag(from: event)
+    }
 
     override func draw(_ dirtyRect: NSRect) {
         let rect = bounds.insetBy(dx: 0.5, dy: 0.5)
@@ -568,6 +628,74 @@ final class QuickInputTextView: NSTextView {
     }
 }
 
+// MARK: - Drag guides
+
+/// The screen-wide overlay that draws the center guides while the panel is
+/// dragged: faint dashed lines, turning solid in the accent blue when the
+/// panel snaps onto them. Click-through, never key, never in the window
+/// cycle.
+@MainActor
+final class QuickGuideOverlay {
+    private var window: NSPanel?
+    private let view = GuideView()
+
+    func show(on screen: NSScreen, below panel: NSWindow, centeredX: Bool, centeredY: Bool) {
+        let window = self.window ?? makeWindow()
+        self.window = window
+        if window.frame != screen.frame { window.setFrame(screen.frame, display: false) }
+        view.frame = NSRect(origin: .zero, size: screen.frame.size)
+        let visible = screen.visibleFrame
+        view.center = NSPoint(x: visible.midX - screen.frame.minX,
+                              y: visible.midY - screen.frame.minY)
+        view.guideArea = visible.offsetBy(dx: -screen.frame.minX, dy: -screen.frame.minY)
+        view.snappedX = centeredX
+        view.snappedY = centeredY
+        view.needsDisplay = true
+        if !window.isVisible { window.order(.below, relativeTo: panel.windowNumber) }
+    }
+
+    func hide() { window?.orderOut(nil) }
+
+    private func makeWindow() -> NSPanel {
+        let w = NSPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel],
+                        backing: .buffered, defer: true)
+        w.isFloatingPanel = true
+        w.level = .floating
+        w.ignoresMouseEvents = true
+        w.backgroundColor = .clear
+        w.isOpaque = false
+        w.hasShadow = false
+        w.isReleasedWhenClosed = false
+        w.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient, .ignoresCycle]
+        w.contentView = view
+        return w
+    }
+
+    private final class GuideView: NSView {
+        var center = NSPoint.zero
+        var guideArea = NSRect.zero
+        var snappedX = false
+        var snappedY = false
+
+        override func draw(_ dirtyRect: NSRect) {
+            line(from: NSPoint(x: center.x, y: guideArea.minY),
+                 to: NSPoint(x: center.x, y: guideArea.maxY), snapped: snappedX)
+            line(from: NSPoint(x: guideArea.minX, y: center.y),
+                 to: NSPoint(x: guideArea.maxX, y: center.y), snapped: snappedY)
+        }
+
+        private func line(from a: NSPoint, to b: NSPoint, snapped: Bool) {
+            let path = NSBezierPath()
+            path.move(to: a)
+            path.line(to: b)
+            path.lineWidth = snapped ? 1.5 : 1
+            if !snapped { path.setLineDash([6, 5], count: 2, phase: 0) }
+            Design.caretColor.withAlphaComponent(snapped ? 0.9 : 0.35).setStroke()
+            path.stroke()
+        }
+    }
+}
+
 // MARK: - Menu bar icon
 
 /// The Numlex mark (the `nL` of the app icon) as a menu bar template
@@ -649,15 +777,15 @@ final class GlobalHotKey {
     /// Registers the shortcut; `false` when another app holds it. `.off`
     /// registers nothing and counts as success.
     func register(_ shortcut: QuickCalculatorShortcut) -> Bool {
-        guard let m = shortcut.modifiers, let key = shortcut.key else { return true }
+        guard let keyCode = shortcut.keyCode, shortcut.isValid else { return true }
         Self.installHandler()
         var flags: UInt32 = 0
-        if m.command { flags |= UInt32(cmdKey) }
-        if m.option { flags |= UInt32(optionKey) }
-        if m.shift { flags |= UInt32(shiftKey) }
+        if shortcut.command { flags |= UInt32(cmdKey) }
+        if shortcut.option { flags |= UInt32(optionKey) }
+        if shortcut.control { flags |= UInt32(controlKey) }
+        if shortcut.shift { flags |= UInt32(shiftKey) }
         let id = EventHotKeyID(signature: OSType(0x4E4D_4C58), id: 1) // 'NMLX'
         var newRef: EventHotKeyRef?
-        let keyCode = key == .n ? kVK_ANSI_N : kVK_Space
         let status = RegisterEventHotKey(UInt32(keyCode), flags, id,
                                          GetApplicationEventTarget(), 0, &newRef)
         guard status == noErr, let newRef else { return false }
@@ -757,5 +885,56 @@ enum QuickCalculatorSnapshot {
             view.cacheDisplay(in: view.bounds, to: rep)
             try? rep.representation(using: .png, properties: [:])?.write(to: url)
         }
+    }
+}
+
+// MARK: - Shortcut key names
+
+/// The name Settings shows for a recorded key: a symbol for the special
+/// keys, `F1`…`F20`, otherwise the character the key types on an
+/// ASCII-capable layout (so ⌥⌘N reads N even with a Russian layout).
+@MainActor
+enum QuickShortcutKeyName {
+    static let special: [UInt16: String] = [
+        49: "Space", 36: "↩", 76: "⌤", 48: "⇥", 51: "⌫", 117: "⌦", 53: "⎋",
+        123: "←", 124: "→", 125: "↓", 126: "↑",
+        115: "↖", 119: "↘", 116: "⇞", 121: "⇟",
+        122: "F1", 120: "F2", 99: "F3", 118: "F4", 96: "F5", 97: "F6", 98: "F7",
+        100: "F8", 101: "F9", 109: "F10", 103: "F11", 111: "F12", 105: "F13",
+        107: "F14", 113: "F15", 106: "F16", 64: "F17", 79: "F18", 80: "F19", 90: "F20",
+    ]
+
+    static func label(for event: NSEvent) -> String? {
+        if let name = special[event.keyCode] { return name }
+        if let char = asciiCharacter(keyCode: event.keyCode) { return char }
+        let typed = (event.charactersIgnoringModifiers ?? "").uppercased()
+        guard let first = typed.unicodeScalars.first,
+              !CharacterSet.controlCharacters.contains(first) else { return nil }
+        return typed
+    }
+
+    private static func asciiCharacter(keyCode: UInt16) -> String? {
+        guard let source = TISCopyCurrentASCIICapableKeyboardLayoutInputSource()?.takeRetainedValue(),
+              let raw = TISGetInputSourceProperty(source, kTISPropertyUnicodeKeyLayoutData) else {
+            return nil
+        }
+        let data = Unmanaged<CFData>.fromOpaque(raw).takeUnretainedValue() as Data
+        var deadKeys: UInt32 = 0
+        var chars = [UniChar](repeating: 0, count: 4)
+        var length = 0
+        let status = data.withUnsafeBytes { buffer -> OSStatus in
+            guard let layout = buffer.baseAddress?.assumingMemoryBound(to: UCKeyboardLayout.self) else {
+                return OSStatus(paramErr)
+            }
+            return UCKeyTranslate(layout, keyCode, UInt16(kUCKeyActionDisplay), 0,
+                                  UInt32(LMGetKbdType()), OptionBits(kUCKeyTranslateNoDeadKeysBit),
+                                  &deadKeys, chars.count, &length, &chars)
+        }
+        guard status == noErr, length > 0 else { return nil }
+        let text = String(utf16CodeUnits: chars, count: length).uppercased()
+        guard let first = text.unicodeScalars.first,
+              !CharacterSet.controlCharacters.contains(first),
+              !CharacterSet.whitespaces.contains(first) else { return nil }
+        return text
     }
 }

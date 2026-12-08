@@ -154,17 +154,62 @@ public let quickCalculatorCases: [EngineCase] = [
         let back = try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(settings))
         try expectEqual(back.quickCalculatorPosition, QuickCalculatorPosition(x: 40, y: 700))
     },
-    EngineCase("quick-shortcut-set-is-finite") {
-        try expectEqual(Set(QuickCalculatorShortcut.uiOrder), Set(QuickCalculatorShortcut.allCases))
-        try expectEqual(QuickCalculatorShortcut.default, .commandOptionN)
-        try expectEqual(QuickCalculatorShortcut.uiOrder.first, .commandOptionN)
-        try expectEqual(QuickCalculatorShortcut.commandOptionN.symbols, "⌥⌘N")
-        try expect(QuickCalculatorShortcut.commandOptionN.key == .n, "⌥⌘N uses the N key")
-        try expectEqual(QuickCalculatorShortcut.optionSpace.symbols, "⌥Space")
-        try expectEqual(QuickCalculatorShortcut.shiftOptionSpace.symbols, "⌥⇧Space")
-        try expectEqual(QuickCalculatorShortcut.shiftCommandSpace.symbols, "⇧⌘Space")
+    EngineCase("quick-shortcut-any-combination") {
+        let d = QuickCalculatorShortcut.default
+        try expectEqual(d.keyCode, 45, "⌥⌘N is the N key")
+        try expectEqual(d.symbols, "⌥⌘N")
+        try expect(d.isValid, "the default is valid")
+        let all = QuickCalculatorShortcut(keyCode: 0, command: true, option: true,
+                                          control: true, shift: true, keyLabel: "A")
+        try expectEqual(all.symbols, "⌃⌥⇧⌘A", "standard glyph order")
+        try expectEqual(QuickCalculatorShortcut(keyCode: 49, control: true, keyLabel: "Space").symbols, "⌃Space")
+        try expect(QuickCalculatorShortcut(keyCode: 96, keyLabel: "F5").isValid, "a bare function key is allowed")
+        try expect(!QuickCalculatorShortcut(keyCode: 0, keyLabel: "A").isValid, "a bare letter would swallow typing")
+        try expect(!QuickCalculatorShortcut(keyCode: 0, shift: true, keyLabel: "A").isValid, "Shift alone is not enough")
+        try expect(!QuickCalculatorShortcut(keyCode: 0, command: true, keyLabel: "").isValid, "a label is required")
         try expectEqual(QuickCalculatorShortcut.off.symbols, nil)
-        try expect(QuickCalculatorShortcut.off.modifiers == nil, "off registers nothing")
+        try expect(QuickCalculatorShortcut.off.isOff && QuickCalculatorShortcut.off.isValid, "off registers nothing")
+    },
+    EngineCase("quick-shortcut-storage") {
+        func decode(_ value: String) throws -> QuickCalculatorShortcut {
+            let json = """
+            {"decimalPlaces":7,"fontSizeKey":"ts","language":"en","sheetName":"S",
+             "lineNumbers":false,"fontColor":"white","quickCalculatorShortcut":\(value)}
+            """
+            return try JSONDecoder().decode(AppSettings.self, from: Data(json.utf8)).quickCalculatorShortcut
+        }
+        // Earlier fixed choices still read.
+        try expectEqual(try decode(#""optionSpace""#).symbols, "⌥Space")
+        try expectEqual(try decode(#""shiftCommandSpace""#).symbols, "⇧⌘Space")
+        try expectEqual(try decode(#""commandOptionN""#), .default)
+        let offDecoded = try decode(#""off""#)
+        try expect(offDecoded.isOff, "off stays off")
+        // Recorded shortcuts round-trip, including off.
+        for shortcut in [QuickCalculatorShortcut(keyCode: 2, option: true, control: true, keyLabel: "D"),
+                         QuickCalculatorShortcut.off, QuickCalculatorShortcut.default] {
+            var settings = AppSettings.defaults
+            settings.quickCalculatorShortcut = shortcut
+            let back = try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(settings))
+            try expectEqual(back.quickCalculatorShortcut, shortcut)
+        }
+        // Unreadable or invalid values fall back to ⌥⌘N.
+        try expectEqual(try decode(#""hyperSpace""#), .default)
+        try expectEqual(try decode(#"{"keyCode":0,"key":"A"}"#), .default, "a bare letter is refused")
+        try expectEqual(try decode(#"{"keyCode":"x"}"#), .default)
+        try expectEqual(try decode("17"), .default)
+    },
+    EngineCase("quick-snap-to-screen-center") {
+        let screen = CGRect(x: 0, y: 25, width: 1440, height: 875)
+        let size = CGSize(width: 600, height: 60)
+        let near = QuickCalculatorSnap.snap(origin: CGPoint(x: 428, y: 300), panelSize: size, visibleFrame: screen)
+        try expectEqual(near.origin, CGPoint(x: 420, y: 300), "close to the vertical center → snaps")
+        try expect(near.centeredX && !near.centeredY, "only the vertical guide")
+        let both = QuickCalculatorSnap.snap(origin: CGPoint(x: 411, y: 440), panelSize: size, visibleFrame: screen)
+        try expectEqual(both.origin, CGPoint(x: 420, y: 433))
+        try expect(both.centeredX && both.centeredY, "both guides")
+        let free = QuickCalculatorSnap.snap(origin: CGPoint(x: 100, y: 100), panelSize: size, visibleFrame: screen)
+        try expectEqual(free.origin, CGPoint(x: 100, y: 100), "far away moves freely")
+        try expect(!free.centeredX && !free.centeredY, "no guide snapped")
     },
     EngineCase("quick-legacy-store-gets-defaults") {
         let json = """
@@ -176,11 +221,11 @@ public let quickCalculatorCases: [EngineCase] = [
         let payload = try JSONDecoder().decode(StorePayload.self, from: Data(json.utf8))
         try expectEqual(payload.version, 2, "store version unchanged")
         try expectEqual(payload.settings.quickCalculatorMenuBarIcon, true)
-        try expectEqual(payload.settings.quickCalculatorShortcut, .commandOptionN)
+        try expectEqual(payload.settings.quickCalculatorShortcut, .default)
         try expectEqual(payload.settings.quickCalculatorKeepInput, true)
         try expectEqual(AppSettings.defaults.quickCalculatorKeepInput, true)
         try expectEqual(AppSettings.defaults.quickCalculatorMenuBarIcon, true)
-        try expectEqual(AppSettings.defaults.quickCalculatorShortcut, .commandOptionN)
+        try expectEqual(AppSettings.defaults.quickCalculatorShortcut, .default)
     },
     EngineCase("quick-malformed-values-fall-back-independently") {
         let json = """
@@ -193,7 +238,7 @@ public let quickCalculatorCases: [EngineCase] = [
         """
         let payload = try JSONDecoder().decode(StorePayload.self, from: Data(json.utf8))
         try expectEqual(payload.settings.quickCalculatorMenuBarIcon, true, "wrong type falls back")
-        try expectEqual(payload.settings.quickCalculatorShortcut, .commandOptionN, "unknown raw falls back")
+        try expectEqual(payload.settings.quickCalculatorShortcut, .default, "unknown raw falls back")
         try expectEqual(payload.settings.commandN, .newWindow, "other keys are untouched")
     },
     EngineCase("quick-preferences-round-trip") {
@@ -210,7 +255,7 @@ public let quickCalculatorCases: [EngineCase] = [
     },
     EngineCase("quick-every-language-names-the-feature") {
         let keys = ["quick.group", "quick.menuBarIcon", "quick.menuBarIconCap", "quick.shortcut",
-                    "quick.shortcutCap", "quick.shortcut.off", "quick.keepInput", "quick.keepInputCap", "quick.shortcutUnavailable",
+                    "quick.shortcutCap", "quick.shortcut.off", "quick.shortcut.recording", "quick.shortcut.recordHint", "quick.shortcut.clear", "quick.keepInput", "quick.keepInputCap", "quick.shortcutUnavailable",
                     "quick.placeholder", "quick.menu.open", "quick.menu.showNumlex", "quick.menu.quit"]
         for language in AppLanguage.allCases {
             for key in keys {
@@ -244,9 +289,16 @@ public let quickCalculatorCases: [EngineCase] = [
         let model = try appSource("AppModel.swift")
         try expect(model.contains("if Set(opacities.keys) != Set(answerOpacities.keys)"),
                    "the appearance tick republishes only when the running set changes")
-        try expect(controller.contains("override var mouseDownCanMoveWindow: Bool { true }")
-                   && controller.contains("isMovableByWindowBackground = true"),
-                   "the panel can be dragged by its margins and answer")
+        try expect(controller.contains("(window as? QuickCalculatorPanel)?.drag(from: event)")
+                   && controller.contains("isMovableByWindowBackground = false"),
+                   "the panel is dragged by its margins and answer through the snapping drag")
+        try expect(controller.contains("QuickCalculatorSnap.snap(")
+                   && controller.contains("guides.show(on: screen")
+                   && controller.contains("self?.guides.hide()")
+                   && controller.contains("w.ignoresMouseEvents = true"),
+                   "dragging shows click-through center guides and snaps to them")
+        try expect(controller.contains("model.quickShortcutRecording ? .off"),
+                   "the current shortcut is released while a new one is recorded")
         try expect(controller.contains("if !placing { movedByUser = true }")
                    && controller.contains("model?.setQuickCalculatorPosition(position)")
                    && controller.contains("QuickCalculatorPosition.usableOrigin("),
@@ -274,5 +326,9 @@ public let quickCalculatorCases: [EngineCase] = [
                    "Settings write through the model")
         try expect(settings.contains("model.setQuickCalculatorKeepInput("),
                    "the keep switch writes through the model")
+        try expect(settings.contains("QuickShortcutRecorder(model: model")
+                   && settings.contains("guard shortcut.isValid else { NSSound.beep(); return }")
+                   && settings.contains("NSEvent.removeMonitor(monitor)"),
+                   "Settings records any valid combination and cleans up its monitor")
     },
 ]

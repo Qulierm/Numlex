@@ -1528,6 +1528,9 @@ final class AppModel {
     /// be registered (another app holds it). Transient, never persisted;
     /// set by `QuickCalculatorController`.
     var quickShortcutUnavailable = false
+    /// Quick calculator: true while Settings records a new shortcut (the
+    /// current one is released meanwhile). Transient, never persisted.
+    var quickShortcutRecording = false
 
     func setQuickCalculatorMenuBarIcon(_ value: Bool) {
         guard value != settings.quickCalculatorMenuBarIcon else { return }

@@ -1,61 +1,117 @@
 import Foundation
 
-/// The global shortcut that opens the quick calculator from any app.
-/// A finite set, so the app never registers an arbitrary combination and
-/// the Settings picker cannot store a value the app cannot honour.
-/// Additive app-global preference, failure-proof on decode and never part
-/// of `.nlx`; `StorePayload.currentVersion` stays 2.
-public enum QuickCalculatorShortcut: String, Codable, CaseIterable, Sendable, Equatable {
-    case off
-    case commandOptionN
-    case optionSpace
-    case shiftOptionSpace
-    case shiftCommandSpace
+/// The global shortcut that opens the quick calculator from any app: any
+/// physical key with modifiers, recorded in Settings. The key is stored as
+/// its layout-independent virtual key code, so the shortcut keeps working
+/// when the keyboard layout changes; `keyLabel` is only what Settings
+/// shows. `.off` registers nothing. Additive app-global preference,
+/// failure-proof on decode and never part of `.nlx`; the payload version
+/// stays 2.
+public struct QuickCalculatorShortcut: Codable, Equatable, Sendable {
+    /// The virtual key code (`kVK_*`); `nil` = no shortcut.
+    public var keyCode: UInt16?
+    public var command: Bool
+    public var option: Bool
+    public var control: Bool
+    public var shift: Bool
+    /// The key's name as Settings shows it, e.g. `N`, `Space`, `F5`.
+    public var keyLabel: String
 
-    /// The Settings picker order.
-    public static let uiOrder: [QuickCalculatorShortcut] = [
-        .commandOptionN, .optionSpace, .shiftOptionSpace, .shiftCommandSpace, .off,
+    public init(keyCode: UInt16?, command: Bool = false, option: Bool = false,
+                control: Bool = false, shift: Bool = false, keyLabel: String) {
+        self.keyCode = keyCode
+        self.command = command
+        self.option = option
+        self.control = control
+        self.shift = shift
+        self.keyLabel = String(keyLabel.prefix(QuickCalculatorShortcut.maxLabelLength))
+    }
+
+    public static let off = QuickCalculatorShortcut(keyCode: nil, keyLabel: "")
+    /// ⌥⌘N (`kVK_ANSI_N` = 45).
+    public static let `default` = QuickCalculatorShortcut(keyCode: 45, command: true,
+                                                         option: true, keyLabel: "N")
+    static let maxLabelLength = 12
+
+    /// The virtual key codes of F1–F20, the only keys that may be a
+    /// shortcut without ⌘, ⌥ or ⌃.
+    public static let functionKeyCodes: Set<UInt16> = [
+        122, 120, 99, 118, 96, 97, 98, 100, 101, 109, 103, 111,
+        105, 107, 113, 106, 64, 79, 80, 90,
     ]
 
-    public static let `default`: QuickCalculatorShortcut = .commandOptionN
+    public var isOff: Bool { keyCode == nil }
 
-    /// The key pressed with the modifiers.
-    public enum Key: Sendable, Equatable {
-        case space
-        case n
-    }
-
-    /// The key of the shortcut (`nil` = no shortcut).
-    public var key: Key? {
-        switch self {
-        case .off: nil
-        case .commandOptionN: .n
-        case .optionSpace, .shiftOptionSpace, .shiftCommandSpace: .space
-        }
-    }
-
-    public static func resolve(_ raw: String?) -> QuickCalculatorShortcut {
-        guard let raw, let v = QuickCalculatorShortcut(rawValue: raw) else { return .default }
-        return v
-    }
-
-    /// The modifier keys held with Space (`nil` = no shortcut).
-    public var modifiers: (command: Bool, option: Bool, shift: Bool)? {
-        switch self {
-        case .off: nil
-        case .commandOptionN: (true, true, false)
-        case .optionSpace: (false, true, false)
-        case .shiftOptionSpace: (false, true, true)
-        case .shiftCommandSpace: (true, false, true)
-        }
+    /// A shortcut that cannot swallow ordinary typing: it needs ⌘, ⌥ or
+    /// ⌃ (Shift alone is not enough), unless the key is a function key.
+    public var isValid: Bool {
+        guard let keyCode else { return true }
+        guard keyCode < 128, !keyLabel.isEmpty else { return false }
+        return command || option || control || Self.functionKeyCodes.contains(keyCode)
     }
 
     /// The menu glyphs in the standard macOS order (⌃⌥⇧⌘), e.g. `⌥⌘N`.
-    /// `nil` for `off`, which the app names in the user's language.
+    /// `nil` when off, which the app names in the user's language.
     public var symbols: String? {
-        guard let m = modifiers, let key else { return nil }
-        let name = key == .n ? "N" : "Space"
-        return (m.option ? "⌥" : "") + (m.shift ? "⇧" : "") + (m.command ? "⌘" : "") + name
+        guard !isOff else { return nil }
+        return (control ? "⌃" : "") + (option ? "⌥" : "") + (shift ? "⇧" : "")
+            + (command ? "⌘" : "") + keyLabel
+    }
+
+    // Stored as `{"keyCode":45,"command":true,...,"key":"N"}` or
+    // `{"off":true}`. The earlier fixed choices were plain strings and
+    // still decode; anything unreadable or invalid becomes the default.
+    private enum CodingKeys: String, CodingKey {
+        case off, keyCode, command, option, control, shift, key
+    }
+
+    public init(from decoder: Decoder) throws {
+        if let raw = try? decoder.singleValueContainer().decode(String.self) {
+            self = Self.legacy(raw)
+            return
+        }
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        if (try? c.decodeIfPresent(Bool.self, forKey: .off)) == true {
+            self = .off
+            return
+        }
+        guard let code = try? c.decode(UInt16.self, forKey: .keyCode),
+              let label = try? c.decode(String.self, forKey: .key) else {
+            self = .default
+            return
+        }
+        func flag(_ key: CodingKeys) -> Bool { ((try? c.decodeIfPresent(Bool.self, forKey: key)) ?? nil) ?? false }
+        let decoded = QuickCalculatorShortcut(keyCode: code, command: flag(.command),
+                                              option: flag(.option), control: flag(.control),
+                                              shift: flag(.shift), keyLabel: label)
+        self = decoded.isValid ? decoded : .default
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        guard let keyCode else {
+            try c.encode(true, forKey: .off)
+            return
+        }
+        try c.encode(keyCode, forKey: .keyCode)
+        try c.encode(command, forKey: .command)
+        try c.encode(option, forKey: .option)
+        try c.encode(control, forKey: .control)
+        try c.encode(shift, forKey: .shift)
+        try c.encode(keyLabel, forKey: .key)
+    }
+
+    /// The fixed choices of the first quick calculator builds.
+    static func legacy(_ raw: String) -> QuickCalculatorShortcut {
+        switch raw {
+        case "off": .off
+        case "optionSpace": QuickCalculatorShortcut(keyCode: 49, option: true, keyLabel: "Space")
+        case "shiftOptionSpace":
+            QuickCalculatorShortcut(keyCode: 49, option: true, shift: true, keyLabel: "Space")
+        case "shiftCommandSpace":
+            QuickCalculatorShortcut(keyCode: 49, command: true, shift: true, keyLabel: "Space")
+        default: .default
+        }
     }
 }
 
@@ -81,6 +137,34 @@ public enum QuickCalculatorPlacement: String, Codable, CaseIterable, Sendable, E
     public static func centeredOrigin(panelSize: CGSize, visibleFrame: CGRect) -> CGPoint {
         CGPoint(x: (visibleFrame.midX - panelSize.width / 2).rounded(),
                 y: (visibleFrame.midY - panelSize.height / 2).rounded())
+    }
+}
+
+/// Alignment while the user drags the quick calculator panel: near the
+/// horizontal or vertical center of the screen it snaps exactly onto that
+/// center line, and the app draws the guide.
+public enum QuickCalculatorSnap {
+    /// How close (points) the panel's center must come to a center line
+    /// to snap onto it.
+    public static let threshold: Double = 12
+
+    public struct Result: Equatable, Sendable {
+        public let origin: CGPoint
+        /// The panel is on the screen's vertical center line.
+        public let centeredX: Bool
+        /// The panel is on the screen's horizontal center line.
+        public let centeredY: Bool
+    }
+
+    public static func snap(origin: CGPoint, panelSize: CGSize, visibleFrame: CGRect,
+                            threshold: Double = QuickCalculatorSnap.threshold) -> Result {
+        let centered = QuickCalculatorPlacement.centeredOrigin(panelSize: panelSize,
+                                                               visibleFrame: visibleFrame)
+        let snapX = abs(origin.x - centered.x) <= threshold
+        let snapY = abs(origin.y - centered.y) <= threshold
+        return Result(origin: CGPoint(x: snapX ? centered.x : origin.x,
+                                      y: snapY ? centered.y : origin.y),
+                      centeredX: snapX, centeredY: snapY)
     }
 }
 
