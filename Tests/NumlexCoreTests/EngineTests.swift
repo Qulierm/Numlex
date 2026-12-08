@@ -360,6 +360,11 @@ struct EngineTests {
         try `case`.body()
     }
 
+    @Test(arguments: quickCalculatorCases)
+    func quickCalculatorCase(`case`: EngineCase) throws {
+        try `case`.body()
+    }
+
     @Test(arguments: floatingTotalCases)
     func floatingTotalCase(`case`: EngineCase) throws {
         try `case`.body()

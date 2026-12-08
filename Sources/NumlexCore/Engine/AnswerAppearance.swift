@@ -154,6 +154,18 @@ public struct AnswerAppearance: Equatable {
         inFlight.removeAll()
     }
 
+    /// How far below its place (points) a new answer starts: it rises
+    /// into place while it fades in, in the answer column and in the
+    /// quick calculator alike.
+    public static let rise: Double = 8
+
+    /// The drawn downward offset for an appearance-pass opacity: `rise`
+    /// at 0, none once settled. Derived from the opacity, so the rise and
+    /// the fade always share one curve and one clock.
+    public static func riseOffset(opacity: Double) -> Double {
+        (1 - min(max(opacity, 0), 1)) * rise
+    }
+
     /// Drawn opacity for a progress value (nil progress = final).
     public static func opacity(progress: Double?) -> Double {
         progress ?? 1

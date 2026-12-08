@@ -264,9 +264,11 @@ final class AppModel {
     var answerAppearance = AnswerAppearance()
     /// The sheet whose line IDs the appearance state is seeded for.
     private(set) var answerSheetID: Sheet.ID?
-    /// Line ID → current fade-in opacity (0...1). Empty = every row at
-    /// full opacity (the tick bumps this ~60/s only while a pass runs,
-    /// so the view re-renders only for the ~180 ms appearance burst).
+    /// The lines whose answer appearance pass is running (line ID → the
+    /// opacity when the set last changed). Published only when the SET
+    /// changes — a pass starting or ending — never per tick: the view
+    /// draws the fade and rise itself as one SwiftUI animation, so the
+    /// sheet is not re-rendered 60 times a second while answers appear.
     private(set) var answerOpacities: [UUID: Double] = [:]
     /// One-shot chained tick for the answer pass (1/60 s, common run-
     /// loop mode); self-terminating, like the editor's token pass. A
@@ -330,6 +332,13 @@ final class AppModel {
         }.joined(separator: " ")
         dlog("noteAnswerResult n=\(entries.count) fresh=[\(freshDesc)] anim=\(animating) \(entriesDesc)")
         if animating {
+            // Publish the new passes in this same update, so the row is
+            // never drawn at full opacity before its fade begins.
+            if !fresh.isEmpty {
+                var running = answerOpacities
+                for id in fresh { running[id] = 0 }
+                answerOpacities = running
+            }
             startAnswerTick()
             // r77b: evidence burst (inert unless --motion-evidence is
             // passed; the call sites run on the main thread).
@@ -374,7 +383,9 @@ final class AppModel {
             }
         }
         answerAppearance.expire(now: now)
-        answerOpacities = opacities
+        if Set(opacities.keys) != Set(answerOpacities.keys) {
+            answerOpacities = opacities
+        }
         // r77b: instrumented evidence (inert unless launched with
         // --motion-evidence <dir>): 60 Hz per-tick opacity samples.
         MainActor.assumeIsolated {
@@ -1513,6 +1524,44 @@ final class AppModel {
     /// Presentation-only: the persisted `sheets` array keeps its global
     /// order, selection and content — only the sidebar's rendered order
     /// changes.
+    /// Quick calculator: true while the chosen global shortcut could not
+    /// be registered (another app holds it). Transient, never persisted;
+    /// set by `QuickCalculatorController`.
+    var quickShortcutUnavailable = false
+    /// Quick calculator: true while Settings records a new shortcut (the
+    /// current one is released meanwhile). Transient, never persisted.
+    var quickShortcutRecording = false
+
+    func setQuickCalculatorMenuBarIcon(_ value: Bool) {
+        guard value != settings.quickCalculatorMenuBarIcon else { return }
+        settings.quickCalculatorMenuBarIcon = value
+        persist()
+    }
+
+    func setQuickCalculatorKeepInput(_ value: Bool) {
+        guard value != settings.quickCalculatorKeepInput else { return }
+        settings.quickCalculatorKeepInput = value
+        persist()
+    }
+
+    func setQuickCalculatorPosition(_ value: QuickCalculatorPosition?) {
+        guard value != settings.quickCalculatorPosition else { return }
+        settings.quickCalculatorPosition = value
+        persist()
+    }
+
+    func setQuickCalculatorPlacement(_ value: QuickCalculatorPlacement) {
+        guard value != settings.quickCalculatorPlacement else { return }
+        settings.quickCalculatorPlacement = value
+        persist()
+    }
+
+    func setQuickCalculatorShortcut(_ value: QuickCalculatorShortcut) {
+        guard value != settings.quickCalculatorShortcut else { return }
+        settings.quickCalculatorShortcut = value
+        persist()
+    }
+
     func setSidebarSort(_ value: SidebarSortOrder) {
         guard value != settings.sidebarSort else { return }
         settings.sidebarSort = value

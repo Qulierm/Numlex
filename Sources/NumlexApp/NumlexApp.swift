@@ -30,6 +30,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // r77c: opt-in event-chain tracing — inert unless launched with
         // `--trace <dir>`.
         Diagnostics.startIfRequested()
+        // The menu bar icon and the global shortcut of the quick
+        // calculator follow the persisted preferences from here on.
+        // `--quick-calculator-snapshot <dir>` renders the panel and icon
+        // to PNG files and exits (validation only; inert otherwise).
+        if QuickCalculatorSnapshot.runIfRequested(model: QuickCalculatorController.shared.model) {
+            exit(0)
+        }
+        QuickCalculatorController.shared.start()
     }
 
     func applicationWillTerminate(_ notification: Notification) {
@@ -111,6 +119,9 @@ struct NumlexApp: App {
         UserDefaults.standard.removeObject(
             forKey: "NSWindow Frame com_apple_SwiftUI_Settings_window")
         _model = State(initialValue: AppModel())
+        // The quick calculator shares the one model (a reference type, so
+        // this is the same instance the scenes use).
+        QuickCalculatorController.shared.model = _model.wrappedValue
     }
 
     /// r98: the curtain stages.

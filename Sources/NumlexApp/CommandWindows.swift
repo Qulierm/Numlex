@@ -11,6 +11,9 @@ enum CommandWindows {
 
     static func unregister(_ window: NSWindow) { windows.remove(window) }
 
+    /// The open notebook windows (the quick calculator's Show Numlex).
+    static var all: [NSWindow] { windows.allObjects }
+
     /// Whether `window` answers the current menu command. A sheet (the
     /// export dialog) belongs to the window it is attached to.
     static func owns(_ window: NSWindow?) -> Bool {
