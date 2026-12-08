@@ -164,8 +164,10 @@ final class QuickCalculatorController: NSObject {
     private func closePanel() {
         guard let panel else { return }
         // A dragged panel opens at the same place next time (one store
-        // write per drag session, at close).
-        if movedByUser, let position = QuickCalculatorPosition(
+        // write per drag session, at close). Centered panels keep no
+        // place: a drag lasts until the panel closes.
+        if movedByUser, model?.settings.quickCalculatorPlacement == .remembered,
+           let position = QuickCalculatorPosition(
             x: Double(panel.frame.origin.x), y: Double(panel.frame.origin.y)) {
             model?.setQuickCalculatorPosition(position)
         }
@@ -203,9 +205,17 @@ final class QuickCalculatorController: NSObject {
                          placeholder: text("quick.placeholder"))
     }
 
-    /// Where the user last dragged it (when that still fits on a screen),
-    /// otherwise under the menu bar icon or high on the pointer's screen.
+    /// Centered on the pointer's screen when the user chose Always
+    /// Centered; otherwise where the user last dragged it (when that still
+    /// fits on a screen), else under the menu bar icon or high on the
+    /// pointer's screen.
     private func origin(for size: NSSize, anchor: NSStatusBarButton?) -> NSPoint {
+        if model?.settings.quickCalculatorPlacement == .centered {
+            let mouse = NSEvent.mouseLocation
+            let screen = NSScreen.screens.first { $0.frame.contains(mouse) } ?? NSScreen.main
+            let visible = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
+            return QuickCalculatorPlacement.centeredOrigin(panelSize: size, visibleFrame: visible)
+        }
         if let saved = QuickCalculatorPosition.usableOrigin(
             model?.settings.quickCalculatorPosition, panelSize: size,
             visibleFrames: NSScreen.screens.map(\.visibleFrame)) {

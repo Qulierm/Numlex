@@ -1547,6 +1547,12 @@ final class AppModel {
         persist()
     }
 
+    func setQuickCalculatorPlacement(_ value: QuickCalculatorPlacement) {
+        guard value != settings.quickCalculatorPlacement else { return }
+        settings.quickCalculatorPlacement = value
+        persist()
+    }
+
     func setQuickCalculatorShortcut(_ value: QuickCalculatorShortcut) {
         guard value != settings.quickCalculatorShortcut else { return }
         settings.quickCalculatorShortcut = value

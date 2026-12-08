@@ -575,6 +575,24 @@ private struct GeneralSettingsPage: View {
                             get: { model.settings.quickCalculatorKeepInput },
                             set: { model.setQuickCalculatorKeepInput($0) }))
                 }
+                SettingsRow(title: L10n.t("quick.placement", language: language),
+                            detail: L10n.t("quick.placementCap", language: language),
+                            symbol: "rectangle.center.inset.filled",
+                            divider: true) {
+                    Picker("", selection: Binding(
+                        get: { model.settings.quickCalculatorPlacement },
+                        set: { model.setQuickCalculatorPlacement($0) }
+                    )) {
+                        ForEach(QuickCalculatorPlacement.uiOrder, id: \.self) { value in
+                            Text(L10n.t("quick.placement." + value.rawValue, language: language))
+                                .tag(value)
+                        }
+                    }
+                    .labelsHidden()
+                    .pickerStyle(.menu)
+                    .fixedSize()
+                    .accessibilityLabel(L10n.t("quick.placement", language: language))
+                }
                 SettingsRow(title: L10n.t("quick.shortcut", language: language),
                             detail: L10n.t(model.quickShortcutUnavailable
                                            ? "quick.shortcutUnavailable" : "quick.shortcutCap",

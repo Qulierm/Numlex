@@ -347,6 +347,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
     /// Where the user last dragged the panel (`nil` = the default place:
     /// high on the pointer's screen, or under the menu bar icon).
     public var quickCalculatorPosition: QuickCalculatorPosition?
+    /// Where the panel opens: where it was left, or always centered.
+    public var quickCalculatorPlacement: QuickCalculatorPlacement
 
     public static let defaults = AppSettings(
         decimalPlaces: 10,
@@ -371,13 +373,14 @@ public struct AppSettings: Codable, Equatable, Sendable {
         quickCalculatorMenuBarIcon: true,
         quickCalculatorShortcut: .commandOptionN,
         quickCalculatorKeepInput: true,
-        quickCalculatorPosition: nil
+        quickCalculatorPosition: nil,
+        quickCalculatorPlacement: .remembered
 )
 
     /// r97: a fresh install starts in Auto (`appearance = .system`) and
     /// with the modern Dark app icon; both are only DEFAULTS — a store
     /// that persisted an explicit choice decodes that exact value.
-    public init(decimalPlaces: Int = 10, fontSizeKey: String = "tf", language: AppLanguage = .en, sheetName: String = "Sheet", lineNumbers: Bool = true, hideSidebarButtonWhenCollapsed: Bool = false, showTotalBar: Bool = true, fontColor: String = "white", input: InputPreferences = .defaults, styling: StylingPreferences = .defaults, customConstants: [UserConstant] = [], appearance: AppAppearance = .system, regional: RegionalNumberPreferences? = nil, customUnits: [UserUnitDefinition] = [], presentation: NumberPresentationPreferences = .defaults, appIcon: AppIconChoice = .dark, temporal: TemporalPreferences = .defaults, tax: TaxPreferences = .defaults, footerStatistic: FooterStatistic = .sum, windowFrame: SavedWindowFrame? = nil, sidebarVisible: Bool = true, launchBehavior: LaunchSheetBehavior = .lastEdited, commandN: CommandNBehavior = .newSheet, newSheetStart: NewSheetStart = .regularLine, sidebarSort: SidebarSortOrder = .dateEdited, footerAvoidOverlap: Bool = true, footerIncludeReferencedLines: Bool = true, footerIncludeVariableLines: Bool = true, autoConvertUnits: AutoConvertUnits = .off, quickCalculatorMenuBarIcon: Bool = true, quickCalculatorShortcut: QuickCalculatorShortcut = .commandOptionN, quickCalculatorKeepInput: Bool = true, quickCalculatorPosition: QuickCalculatorPosition? = nil) {
+    public init(decimalPlaces: Int = 10, fontSizeKey: String = "tf", language: AppLanguage = .en, sheetName: String = "Sheet", lineNumbers: Bool = true, hideSidebarButtonWhenCollapsed: Bool = false, showTotalBar: Bool = true, fontColor: String = "white", input: InputPreferences = .defaults, styling: StylingPreferences = .defaults, customConstants: [UserConstant] = [], appearance: AppAppearance = .system, regional: RegionalNumberPreferences? = nil, customUnits: [UserUnitDefinition] = [], presentation: NumberPresentationPreferences = .defaults, appIcon: AppIconChoice = .dark, temporal: TemporalPreferences = .defaults, tax: TaxPreferences = .defaults, footerStatistic: FooterStatistic = .sum, windowFrame: SavedWindowFrame? = nil, sidebarVisible: Bool = true, launchBehavior: LaunchSheetBehavior = .lastEdited, commandN: CommandNBehavior = .newSheet, newSheetStart: NewSheetStart = .regularLine, sidebarSort: SidebarSortOrder = .dateEdited, footerAvoidOverlap: Bool = true, footerIncludeReferencedLines: Bool = true, footerIncludeVariableLines: Bool = true, autoConvertUnits: AutoConvertUnits = .off, quickCalculatorMenuBarIcon: Bool = true, quickCalculatorShortcut: QuickCalculatorShortcut = .commandOptionN, quickCalculatorKeepInput: Bool = true, quickCalculatorPosition: QuickCalculatorPosition? = nil, quickCalculatorPlacement: QuickCalculatorPlacement = .remembered) {
         self.temporal = temporal
         self.decimalPlaces = decimalPlaces
         self.fontSizeKey = fontSizeKey
@@ -411,6 +414,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         self.quickCalculatorShortcut = quickCalculatorShortcut
         self.quickCalculatorKeepInput = quickCalculatorKeepInput
         self.quickCalculatorPosition = quickCalculatorPosition
+        self.quickCalculatorPlacement = quickCalculatorPlacement
     }
 
     /// Backward-compatible decode: the pre-r19 store has no `input` key
@@ -516,6 +520,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
             (try? c.decodeIfPresent(String.self, forKey: .quickCalculatorShortcut)) ?? nil)
         quickCalculatorKeepInput = (try? c.decodeIfPresent(Bool.self, forKey: .quickCalculatorKeepInput)) ?? true
         quickCalculatorPosition = (try? c.decodeIfPresent(QuickCalculatorPosition.self, forKey: .quickCalculatorPosition)) ?? nil
+        quickCalculatorPlacement = QuickCalculatorPlacement.resolve(
+            (try? c.decodeIfPresent(String.self, forKey: .quickCalculatorPlacement)) ?? nil)
     }
 
     /// The resolved auto-conversion target, or nil when the preference is

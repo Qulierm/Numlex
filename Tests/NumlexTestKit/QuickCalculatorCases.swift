@@ -112,6 +112,31 @@ public let quickCalculatorCases: [EngineCase] = [
         try expectEqual(QuickCalculatorPosition.usableOrigin(nil, panelSize: size, visibleFrames: [screen]), nil)
         try expect(QuickCalculatorPosition(x: .nan, y: 0) == nil, "non-finite is rejected")
     },
+    EngineCase("quick-placement-centers-and-decodes") {
+        try expectEqual(QuickCalculatorPlacement.centeredOrigin(
+            panelSize: CGSize(width: 600, height: 60),
+            visibleFrame: CGRect(x: 0, y: 25, width: 1440, height: 875)),
+            CGPoint(x: 420, y: 433))
+        try expectEqual(QuickCalculatorPlacement.centeredOrigin(
+            panelSize: CGSize(width: 600, height: 60),
+            visibleFrame: CGRect(x: 1440, y: 0, width: 1920, height: 1080)),
+            CGPoint(x: 2100, y: 510), "the second display's own center")
+        try expectEqual(AppSettings.defaults.quickCalculatorPlacement, .remembered)
+        try expectEqual(QuickCalculatorPlacement.resolve("centered"), .centered)
+        try expectEqual(QuickCalculatorPlacement.resolve("middle"), .remembered)
+        try expectEqual(QuickCalculatorPlacement.resolve(nil), .remembered)
+        var settings = AppSettings.defaults
+        settings.quickCalculatorPlacement = .centered
+        let back = try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(settings))
+        try expectEqual(back.quickCalculatorPlacement, .centered)
+        for language in AppLanguage.allCases {
+            for key in ["quick.placement", "quick.placementCap",
+                        "quick.placement.remembered", "quick.placement.centered"] {
+                let value = L10n.t(key, language: language)
+                try expect(!value.isEmpty && value != key, "\(language) \(key)")
+            }
+        }
+    },
     EngineCase("quick-position-decodes-tolerantly") {
         func decode(_ value: String) throws -> QuickCalculatorPosition? {
             let json = """
@@ -226,6 +251,10 @@ public let quickCalculatorCases: [EngineCase] = [
                    && controller.contains("model?.setQuickCalculatorPosition(position)")
                    && controller.contains("QuickCalculatorPosition.usableOrigin("),
                    "a dragged panel reopens where it was left, if that still fits")
+        try expect(controller.contains("quickCalculatorPlacement == .centered")
+                   && controller.contains("QuickCalculatorPlacement.centeredOrigin(")
+                   && controller.contains("quickCalculatorPlacement == .remembered,"),
+                   "Always Centered opens in the middle and keeps no dragged place")
         try expect(controller.contains("selectedTextAttributes = [.backgroundColor:"),
                    "a selected calculation keeps its syntax colors")
         try expect(controller.contains("accessibilityDisplayShouldReduceMotion"),

@@ -59,6 +59,31 @@ public enum QuickCalculatorShortcut: String, Codable, CaseIterable, Sendable, Eq
     }
 }
 
+/// Where the quick calculator panel opens. Additive app-global
+/// preference, failure-proof on decode (unknown → `remembered`).
+public enum QuickCalculatorPlacement: String, Codable, CaseIterable, Sendable, Equatable {
+    /// Where the user last dragged it, else the default place.
+    case remembered
+    /// Always the center of the screen with the pointer; drags last only
+    /// until the panel closes.
+    case centered
+
+    /// The Settings picker order.
+    public static let uiOrder: [QuickCalculatorPlacement] = [.remembered, .centered]
+
+    public static func resolve(_ raw: String?) -> QuickCalculatorPlacement {
+        guard let raw, let v = QuickCalculatorPlacement(rawValue: raw) else { return .remembered }
+        return v
+    }
+
+    /// The panel origin that centers `panelSize` in `visibleFrame`,
+    /// rounded to whole points.
+    public static func centeredOrigin(panelSize: CGSize, visibleFrame: CGRect) -> CGPoint {
+        CGPoint(x: (visibleFrame.midX - panelSize.width / 2).rounded(),
+                y: (visibleFrame.midY - panelSize.height / 2).rounded())
+    }
+}
+
 /// Where the user dragged the quick calculator panel: its bottom-left
 /// origin in global screen coordinates. Additive app-global preference;
 /// a missing, malformed or non-finite value decodes to `nil` (the panel
