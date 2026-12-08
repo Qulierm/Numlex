@@ -7,16 +7,32 @@ import Foundation
 /// of `.nlx`; `StorePayload.currentVersion` stays 2.
 public enum QuickCalculatorShortcut: String, Codable, CaseIterable, Sendable, Equatable {
     case off
+    case commandOptionN
     case optionSpace
     case shiftOptionSpace
     case shiftCommandSpace
 
     /// The Settings picker order.
     public static let uiOrder: [QuickCalculatorShortcut] = [
-        .optionSpace, .shiftOptionSpace, .shiftCommandSpace, .off,
+        .commandOptionN, .optionSpace, .shiftOptionSpace, .shiftCommandSpace, .off,
     ]
 
-    public static let `default`: QuickCalculatorShortcut = .optionSpace
+    public static let `default`: QuickCalculatorShortcut = .commandOptionN
+
+    /// The key pressed with the modifiers.
+    public enum Key: Sendable, Equatable {
+        case space
+        case n
+    }
+
+    /// The key of the shortcut (`nil` = no shortcut).
+    public var key: Key? {
+        switch self {
+        case .off: nil
+        case .commandOptionN: .n
+        case .optionSpace, .shiftOptionSpace, .shiftCommandSpace: .space
+        }
+    }
 
     public static func resolve(_ raw: String?) -> QuickCalculatorShortcut {
         guard let raw, let v = QuickCalculatorShortcut(rawValue: raw) else { return .default }
@@ -27,17 +43,19 @@ public enum QuickCalculatorShortcut: String, Codable, CaseIterable, Sendable, Eq
     public var modifiers: (command: Bool, option: Bool, shift: Bool)? {
         switch self {
         case .off: nil
+        case .commandOptionN: (true, true, false)
         case .optionSpace: (false, true, false)
         case .shiftOptionSpace: (false, true, true)
         case .shiftCommandSpace: (true, false, true)
         }
     }
 
-    /// The menu glyphs in the standard macOS order (⌃⌥⇧⌘), e.g. `⌥Space`.
+    /// The menu glyphs in the standard macOS order (⌃⌥⇧⌘), e.g. `⌥⌘N`.
     /// `nil` for `off`, which the app names in the user's language.
     public var symbols: String? {
-        guard let m = modifiers else { return nil }
-        return (m.option ? "⌥" : "") + (m.shift ? "⇧" : "") + (m.command ? "⌘" : "") + "Space"
+        guard let m = modifiers, let key else { return nil }
+        let name = key == .n ? "N" : "Space"
+        return (m.option ? "⌥" : "") + (m.shift ? "⇧" : "") + (m.command ? "⌘" : "") + name
     }
 }
 

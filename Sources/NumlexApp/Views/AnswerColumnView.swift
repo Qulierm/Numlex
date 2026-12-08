@@ -743,6 +743,10 @@ struct AnswerColumnView: View {
                         // over the shared Motion.answerIn duration; the
                         // row's offset/geometry are never animated.
                         .opacity(rowOpacity(line))
+                        // …and rises into place on the same curve (a
+                        // drawn offset only: the row's layout frame and
+                        // baseline never move).
+                        .offset(y: AnswerAppearance.riseOffset(opacity: rowOpacity(line)))
                         // r87: the persistent line highlight — a
                         // full-logical-row adaptive fill behind the row
                         // content (the same color the editor draws in

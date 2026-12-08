@@ -337,7 +337,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
     /// Quick calculator (General Settings): the menu bar icon and the
     /// global shortcut that open the one-line calculator panel. Additive
     /// and failure-proof: a missing key or a malformed value falls back to
-    /// the default (icon shown, ⌥Space), the payload version stays 2 and
+    /// the default (icon shown, ⌥⌘N), the payload version stays 2 and
     /// nothing here enters `.nlx`.
     public var quickCalculatorMenuBarIcon: Bool
     public var quickCalculatorShortcut: QuickCalculatorShortcut
@@ -366,14 +366,14 @@ public struct AppSettings: Codable, Equatable, Sendable {
         footerIncludeVariableLines: true,
         autoConvertUnits: .off,
         quickCalculatorMenuBarIcon: true,
-        quickCalculatorShortcut: .optionSpace,
+        quickCalculatorShortcut: .commandOptionN,
         quickCalculatorKeepInput: true
 )
 
     /// r97: a fresh install starts in Auto (`appearance = .system`) and
     /// with the modern Dark app icon; both are only DEFAULTS — a store
     /// that persisted an explicit choice decodes that exact value.
-    public init(decimalPlaces: Int = 10, fontSizeKey: String = "tf", language: AppLanguage = .en, sheetName: String = "Sheet", lineNumbers: Bool = true, hideSidebarButtonWhenCollapsed: Bool = false, showTotalBar: Bool = true, fontColor: String = "white", input: InputPreferences = .defaults, styling: StylingPreferences = .defaults, customConstants: [UserConstant] = [], appearance: AppAppearance = .system, regional: RegionalNumberPreferences? = nil, customUnits: [UserUnitDefinition] = [], presentation: NumberPresentationPreferences = .defaults, appIcon: AppIconChoice = .dark, temporal: TemporalPreferences = .defaults, tax: TaxPreferences = .defaults, footerStatistic: FooterStatistic = .sum, windowFrame: SavedWindowFrame? = nil, sidebarVisible: Bool = true, launchBehavior: LaunchSheetBehavior = .lastEdited, commandN: CommandNBehavior = .newSheet, newSheetStart: NewSheetStart = .regularLine, sidebarSort: SidebarSortOrder = .dateEdited, footerAvoidOverlap: Bool = true, footerIncludeReferencedLines: Bool = true, footerIncludeVariableLines: Bool = true, autoConvertUnits: AutoConvertUnits = .off, quickCalculatorMenuBarIcon: Bool = true, quickCalculatorShortcut: QuickCalculatorShortcut = .optionSpace, quickCalculatorKeepInput: Bool = true) {
+    public init(decimalPlaces: Int = 10, fontSizeKey: String = "tf", language: AppLanguage = .en, sheetName: String = "Sheet", lineNumbers: Bool = true, hideSidebarButtonWhenCollapsed: Bool = false, showTotalBar: Bool = true, fontColor: String = "white", input: InputPreferences = .defaults, styling: StylingPreferences = .defaults, customConstants: [UserConstant] = [], appearance: AppAppearance = .system, regional: RegionalNumberPreferences? = nil, customUnits: [UserUnitDefinition] = [], presentation: NumberPresentationPreferences = .defaults, appIcon: AppIconChoice = .dark, temporal: TemporalPreferences = .defaults, tax: TaxPreferences = .defaults, footerStatistic: FooterStatistic = .sum, windowFrame: SavedWindowFrame? = nil, sidebarVisible: Bool = true, launchBehavior: LaunchSheetBehavior = .lastEdited, commandN: CommandNBehavior = .newSheet, newSheetStart: NewSheetStart = .regularLine, sidebarSort: SidebarSortOrder = .dateEdited, footerAvoidOverlap: Bool = true, footerIncludeReferencedLines: Bool = true, footerIncludeVariableLines: Bool = true, autoConvertUnits: AutoConvertUnits = .off, quickCalculatorMenuBarIcon: Bool = true, quickCalculatorShortcut: QuickCalculatorShortcut = .commandOptionN, quickCalculatorKeepInput: Bool = true) {
         self.temporal = temporal
         self.decimalPlaces = decimalPlaces
         self.fontSizeKey = fontSizeKey
@@ -505,7 +505,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         autoConvertUnits = AutoConvertUnits.resolve(
             (try? c.decodeIfPresent(String.self, forKey: .autoConvertUnits)) ?? nil)
         // Quick calculator: additive and failure-proof — every earlier
-        // store has neither key and gets the icon and ⌥Space.
+        // store has neither key and gets the icon and ⌥⌘N.
         quickCalculatorMenuBarIcon = (try? c.decodeIfPresent(Bool.self, forKey: .quickCalculatorMenuBarIcon)) ?? true
         quickCalculatorShortcut = QuickCalculatorShortcut.resolve(
             (try? c.decodeIfPresent(String.self, forKey: .quickCalculatorShortcut)) ?? nil)

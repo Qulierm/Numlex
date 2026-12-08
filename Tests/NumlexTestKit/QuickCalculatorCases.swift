@@ -83,8 +83,26 @@ public let quickCalculatorCases: [EngineCase] = [
 
     // MARK: Preferences
 
+    EngineCase("quick-numbers-get-their-color") {
+        // The panel paints with the editor's classifier call: plain
+        // numbers are numbers, alone and in an assignment.
+        for (line, count) in [("5", 1), ("1250", 1), ("2 + 3", 2), ("price = 1250 × 1.2", 2)] {
+            let spans = SyntaxClassifier.spans(for: line, rates: quickRates, decimalPlaces: 10).first ?? []
+            try expectEqual(spans.filter { $0.role == .number }.count, count, line)
+        }
+    },
+    EngineCase("quick-answer-rise-follows-the-fade") {
+        try expectEqual(AnswerAppearance.riseOffset(opacity: 0), AnswerAppearance.rise)
+        try expectEqual(AnswerAppearance.riseOffset(opacity: 1), 0)
+        try expectEqual(AnswerAppearance.riseOffset(opacity: 0.5), AnswerAppearance.rise / 2)
+        try expectEqual(AnswerAppearance.riseOffset(opacity: 2), 0, "clamped")
+    },
     EngineCase("quick-shortcut-set-is-finite") {
         try expectEqual(Set(QuickCalculatorShortcut.uiOrder), Set(QuickCalculatorShortcut.allCases))
+        try expectEqual(QuickCalculatorShortcut.default, .commandOptionN)
+        try expectEqual(QuickCalculatorShortcut.uiOrder.first, .commandOptionN)
+        try expectEqual(QuickCalculatorShortcut.commandOptionN.symbols, "⌥⌘N")
+        try expect(QuickCalculatorShortcut.commandOptionN.key == .n, "⌥⌘N uses the N key")
         try expectEqual(QuickCalculatorShortcut.optionSpace.symbols, "⌥Space")
         try expectEqual(QuickCalculatorShortcut.shiftOptionSpace.symbols, "⌥⇧Space")
         try expectEqual(QuickCalculatorShortcut.shiftCommandSpace.symbols, "⇧⌘Space")
@@ -101,11 +119,11 @@ public let quickCalculatorCases: [EngineCase] = [
         let payload = try JSONDecoder().decode(StorePayload.self, from: Data(json.utf8))
         try expectEqual(payload.version, 2, "store version unchanged")
         try expectEqual(payload.settings.quickCalculatorMenuBarIcon, true)
-        try expectEqual(payload.settings.quickCalculatorShortcut, .optionSpace)
+        try expectEqual(payload.settings.quickCalculatorShortcut, .commandOptionN)
         try expectEqual(payload.settings.quickCalculatorKeepInput, true)
         try expectEqual(AppSettings.defaults.quickCalculatorKeepInput, true)
         try expectEqual(AppSettings.defaults.quickCalculatorMenuBarIcon, true)
-        try expectEqual(AppSettings.defaults.quickCalculatorShortcut, .optionSpace)
+        try expectEqual(AppSettings.defaults.quickCalculatorShortcut, .commandOptionN)
     },
     EngineCase("quick-malformed-values-fall-back-independently") {
         let json = """
@@ -118,7 +136,7 @@ public let quickCalculatorCases: [EngineCase] = [
         """
         let payload = try JSONDecoder().decode(StorePayload.self, from: Data(json.utf8))
         try expectEqual(payload.settings.quickCalculatorMenuBarIcon, true, "wrong type falls back")
-        try expectEqual(payload.settings.quickCalculatorShortcut, .optionSpace, "unknown raw falls back")
+        try expectEqual(payload.settings.quickCalculatorShortcut, .commandOptionN, "unknown raw falls back")
         try expectEqual(payload.settings.commandN, .newWindow, "other keys are untouched")
     },
     EngineCase("quick-preferences-round-trip") {
@@ -155,6 +173,14 @@ public let quickCalculatorCases: [EngineCase] = [
         try expect(controller.contains("SyntaxClassifier.spans(")
                    && controller.contains("palette.color(forRole:"),
                    "the input uses the sheet's syntax colors")
+        try expect(!controller.contains("context: model.numberContext,\n            unitContext: model.unitContext,\n            financial: model.financialContext)"),
+                   "the panel's classifier call matches the editor's (no number context)")
+        try expect(controller.contains("AnswerAppearance.rise")
+                   && controller.contains("Motion.answerChange"),
+                   "the panel answer moves like the answer column")
+        let column = try appSource("Views/AnswerColumnView.swift")
+        try expect(column.contains(".offset(y: AnswerAppearance.riseOffset(opacity: rowOpacity(line)))"),
+                   "a new answer in the column rises into place with its fade")
         try expect(controller.contains("selectedTextAttributes = [.backgroundColor:"),
                    "a selected calculation keeps its syntax colors")
         try expect(controller.contains("accessibilityDisplayShouldReduceMotion"),

@@ -217,16 +217,14 @@ final class QuickCalculatorController: NSObject {
             financial: model.financialContext,
             presentation: settings.presentation,
             localUnits: model.localUnitContext)
+        // Exactly the editor's classifier call (NotebookEditor), so a line
+        // is painted the same in the panel and on a sheet.
         let spans = SyntaxClassifier.spans(
             for: QuickCalculation.normalizedLine(line), rates: model.rates,
             decimalPlaces: settings.decimalPlaces,
             constants: settings.customConstants,
-            context: model.numberContext,
             unitContext: model.unitContext,
-            financial: model.financialContext,
-            weather: model.weatherContext,
-            geo: model.geoContext,
-            preferences: settings.temporal)
+            financial: model.financialContext)
         panel.input.paint(spans: spans.first ?? [])
         panel.showAnswer(lastResult, animated: animated)
     }
@@ -378,9 +376,10 @@ final class QuickCalculatorPanel: NSPanel {
         answer.stringValue = ""
     }
 
-    /// Shows the answer. A new answer slides up into place, a changed one
-    /// crossfades, a vanished one fades out; under Reduce Motion every
-    /// change is an instant swap.
+    /// Shows the answer with the answer column's motion: a new answer
+    /// fades in while rising into place (`AnswerAppearance`), a changed
+    /// one crossfades (`Motion.answerChange`), a vanished one fades out;
+    /// under Reduce Motion every change is an instant swap.
     func showAnswer(_ result: QuickCalculationResult, animated: Bool) {
         let isStatus = result.copyText == nil
         let next = result.display
@@ -390,17 +389,26 @@ final class QuickCalculatorPanel: NSPanel {
         shownAnswer = next
         let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
         if animated, !reduceMotion, let layer = answer.layer {
-            let transition = CATransition()
             if previous == nil, next != nil {
-                transition.type = .push
-                transition.subtype = .fromBottom
-                transition.duration = 0.22
+                let fade = CABasicAnimation(keyPath: "opacity")
+                fade.fromValue = 0
+                fade.toValue = 1
+                let rise = CABasicAnimation(keyPath: "transform.translation.y")
+                rise.fromValue = -AnswerAppearance.rise
+                rise.toValue = 0
+                let group = CAAnimationGroup()
+                group.animations = [fade, rise]
+                group.duration = AnswerAppearance.duration
+                // The cubic ease-out of `AnswerAppearance.ease`.
+                group.timingFunction = CAMediaTimingFunction(controlPoints: 0.33, 1, 0.68, 1)
+                layer.add(group, forKey: "answer")
             } else {
+                let transition = CATransition()
                 transition.type = .fade
-                transition.duration = 0.14
+                transition.duration = Motion.answerChange
+                transition.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+                layer.add(transition, forKey: "answer")
             }
-            transition.timingFunction = CAMediaTimingFunction(name: .easeOut)
-            layer.add(transition, forKey: "answer")
         }
         answer.stringValue = next ?? ""
     }
@@ -597,7 +605,7 @@ final class GlobalHotKey {
     /// Registers the shortcut; `false` when another app holds it. `.off`
     /// registers nothing and counts as success.
     func register(_ shortcut: QuickCalculatorShortcut) -> Bool {
-        guard let m = shortcut.modifiers else { return true }
+        guard let m = shortcut.modifiers, let key = shortcut.key else { return true }
         Self.installHandler()
         var flags: UInt32 = 0
         if m.command { flags |= UInt32(cmdKey) }
@@ -605,7 +613,8 @@ final class GlobalHotKey {
         if m.shift { flags |= UInt32(shiftKey) }
         let id = EventHotKeyID(signature: OSType(0x4E4D_4C58), id: 1) // 'NMLX'
         var newRef: EventHotKeyRef?
-        let status = RegisterEventHotKey(UInt32(kVK_Space), flags, id,
+        let keyCode = key == .n ? kVK_ANSI_N : kVK_Space
+        let status = RegisterEventHotKey(UInt32(keyCode), flags, id,
                                          GetApplicationEventTarget(), 0, &newRef)
         guard status == noErr, let newRef else { return false }
         ref = newRef
@@ -663,7 +672,7 @@ enum QuickCalculatorSnapshot {
                 let spans = SyntaxClassifier.spans(
                     for: sample, rates: Rates(base: "USD", rates: ["USD": 1, "EUR": 0.8]),
                     decimalPlaces: model.settings.decimalPlaces,
-                    context: model.numberContext, unitContext: model.unitContext)
+                    unitContext: model.unitContext)
                 panel.input.paint(spans: spans.first ?? [])
                 panel.showAnswer(result, animated: false)
                 write(panel.contentView, appearance: appearance,
