@@ -2,15 +2,17 @@ import AppKit
 import Carbon.HIToolbox
 import NumlexCore
 import Observation
+import QuartzCore
 
 /// The quick calculator: a menu bar icon and a global shortcut that open a
 /// small one-line panel over any app. Typing shows the answer live through
-/// `QuickCalculation` (the same evaluation and contexts a sheet uses);
-/// Return copies the answer and closes the panel, Esc or clicking elsewhere
-/// closes it. The panel never activates Numlex, so focus goes straight back
-/// to the app the user was in. Nothing here touches sheets or the store;
-/// the two preferences live in `AppSettings` and are written only by the
-/// Settings page through the model.
+/// `QuickCalculation` (the same evaluation and contexts a sheet uses) and
+/// paints the input with the sheet's syntax colors; Return copies the
+/// answer and closes the panel, Esc or clicking elsewhere closes it. The
+/// panel never activates Numlex, so focus goes straight back to the app
+/// the user was in. Nothing here touches sheets or the store; the two
+/// preferences live in `AppSettings` and are written only by the Settings
+/// page through the model.
 @MainActor
 final class QuickCalculatorController: NSObject {
     static let shared = QuickCalculatorController()
@@ -44,10 +46,8 @@ final class QuickCalculatorController: NSObject {
         if icon, statusItem == nil {
             let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
             if let button = item.button {
-                let image = NSImage(systemSymbolName: "plus.forwardslash.minus",
-                                    accessibilityDescription: nil)
-                image?.isTemplate = true
-                button.image = image
+                button.image = QuickCalculatorIcon.menuBarImage()
+                button.imagePosition = .imageOnly
                 button.target = self
                 button.action = #selector(statusItemClicked(_:))
                 button.sendAction(on: [.leftMouseUp, .rightMouseUp])
@@ -115,9 +115,7 @@ final class QuickCalculatorController: NSObject {
                                                configuration: NSWorkspace.OpenConfiguration())
             return
         }
-        for window in windows {
-            if window.isMiniaturized { window.deminiaturize(nil) }
-        }
+        for window in windows where window.isMiniaturized { window.deminiaturize(nil) }
         windows.first?.makeKeyAndOrderFront(nil)
     }
 
@@ -136,12 +134,12 @@ final class QuickCalculatorController: NSObject {
     private func show(anchor: NSStatusBarButton?) {
         let panel = self.panel ?? makePanel()
         self.panel = panel
-        panel.field.placeholderString = text("quick.placeholder")
+        applyStyle(to: panel)
         panel.setFrameOrigin(origin(for: panel.frame.size, anchor: anchor))
         panel.makeKeyAndOrderFront(nil)
-        panel.makeFirstResponder(panel.field)
-        panel.field.currentEditor()?.selectAll(nil)
-        refreshAnswer()
+        panel.makeFirstResponder(panel.input)
+        panel.input.selectAll(nil)
+        refresh(animated: false)
         guard let model else { return }
         Task { @MainActor [weak self] in
             if model.isRatesLoaded {
@@ -149,7 +147,7 @@ final class QuickCalculatorController: NSObject {
             } else {
                 await model.loadRates()
             }
-            self?.refreshAnswer()
+            self?.refresh(animated: true)
         }
     }
 
@@ -159,7 +157,7 @@ final class QuickCalculatorController: NSObject {
 
     private func makePanel() -> QuickCalculatorPanel {
         let panel = QuickCalculatorPanel()
-        panel.field.delegate = self
+        panel.input.delegate = self
         NotificationCenter.default.addObserver(
             self, selector: #selector(panelResignedKey),
             name: NSWindow.didResignKeyNotification, object: panel)
@@ -167,6 +165,17 @@ final class QuickCalculatorController: NSObject {
     }
 
     @objc private func panelResignedKey() { closePanel() }
+
+    /// The user's notebook font, answer surface and alignment, and the
+    /// app language for the placeholder.
+    private func applyStyle(to panel: QuickCalculatorPanel) {
+        guard let model else { return }
+        let styling = model.settings.styling
+        panel.applyStyle(palette: NotebookPalette(styling: styling),
+                         surface: Design.answerSurfaceColor(styling.answerColumnSurface),
+                         alignment: styling.answerColumnAlignment,
+                         placeholder: text("quick.placeholder"))
+    }
 
     /// Under the menu bar icon, or high on the screen with the pointer.
     private func origin(for size: NSSize, anchor: NSStatusBarButton?) -> NSPoint {
@@ -184,11 +193,14 @@ final class QuickCalculatorController: NSObject {
                        y: visible.maxY - visible.height * 0.22 - size.height)
     }
 
-    private func refreshAnswer() {
+    /// Re-evaluates the input, repaints its syntax colors and shows the
+    /// answer.
+    private func refresh(animated: Bool) {
         guard let panel, let model else { return }
         let settings = model.settings
+        let line = panel.input.string
         lastResult = QuickCalculation.evaluate(
-            panel.field.stringValue,
+            line,
             rates: model.rates,
             decimalPlaces: settings.decimalPlaces,
             language: settings.language,
@@ -201,11 +213,25 @@ final class QuickCalculatorController: NSObject {
             financial: model.financialContext,
             presentation: settings.presentation,
             localUnits: model.localUnitContext)
-        panel.showAnswer(lastResult)
+        let spans = SyntaxClassifier.spans(
+            for: QuickCalculation.normalizedLine(line), rates: model.rates,
+            decimalPlaces: settings.decimalPlaces,
+            constants: settings.customConstants,
+            context: model.numberContext,
+            unitContext: model.unitContext,
+            financial: model.financialContext,
+            weather: model.weatherContext,
+            geo: model.geoContext,
+            preferences: settings.temporal)
+        panel.input.paint(spans: spans.first ?? [])
+        panel.showAnswer(lastResult, animated: animated)
     }
 
     private func copyAndClose() {
-        guard let copy = lastResult.copyText else { return }
+        guard let copy = lastResult.copyText else {
+            panel?.shakeAnswer()
+            return
+        }
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
         pasteboard.setString(copy, forType: .string)
@@ -213,34 +239,57 @@ final class QuickCalculatorController: NSObject {
     }
 }
 
-extension QuickCalculatorController: NSTextFieldDelegate {
-    func controlTextDidChange(_ obj: Notification) {
-        refreshAnswer()
+extension QuickCalculatorController: NSTextViewDelegate {
+    func textDidChange(_ notification: Notification) {
+        refresh(animated: true)
     }
 
-    func control(_ control: NSControl, textView: NSTextView,
-                 doCommandBy commandSelector: Selector) -> Bool {
+    func textView(_ textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
         switch commandSelector {
-        case #selector(NSResponder.insertNewline(_:)):
+        case #selector(NSResponder.insertNewline(_:)),
+             #selector(NSResponder.insertLineBreak(_:)):
             copyAndClose()
             return true
         case #selector(NSResponder.cancelOperation(_:)):
             closePanel()
             return true
+        case #selector(NSResponder.insertTab(_:)),
+             #selector(NSResponder.insertBacktab(_:)):
+            return true
         default:
             return false
         }
     }
+
+    /// One line only: pasted line breaks become spaces.
+    func textView(_ textView: NSTextView, shouldChangeTextIn range: NSRange,
+                  replacementString: String?) -> Bool {
+        guard let replacementString,
+              replacementString.contains(where: { $0.isNewline }) else { return true }
+        textView.insertText(QuickCalculation.normalizedLine(replacementString),
+                            replacementRange: range)
+        return false
+    }
 }
 
-/// The floating one-line panel. Non-activating, so typing in it leaves the
-/// app the user was in active.
+// MARK: - Panel
+
+/// The floating one-line panel: the input on the editor background and the
+/// answer in an answer-column strip, both in the app's own light or dark
+/// colors. Non-activating, so typing in it leaves the user's app active.
 @MainActor
 final class QuickCalculatorPanel: NSPanel {
-    let field = NSTextField()
+    let input = QuickInputTextView()
+    private let surface = QuickPanelSurface()
+    private let scroll = NSScrollView()
     private let answer = NSTextField(labelWithString: "")
+    private var alignment: AnswerColumnAlignment = .leading
+    private var shownAnswer: String?
 
-    static let size = NSSize(width: 580, height: 58)
+    static let size = NSSize(width: 600, height: 60)
+    /// The share of the width the answer strip takes.
+    static let answerShare: CGFloat = 0.38
+    static let fontSize: CGFloat = 22
 
     init() {
         super.init(contentRect: NSRect(origin: .zero, size: Self.size),
@@ -256,61 +305,261 @@ final class QuickCalculatorPanel: NSPanel {
         isOpaque = false
         hasShadow = true
 
-        let background = NSVisualEffectView(frame: NSRect(origin: .zero, size: Self.size))
-        background.material = .popover
-        background.blendingMode = .behindWindow
-        background.state = .active
-        background.wantsLayer = true
-        background.layer?.cornerRadius = 14
-        background.layer?.masksToBounds = true
-        background.autoresizingMask = [.width, .height]
-        contentView = background
+        surface.frame = NSRect(origin: .zero, size: Self.size)
+        surface.autoresizingMask = [.width, .height]
+        contentView = surface
 
-        field.isBordered = false
-        field.drawsBackground = false
-        field.focusRingType = .none
-        field.font = .systemFont(ofSize: 22)
-        field.lineBreakMode = .byTruncatingHead
-        field.cell?.isScrollable = true
-        field.cell?.wraps = false
-        field.translatesAutoresizingMaskIntoConstraints = false
+        let inputWidth = Self.size.width * (1 - Self.answerShare)
+        let lineHeight: CGFloat = 30
+        scroll.frame = NSRect(x: 18, y: (Self.size.height - lineHeight) / 2,
+                              width: inputWidth - 30, height: lineHeight)
+        scroll.drawsBackground = false
+        scroll.hasVerticalScroller = false
+        scroll.hasHorizontalScroller = false
+        scroll.verticalScrollElasticity = .none
+        scroll.horizontalScrollElasticity = .none
+        input.frame = NSRect(origin: .zero, size: scroll.frame.size)
+        input.autoresizingMask = [.height]
+        scroll.documentView = input
+        surface.addSubview(scroll)
 
-        answer.font = .systemFont(ofSize: 22, weight: .semibold)
-        answer.textColor = .labelColor
-        answer.alignment = .right
+        answer.frame = NSRect(x: inputWidth + 16, y: (Self.size.height - lineHeight) / 2 - 1,
+                              width: Self.size.width * Self.answerShare - 32, height: lineHeight)
         answer.lineBreakMode = .byTruncatingMiddle
         answer.isSelectable = false
-        answer.translatesAutoresizingMaskIntoConstraints = false
-        answer.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        answer.setContentHuggingPriority(.required, for: .horizontal)
-        field.setContentCompressionResistancePriority(.defaultHigh, for: .horizontal)
-
-        background.addSubview(field)
-        background.addSubview(answer)
-        NSLayoutConstraint.activate([
-            field.leadingAnchor.constraint(equalTo: background.leadingAnchor, constant: 18),
-            field.centerYAnchor.constraint(equalTo: background.centerYAnchor),
-            answer.leadingAnchor.constraint(greaterThanOrEqualTo: field.trailingAnchor, constant: 12),
-            answer.trailingAnchor.constraint(equalTo: background.trailingAnchor, constant: -18),
-            answer.centerYAnchor.constraint(equalTo: background.centerYAnchor),
-            answer.widthAnchor.constraint(lessThanOrEqualTo: background.widthAnchor, multiplier: 0.55),
-            field.widthAnchor.constraint(greaterThanOrEqualToConstant: 180),
-        ])
+        answer.wantsLayer = true
+        answer.textColor = Design.baseText
+        surface.addSubview(answer)
     }
 
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
 
-    func showAnswer(_ result: QuickCalculationResult) {
-        guard let display = result.display else {
-            answer.stringValue = ""
-            return
+    func applyStyle(palette: NotebookPalette, surface color: NSColor,
+                    alignment: AnswerColumnAlignment, placeholder: String) {
+        surface.answerSurface = color
+        surface.answerShare = Self.answerShare
+        surface.needsDisplay = true
+        input.palette = palette
+        input.font = palette.editorFont(size: Self.fontSize)
+        input.placeholder = placeholder
+        input.needsDisplay = true
+        answer.font = palette.editorFont(size: Self.fontSize, weight: .semibold)
+        self.alignment = alignment
+        answer.alignment = alignment == .trailing ? .right : .left
+    }
+
+    /// Shows the answer. A new answer slides up into place, a changed one
+    /// crossfades, a vanished one fades out; under Reduce Motion every
+    /// change is an instant swap.
+    func showAnswer(_ result: QuickCalculationResult, animated: Bool) {
+        let isStatus = result.copyText == nil
+        let next = result.display
+        answer.textColor = isStatus ? .secondaryLabelColor : Design.baseText
+        guard next != shownAnswer else { return }
+        let previous = shownAnswer
+        shownAnswer = next
+        let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        if animated, !reduceMotion, let layer = answer.layer {
+            let transition = CATransition()
+            if previous == nil, next != nil {
+                transition.type = .push
+                transition.subtype = .fromBottom
+                transition.duration = 0.22
+            } else {
+                transition.type = .fade
+                transition.duration = 0.14
+            }
+            transition.timingFunction = CAMediaTimingFunction(name: .easeOut)
+            layer.add(transition, forKey: "answer")
         }
-        // A status (no copyable answer) reads quieter than an answer.
-        answer.stringValue = result.copyText == nil ? display : "= " + display
-        answer.textColor = result.copyText == nil ? .secondaryLabelColor : .labelColor
+        answer.stringValue = next ?? ""
+    }
+
+    /// Return with no answer: a short horizontal shake of the answer strip
+    /// instead of copying nothing. Skipped under Reduce Motion.
+    func shakeAnswer() {
+        guard !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion,
+              let layer = answer.layer else { NSSound.beep(); return }
+        let shake = CAKeyframeAnimation(keyPath: "transform.translation.x")
+        shake.values = [0, -6, 6, -4, 4, 0]
+        shake.duration = 0.28
+        layer.add(shake, forKey: "shake")
     }
 }
+
+/// The panel background: the editor surface with the answer strip on the
+/// right, a hairline border and rounded corners. Colors resolve under the
+/// panel's own appearance on every draw, so Light and Dark are exact.
+@MainActor
+final class QuickPanelSurface: NSView {
+    var answerSurface: NSColor = Design.answerSurfaceColor(.neutral)
+    var answerShare: CGFloat = QuickCalculatorPanel.answerShare
+    static let radius: CGFloat = 14
+
+    override var isFlipped: Bool { false }
+    override var mouseDownCanMoveWindow: Bool { true }
+
+    override func draw(_ dirtyRect: NSRect) {
+        let rect = bounds.insetBy(dx: 0.5, dy: 0.5)
+        let shape = NSBezierPath(roundedRect: rect, xRadius: Self.radius, yRadius: Self.radius)
+        Design.editorBackground.setFill()
+        shape.fill()
+        NSGraphicsContext.saveGraphicsState()
+        shape.addClip()
+        let split = bounds.width * (1 - answerShare)
+        answerSurface.setFill()
+        NSRect(x: split, y: 0, width: bounds.width - split, height: bounds.height).fill()
+        NSColor.separatorColor.setFill()
+        NSRect(x: split, y: 0, width: 1, height: bounds.height).fill()
+        NSGraphicsContext.restoreGraphicsState()
+        NSColor.separatorColor.setStroke()
+        shape.lineWidth = 1
+        shape.stroke()
+    }
+}
+
+/// The one-line input: a plain-text view painted with the sheet's syntax
+/// colors (presentation only — the text itself is never changed by the
+/// painting) and the app's caret color.
+@MainActor
+final class QuickInputTextView: NSTextView {
+    var palette = NotebookPalette(styling: .defaults)
+    var placeholder = "" { didSet { needsDisplay = true } }
+
+    convenience init() {
+        self.init(frame: .zero)
+        isRichText = false
+        importsGraphics = false
+        allowsUndo = true
+        drawsBackground = false
+        isHorizontallyResizable = true
+        isVerticallyResizable = false
+        maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: 30)
+        textContainer?.widthTracksTextView = false
+        textContainer?.containerSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: 30)
+        textContainer?.lineFragmentPadding = 0
+        textContainerInset = NSSize(width: 0, height: 2)
+        isAutomaticQuoteSubstitutionEnabled = false
+        isAutomaticDashSubstitutionEnabled = false
+        isAutomaticTextReplacementEnabled = false
+        isAutomaticSpellingCorrectionEnabled = false
+        isContinuousSpellCheckingEnabled = false
+        isGrammarCheckingEnabled = false
+        insertionPointColor = Design.caretColor
+        font = palette.editorFont(size: QuickCalculatorPanel.fontSize)
+    }
+
+    /// Repaints the syntax colors for the current text. Skipped while an
+    /// input method is composing, exactly like the editor.
+    func paint(spans: [SyntaxSpan]) {
+        guard let storage = textStorage, !hasMarkedText() else { return }
+        let text = storage.string
+        let length = (text as NSString).length
+        let font = palette.editorFont(size: QuickCalculatorPanel.fontSize)
+        storage.beginEditing()
+        storage.setAttributes([.font: font, .foregroundColor: Design.baseText],
+                              range: NSRange(location: 0, length: length))
+        if text.hasPrefix("// ") {
+            storage.addAttribute(.foregroundColor, value: palette.comments,
+                                 range: NSRange(location: 0, length: length))
+        } else if text.hasPrefix("#") {
+            storage.addAttribute(.foregroundColor, value: Design.headingMarkerColor,
+                                 range: NSRange(location: 0, length: min(1, length)))
+            if length > 1 {
+                storage.addAttribute(.foregroundColor, value: palette.headings,
+                                     range: NSRange(location: 1, length: length - 1))
+            }
+        } else {
+            for span in spans {
+                guard span.range.location >= 0, span.range.length > 0,
+                      NSMaxRange(span.range) <= length,
+                      let color = palette.color(forRole: span.role) else { continue }
+                storage.addAttribute(.foregroundColor, value: color, range: span.range)
+            }
+        }
+        storage.endEditing()
+        typingAttributes = [.font: font, .foregroundColor: Design.baseText]
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        super.draw(dirtyRect)
+        guard string.isEmpty, !placeholder.isEmpty else { return }
+        let attributes: [NSAttributedString.Key: Any] = [
+            .font: palette.editorFont(size: QuickCalculatorPanel.fontSize),
+            .foregroundColor: NSColor.placeholderTextColor,
+        ]
+        (placeholder as NSString).draw(at: textContainerOrigin, withAttributes: attributes)
+    }
+}
+
+// MARK: - Menu bar icon
+
+/// The Numlex mark (the `nL` of the app icon) as a menu bar template
+/// image: drawn from vector paths, so it is sharp at every scale and macOS
+/// tints it for light, dark and highlighted menu bars.
+enum QuickCalculatorIcon {
+    /// The mark's stroke centerlines in app-icon coordinates (a 512 pt
+    /// canvas, y down) and its stroke width there.
+    static let strokeWidth: CGFloat = 56
+
+    static func markPath() -> NSBezierPath {
+        let path = NSBezierPath()
+        // n: up the left stem, round the top-left corner, along the top,
+        // then the diagonal down to the right.
+        path.move(to: NSPoint(x: 80, y: 346))
+        path.line(to: NSPoint(x: 80, y: 238))
+        path.curve(to: NSPoint(x: 128, y: 190),
+                   controlPoint1: NSPoint(x: 80, y: 212),
+                   controlPoint2: NSPoint(x: 102, y: 190))
+        path.line(to: NSPoint(x: 156, y: 190))
+        path.curve(to: NSPoint(x: 194, y: 210),
+                   controlPoint1: NSPoint(x: 172, y: 190),
+                   controlPoint2: NSPoint(x: 184, y: 198))
+        path.line(to: NSPoint(x: 306, y: 322))
+        // L: down the stem, round the bottom-left corner, along the foot.
+        path.move(to: NSPoint(x: 364, y: 166))
+        path.line(to: NSPoint(x: 364, y: 278))
+        path.curve(to: NSPoint(x: 408, y: 318),
+                   controlPoint1: NSPoint(x: 364, y: 302),
+                   controlPoint2: NSPoint(x: 384, y: 318))
+        path.line(to: NSPoint(x: 462, y: 318))
+        path.lineCapStyle = .butt
+        path.lineJoinStyle = .round
+        return path
+    }
+
+    /// The mark fitted into `size` points with `inset` on each side.
+    static func image(size: NSSize, inset: CGFloat) -> NSImage {
+        let image = NSImage(size: size, flipped: true) { rect in
+            let mark = markPath()
+            let box = NSRect(x: 52, y: 162, width: 438, height: 188) // mark bounds with stroke
+            let scale = min((rect.width - inset * 2) / box.width,
+                            (rect.height - inset * 2) / box.height)
+            var transform = AffineTransform()
+            transform.translate(x: (rect.width - box.width * scale) / 2,
+                                y: (rect.height - box.height * scale) / 2)
+            transform.scale(scale)
+            transform.translate(x: -box.minX, y: -box.minY)
+            mark.transform(using: transform)
+            mark.lineWidth = strokeWidth * scale
+            NSColor.black.setStroke()
+            mark.stroke()
+            return true
+        }
+        image.isTemplate = true
+        return image
+    }
+
+    /// The 18 pt status bar image (the standard menu bar glyph height).
+    static func menuBarImage() -> NSImage {
+        let image = image(size: NSSize(width: 22, height: 18), inset: 1)
+        image.accessibilityDescription = "Numlex"
+        return image
+    }
+}
+
+// MARK: - Global shortcut
 
 /// One system-wide shortcut through the Carbon hot key API. It needs no
 /// Accessibility permission and never sees other key presses: macOS calls
@@ -355,5 +604,75 @@ final class GlobalHotKey {
             MainActor.assumeIsolated { GlobalHotKey.onPress?() }
             return noErr
         }, 1, &spec, nil, nil)
+    }
+}
+
+// MARK: - Snapshot harness
+
+/// Renders the quick calculator panel and the menu bar icon to PNG files
+/// and exits, enabled ONLY by the launch argument
+/// `--quick-calculator-snapshot <dir>` (inert otherwise). It never shows a
+/// window, registers no shortcut and adds no menu bar item, so validation
+/// can check the light and dark colors without touching global input.
+@MainActor
+enum QuickCalculatorSnapshot {
+    static func runIfRequested(model: AppModel?) -> Bool {
+        let args = CommandLine.arguments
+        guard let i = args.firstIndex(of: "--quick-calculator-snapshot"),
+              args.indices.contains(i + 1), let model else { return false }
+        let dir = URL(fileURLWithPath: args[i + 1], isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let samples = ["€120 in USD", "price = 1250 × 1.2", "10 km to mi", ""]
+        for (name, appearance) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
+            for (n, sample) in samples.enumerated() {
+                let panel = QuickCalculatorPanel()
+                panel.appearance = NSAppearance(named: appearance)
+                let styling = model.settings.styling
+                panel.applyStyle(palette: NotebookPalette(styling: styling),
+                                 surface: Design.answerSurfaceColor(styling.answerColumnSurface),
+                                 alignment: styling.answerColumnAlignment,
+                                 placeholder: L10n.t("quick.placeholder",
+                                                     language: model.settings.language))
+                panel.input.string = sample
+                let result = QuickCalculation.evaluate(
+                    sample, rates: Rates(base: "USD", rates: ["USD": 1, "EUR": 0.8]),
+                    decimalPlaces: model.settings.decimalPlaces,
+                    language: model.settings.language,
+                    context: model.numberContext, unitContext: model.unitContext,
+                    presentation: model.settings.presentation)
+                let spans = SyntaxClassifier.spans(
+                    for: sample, rates: Rates(base: "USD", rates: ["USD": 1, "EUR": 0.8]),
+                    decimalPlaces: model.settings.decimalPlaces,
+                    context: model.numberContext, unitContext: model.unitContext)
+                panel.input.paint(spans: spans.first ?? [])
+                panel.showAnswer(result, animated: false)
+                write(panel.contentView, appearance: appearance,
+                      to: dir.appendingPathComponent("panel-\(name)-\(n).png"))
+            }
+            let iconView = NSImageView(image: QuickCalculatorIcon.menuBarImage())
+            iconView.frame = NSRect(x: 0, y: 0, width: 22, height: 18)
+            iconView.contentTintColor = appearance == .aqua ? .black : .white
+            write(iconView, appearance: appearance,
+                  to: dir.appendingPathComponent("icon-\(name).png"), scale: 4)
+        }
+        return true
+    }
+
+    private static func write(_ view: NSView?, appearance: NSAppearance.Name,
+                              to url: URL, scale: CGFloat = 2) {
+        guard let view else { return }
+        NSAppearance(named: appearance)?.performAsCurrentDrawingAppearance {
+            view.appearance = NSAppearance(named: appearance)
+            view.layoutSubtreeIfNeeded()
+            let size = view.bounds.size
+            guard let rep = NSBitmapImageRep(
+                bitmapDataPlanes: nil, pixelsWide: Int(size.width * scale),
+                pixelsHigh: Int(size.height * scale), bitsPerSample: 8,
+                samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0) else { return }
+            rep.size = size
+            view.cacheDisplay(in: view.bounds, to: rep)
+            try? rep.representation(using: .png, properties: [:])?.write(to: url)
+        }
     }
 }

@@ -32,6 +32,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Diagnostics.startIfRequested()
         // The menu bar icon and the global shortcut of the quick
         // calculator follow the persisted preferences from here on.
+        // `--quick-calculator-snapshot <dir>` renders the panel and icon
+        // to PNG files and exits (validation only; inert otherwise).
+        if QuickCalculatorSnapshot.runIfRequested(model: QuickCalculatorController.shared.model) {
+            exit(0)
+        }
         QuickCalculatorController.shared.start()
     }
 

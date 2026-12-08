@@ -148,6 +148,16 @@ public let quickCalculatorCases: [EngineCase] = [
         try expect(controller.contains("QuickCalculation.evaluate("), "uses the core evaluation")
         try expect(controller.contains(".nonactivatingPanel"), "never activates Numlex")
         try expect(controller.contains("copyText"), "copies only a real answer")
+        try expect(controller.contains("SyntaxClassifier.spans(")
+                   && controller.contains("palette.color(forRole:"),
+                   "the input uses the sheet's syntax colors")
+        try expect(controller.contains("accessibilityDisplayShouldReduceMotion"),
+                   "answer animation honours Reduce Motion")
+        try expect(controller.contains("image.isTemplate = true"),
+                   "the menu bar icon is a template image")
+        try expect(controller.contains("Design.editorBackground")
+                   && controller.contains("Design.answerSurfaceColor("),
+                   "the panel uses the app's own light and dark surfaces")
         let settings = try appSource("Views/SettingsView.swift")
         try expect(settings.contains("model.setQuickCalculatorMenuBarIcon(")
                    && settings.contains("model.setQuickCalculatorShortcut("),
