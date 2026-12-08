@@ -179,8 +179,14 @@ public let quickCalculatorCases: [EngineCase] = [
                    && controller.contains("Motion.answerChange"),
                    "the panel answer moves like the answer column")
         let column = try appSource("Views/AnswerColumnView.swift")
-        try expect(column.contains(".offset(y: AnswerAppearance.riseOffset(opacity: rowOpacity(line)))"),
-                   "a new answer in the column rises into place with its fade")
+        let motion = try appSource("Views/AnswerAppearanceMotion.swift")
+        try expect(column.contains(".modifier(AnswerAppearanceMotion(appearing: isAppearing(line)))")
+                   && motion.contains("rise = AnswerAppearance.rise")
+                   && motion.contains("duration: AnswerAppearance.duration"),
+                   "a new answer in the column fades and rises as one SwiftUI animation")
+        let model = try appSource("AppModel.swift")
+        try expect(model.contains("if Set(opacities.keys) != Set(answerOpacities.keys)"),
+                   "the appearance tick republishes only when the running set changes")
         try expect(controller.contains("selectedTextAttributes = [.backgroundColor:"),
                    "a selected calculation keeps its syntax colors")
         try expect(controller.contains("accessibilityDisplayShouldReduceMotion"),

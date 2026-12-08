@@ -264,9 +264,11 @@ final class AppModel {
     var answerAppearance = AnswerAppearance()
     /// The sheet whose line IDs the appearance state is seeded for.
     private(set) var answerSheetID: Sheet.ID?
-    /// Line ID → current fade-in opacity (0...1). Empty = every row at
-    /// full opacity (the tick bumps this ~60/s only while a pass runs,
-    /// so the view re-renders only for the ~180 ms appearance burst).
+    /// The lines whose answer appearance pass is running (line ID → the
+    /// opacity when the set last changed). Published only when the SET
+    /// changes — a pass starting or ending — never per tick: the view
+    /// draws the fade and rise itself as one SwiftUI animation, so the
+    /// sheet is not re-rendered 60 times a second while answers appear.
     private(set) var answerOpacities: [UUID: Double] = [:]
     /// One-shot chained tick for the answer pass (1/60 s, common run-
     /// loop mode); self-terminating, like the editor's token pass. A
@@ -330,6 +332,13 @@ final class AppModel {
         }.joined(separator: " ")
         dlog("noteAnswerResult n=\(entries.count) fresh=[\(freshDesc)] anim=\(animating) \(entriesDesc)")
         if animating {
+            // Publish the new passes in this same update, so the row is
+            // never drawn at full opacity before its fade begins.
+            if !fresh.isEmpty {
+                var running = answerOpacities
+                for id in fresh { running[id] = 0 }
+                answerOpacities = running
+            }
             startAnswerTick()
             // r77b: evidence burst (inert unless --motion-evidence is
             // passed; the call sites run on the main thread).
@@ -374,7 +383,9 @@ final class AppModel {
             }
         }
         answerAppearance.expire(now: now)
-        answerOpacities = opacities
+        if Set(opacities.keys) != Set(answerOpacities.keys) {
+            answerOpacities = opacities
+        }
         // r77b: instrumented evidence (inert unless launched with
         // --motion-evidence <dir>): 60 Hz per-tick opacity samples.
         MainActor.assumeIsolated {
