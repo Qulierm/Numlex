@@ -59,6 +59,48 @@ public enum QuickCalculatorShortcut: String, Codable, CaseIterable, Sendable, Eq
     }
 }
 
+/// Where the user dragged the quick calculator panel: its bottom-left
+/// origin in global screen coordinates. Additive app-global preference;
+/// a missing, malformed or non-finite value decodes to `nil` (the panel
+/// opens at its default place).
+public struct QuickCalculatorPosition: Codable, Equatable, Sendable {
+    public var x: Double
+    public var y: Double
+
+    public init?(x: Double, y: Double) {
+        guard x.isFinite, y.isFinite else { return nil }
+        self.x = x
+        self.y = y
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let x = try c.decode(Double.self, forKey: .x)
+        let y = try c.decode(Double.self, forKey: .y)
+        guard x.isFinite, y.isFinite else {
+            throw DecodingError.dataCorruptedError(forKey: .x, in: c,
+                                                   debugDescription: "non-finite position")
+        }
+        self.x = x
+        self.y = y
+    }
+
+    private enum CodingKeys: String, CodingKey { case x, y }
+
+    /// The saved origin, only when the whole panel at that origin lies
+    /// inside one of the screens' visible frames (a display was removed
+    /// or rearranged → `nil`, and the panel opens at its default place).
+    public static func usableOrigin(_ saved: QuickCalculatorPosition?,
+                                    panelSize: CGSize,
+                                    visibleFrames: [CGRect]) -> CGPoint? {
+        guard let saved else { return nil }
+        let rect = CGRect(x: saved.x, y: saved.y,
+                          width: panelSize.width, height: panelSize.height)
+        guard visibleFrames.contains(where: { $0.contains(rect) }) else { return nil }
+        return rect.origin
+    }
+}
+
 /// The answer the quick calculator shows for one line of input.
 public struct QuickCalculationResult: Equatable, Sendable {
     /// What the answer area shows: the answer, a quiet status such as

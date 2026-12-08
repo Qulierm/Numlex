@@ -25,6 +25,11 @@ final class QuickCalculatorController: NSObject {
     private let hotKey = GlobalHotKey()
     private var registeredShortcut: QuickCalculatorShortcut = .off
     private var lastResult: QuickCalculationResult = .empty
+    /// True while the controller itself places the panel, so only a
+    /// user drag counts as a move.
+    private var placing = false
+    /// The user dragged the panel since it was shown.
+    private var movedByUser = false
 
     /// Applies the current preferences and keeps them applied.
     func start() {
@@ -135,7 +140,10 @@ final class QuickCalculatorController: NSObject {
         let panel = self.panel ?? makePanel()
         self.panel = panel
         applyStyle(to: panel)
+        placing = true
         panel.setFrameOrigin(origin(for: panel.frame.size, anchor: anchor))
+        placing = false
+        movedByUser = false
         panel.makeKeyAndOrderFront(nil)
         panel.makeFirstResponder(panel.input)
         panel.input.selectAll(nil)
@@ -155,6 +163,13 @@ final class QuickCalculatorController: NSObject {
     /// answer are cleared so the next open starts empty.
     private func closePanel() {
         guard let panel else { return }
+        // A dragged panel opens at the same place next time (one store
+        // write per drag session, at close).
+        if movedByUser, let position = QuickCalculatorPosition(
+            x: Double(panel.frame.origin.x), y: Double(panel.frame.origin.y)) {
+            model?.setQuickCalculatorPosition(position)
+        }
+        movedByUser = false
         panel.orderOut(nil)
         if model?.settings.quickCalculatorKeepInput == false {
             panel.clear()
@@ -168,7 +183,14 @@ final class QuickCalculatorController: NSObject {
         NotificationCenter.default.addObserver(
             self, selector: #selector(panelResignedKey),
             name: NSWindow.didResignKeyNotification, object: panel)
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(panelMoved),
+            name: NSWindow.didMoveNotification, object: panel)
         return panel
+    }
+
+    @objc private func panelMoved() {
+        if !placing { movedByUser = true }
     }
 
     @objc private func panelResignedKey() { closePanel() }
@@ -181,8 +203,14 @@ final class QuickCalculatorController: NSObject {
                          placeholder: text("quick.placeholder"))
     }
 
-    /// Under the menu bar icon, or high on the screen with the pointer.
+    /// Where the user last dragged it (when that still fits on a screen),
+    /// otherwise under the menu bar icon or high on the pointer's screen.
     private func origin(for size: NSSize, anchor: NSStatusBarButton?) -> NSPoint {
+        if let saved = QuickCalculatorPosition.usableOrigin(
+            model?.settings.quickCalculatorPosition, panelSize: size,
+            visibleFrames: NSScreen.screens.map(\.visibleFrame)) {
+            return saved
+        }
         if let anchor, let window = anchor.window {
             let item = window.convertToScreen(anchor.convert(anchor.bounds, to: nil))
             let visible = (window.screen ?? NSScreen.main)?.visibleFrame ?? item
@@ -306,7 +334,7 @@ final class QuickCalculatorPanel: NSPanel {
     let input = QuickInputTextView()
     private let surface = QuickPanelSurface()
     private let scroll = NSScrollView()
-    private let answer = NSTextField(labelWithString: "")
+    private let answer = QuickAnswerLabel(labelWithString: "")
     private var shownAnswer: String?
 
     static let size = NSSize(width: 600, height: 60)
@@ -423,6 +451,12 @@ final class QuickCalculatorPanel: NSPanel {
         shake.duration = 0.28
         layer.add(shake, forKey: "shake")
     }
+}
+
+/// The answer label. Dragging it moves the panel, like the margins.
+@MainActor
+final class QuickAnswerLabel: NSTextField {
+    override var mouseDownCanMoveWindow: Bool { true }
 }
 
 /// The panel background: one editor-colored surface with a hairline border

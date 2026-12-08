@@ -97,6 +97,38 @@ public let quickCalculatorCases: [EngineCase] = [
         try expectEqual(AnswerAppearance.riseOffset(opacity: 0.5), AnswerAppearance.rise / 2)
         try expectEqual(AnswerAppearance.riseOffset(opacity: 2), 0, "clamped")
     },
+    EngineCase("quick-position-is-kept-only-when-it-fits") {
+        let screen = CGRect(x: 0, y: 0, width: 1440, height: 875)
+        let size = CGSize(width: 600, height: 60)
+        let inside = QuickCalculatorPosition(x: 100, y: 500)
+        try expectEqual(QuickCalculatorPosition.usableOrigin(inside, panelSize: size, visibleFrames: [screen]),
+                        CGPoint(x: 100, y: 500))
+        let offscreen = QuickCalculatorPosition(x: 1200, y: 500) // sticks out on the right
+        try expectEqual(QuickCalculatorPosition.usableOrigin(offscreen, panelSize: size, visibleFrames: [screen]), nil)
+        let second = CGRect(x: 1440, y: 0, width: 1920, height: 1080)
+        try expect(QuickCalculatorPosition.usableOrigin(QuickCalculatorPosition(x: 1600, y: 300),
+                                                        panelSize: size, visibleFrames: [screen, second]) != nil,
+                   "a place on a second display is kept while it is attached")
+        try expectEqual(QuickCalculatorPosition.usableOrigin(nil, panelSize: size, visibleFrames: [screen]), nil)
+        try expect(QuickCalculatorPosition(x: .nan, y: 0) == nil, "non-finite is rejected")
+    },
+    EngineCase("quick-position-decodes-tolerantly") {
+        func decode(_ value: String) throws -> QuickCalculatorPosition? {
+            let json = """
+            {"decimalPlaces":7,"fontSizeKey":"ts","language":"en","sheetName":"S",
+             "lineNumbers":false,"fontColor":"white","quickCalculatorPosition":\(value)}
+            """
+            return try JSONDecoder().decode(AppSettings.self, from: Data(json.utf8)).quickCalculatorPosition
+        }
+        try expectEqual(try decode(#"{"x":12.5,"y":300}"#), QuickCalculatorPosition(x: 12.5, y: 300))
+        try expectEqual(try decode(#""left""#), nil)
+        try expectEqual(try decode(#"{"x":1}"#), nil)
+        try expectEqual(AppSettings.defaults.quickCalculatorPosition, nil)
+        var settings = AppSettings.defaults
+        settings.quickCalculatorPosition = QuickCalculatorPosition(x: 40, y: 700)
+        let back = try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(settings))
+        try expectEqual(back.quickCalculatorPosition, QuickCalculatorPosition(x: 40, y: 700))
+    },
     EngineCase("quick-shortcut-set-is-finite") {
         try expectEqual(Set(QuickCalculatorShortcut.uiOrder), Set(QuickCalculatorShortcut.allCases))
         try expectEqual(QuickCalculatorShortcut.default, .commandOptionN)
@@ -187,6 +219,13 @@ public let quickCalculatorCases: [EngineCase] = [
         let model = try appSource("AppModel.swift")
         try expect(model.contains("if Set(opacities.keys) != Set(answerOpacities.keys)"),
                    "the appearance tick republishes only when the running set changes")
+        try expect(controller.contains("override var mouseDownCanMoveWindow: Bool { true }")
+                   && controller.contains("isMovableByWindowBackground = true"),
+                   "the panel can be dragged by its margins and answer")
+        try expect(controller.contains("if !placing { movedByUser = true }")
+                   && controller.contains("model?.setQuickCalculatorPosition(position)")
+                   && controller.contains("QuickCalculatorPosition.usableOrigin("),
+                   "a dragged panel reopens where it was left, if that still fits")
         try expect(controller.contains("selectedTextAttributes = [.backgroundColor:"),
                    "a selected calculation keeps its syntax colors")
         try expect(controller.contains("accessibilityDisplayShouldReduceMotion"),
