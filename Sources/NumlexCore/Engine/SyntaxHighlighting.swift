@@ -209,7 +209,8 @@ public enum SyntaxClassifier {
                             : expressionSpans(line, variables: env.scalarDict(), context: context)
             case .variable(let name, _, _, _):
                 isMath = true
-                spans = isNatural || name.contains(" ")
+                spans = isNatural || !TypedEnv.isLegacyIdentifier(name)
+                        || NamedValues.referencesCompoundName(line, env: env)
                     ? naturalSpans(line, env: env, context: context)
                     : assignmentSpans(line, name: name, variables: env.scalarDict(), context: context)
             case .money:
@@ -267,6 +268,10 @@ public enum SyntaxClassifier {
             // the longer/earlier unit span wins, so a unit expression is
             // never split by an operator color.
             var withGrammar = spans
+            if isMath, let phrase = MathPhrases.rewrite(line, env: env, context: context) {
+                withGrammar += phrase.keywords.map { SyntaxSpan(role: .specifier, range: $0) }
+                withGrammar += expressionSpans(line, variables: env.scalarDict(), context: context)
+            }
             if isMath && !spans.isEmpty {
                 withGrammar += operatorSpans(line)
                 withGrammar += specifierSpans(line)
@@ -512,7 +517,7 @@ public enum SyntaxClassifier {
             spans.append(SyntaxSpan(role: .number, range: m))
             unitStart = m.location + m.length
         }
-        for m in matches(#"[A-Za-z_]\w*"#, in: ns)
+        for m in matches(#"[\p{L}_]\w*"#, in: ns)
         where m.location >= unitStart
             && !["to", "in"].contains(ns.substring(with: m).lowercased()) {
             spans.append(SyntaxSpan(role: .conversion, range: m))
@@ -568,7 +573,7 @@ public enum SyntaxClassifier {
             return conversionSpans(line, context: context)
         }
         var spans: [SyntaxSpan] = []
-        // Partial assignment: a valid ASCII identifier directly before
+        // Partial assignment: a valid identifier directly before
         // the first `=` (leading whitespace allowed, exactly like the
         // evaluator's LHS parse) is a variable even without a valid
         // RHS — `hello =` paints `hello` on the same tick the `=` is
@@ -576,14 +581,14 @@ public enum SyntaxClassifier {
         // variable is really set; a bare `hello` (no `=`) never reaches
         // here (it is .skip prose) and an invalid LHS (`2hello =`) does
         // not match the identifier pattern.
-        let lhsRange = firstMatchGroup(#"^\s*([A-Za-z_]\w*)\s*="#, group: 1, in: ns)
+        let lhsRange = firstMatchGroup(#"^\s*([\p{L}_]\w*)\s*="#, group: 1, in: ns)
         if let lhsRange {
             spans.append(SyntaxSpan(role: .variable, range: lhsRange))
         }
         for m in matches(Self.numberPattern(context), in: ns) {
             spans.append(SyntaxSpan(role: .number, range: m))
         }
-        for m in matches(#"[A-Za-z_]\w*"#, in: ns)
+        for m in matches(#"[\p{L}_]\w*"#, in: ns)
         where variables[ns.substring(with: m)] != nil && (lhsRange == nil || m != lhsRange)
         && !isBuiltinCallHead(at: m, in: ns) {
             spans.append(SyntaxSpan(role: .variable, range: m))
@@ -603,7 +608,7 @@ public enum SyntaxClassifier {
         for m in matches(Self.numberPattern(context), in: ns) {
             spans.append(SyntaxSpan(role: .number, range: m))
         }
-        for m in matches(#"[A-Za-z_]\w*"#, in: ns)
+        for m in matches(#"[\p{L}_]\w*"#, in: ns)
         where variables[ns.substring(with: m)] != nil && !isBuiltinCallHead(at: m, in: ns) {
             spans.append(SyntaxSpan(role: .variable, range: m))
         }
@@ -622,7 +627,7 @@ public enum SyntaxClassifier {
         guard eqRange.location != NSNotFound else { return [] }
         var spans: [SyntaxSpan] = []
         // Left-hand name.
-        for m in matches(#"[A-Za-z_]\w*"#, in: ns) where m.location < eqRange.location {
+        for m in matches(#"[\p{L}_]\w*"#, in: ns) where m.location < eqRange.location {
             spans.append(SyntaxSpan(role: .variable, range: m))
         }
         // Right-hand expression.
@@ -630,7 +635,7 @@ public enum SyntaxClassifier {
         where m.location > eqRange.location {
             spans.append(SyntaxSpan(role: .number, range: m))
         }
-        for m in matches(#"[A-Za-z_]\w*"#, in: ns)
+        for m in matches(#"[\p{L}_]\w*"#, in: ns)
         where m.location > eqRange.location && variables[ns.substring(with: m)] != nil
         && !isBuiltinCallHead(at: m, in: ns) {
             spans.append(SyntaxSpan(role: .variable, range: m))
@@ -743,7 +748,7 @@ public enum SyntaxClassifier {
         for m in NamedValues.matches(in: line, env: env) {
             spans.append(SyntaxSpan(role: .variable, range: m.range))
         }
-        for m in matches(#"[A-Za-z_]\w*"#, in: ns)
+        for m in matches(#"[\p{L}_]\w*"#, in: ns)
         where env.entry(display: ns.substring(with: m)) != nil {
             spans.append(SyntaxSpan(role: .variable, range: m))
         }
@@ -823,19 +828,8 @@ public enum SyntaxClassifier {
 
     // MARK: - Regex helpers (UTF-16 ranges via NSString)
 
-    /// Every pattern here is a literal or derived from the number format,
-    /// so the cache is small; NSCache is safe to share between threads.
-    nonisolated(unsafe) private static let compiled = NSCache<NSString, NSRegularExpression>()
-
-    private static func regex(_ pattern: String) -> NSRegularExpression? {
-        if let known = compiled.object(forKey: pattern as NSString) { return known }
-        guard let re = try? NSRegularExpression(pattern: pattern) else { return nil }
-        compiled.setObject(re, forKey: pattern as NSString)
-        return re
-    }
-
     private static func matches(_ pattern: String, in ns: NSString) -> [NSRange] {
-        guard let re = regex(pattern) else { return [] }
+        guard let re = PatternCache.regex(pattern) else { return [] }
         let full = NSRange(location: 0, length: ns.length)
         return re.matches(in: ns as String, range: full).map(\.range)
     }
@@ -847,7 +841,7 @@ public enum SyntaxClassifier {
     /// The range of a capture group of the first match (UTF-16 offsets).
     private static func firstMatchGroup(_ pattern: String, group: Int = 1,
                                         in ns: NSString) -> NSRange? {
-        guard let re = regex(pattern) else { return nil }
+        guard let re = PatternCache.regex(pattern) else { return nil }
         let full = NSRange(location: 0, length: ns.length)
         guard let m = re.firstMatch(in: ns as String, range: full),
               m.numberOfRanges > group else { return nil }

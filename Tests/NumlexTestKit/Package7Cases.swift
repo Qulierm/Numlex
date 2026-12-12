@@ -1100,7 +1100,8 @@ public let package7Cases: [EngineCase] = [
         try expectEqual(p7number(phrase[1]), 2, "variable list entry")
         let exprList = p7rows("median of 1 + 1, 5 - 1, 3")
         try expectEqual(p7number(exprList[0]), 3, "expression list entries")
-        let neutral = p7rows("median of 1 and 2")
+        try expectEqual(p7number(p7rows("median of 1 and 2")[0]), 1.5, "and separates values")
+        let neutral = p7rows("median of 1 apple, 2")
         if case .error = neutral[0].result {
         } else {
             throw CaseFailure(message: "neutral words rejected", location: "p7")

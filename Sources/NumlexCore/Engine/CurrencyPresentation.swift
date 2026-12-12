@@ -145,11 +145,11 @@ public enum CurrencyPresentation {
     /// (`k`/`m`/`K`/`M`) that is itself preceded by a digit or `.`
     /// (`2.5K$` counts; `km$5` does not — that is a unit, not a
     /// suffix).
-    private static func compactSuffixBefore(_ ns: NSString, at pos: Int) -> Bool {
+    private static func compactSuffixBefore(_ units: [UInt16], at pos: Int) -> Bool {
         guard pos >= 2 else { return false }
-        let sfx = ns.character(at: pos - 1)
+        let sfx = units[pos - 1]
         guard sfx == 0x6B || sfx == 0x6D || sfx == 0x4B || sfx == 0x4D else { return false }
-        let b = ns.character(at: pos - 2)
+        let b = units[pos - 2]
         return (0x30...0x39).contains(b) || b == 0x2E
     }
 
@@ -163,21 +163,27 @@ public enum CurrencyPresentation {
     ///   `k`/`m`/`K`/`M` suffix (`240$`, `2.5K$`, `100zł`) and not
     ///   followed by a digit (letter markers additionally never end an
     ///   alphanumeric run, so `100Rpm` is not a marker).
+    ///
+    /// Every line of the sheet goes through here several times per edit,
+    /// so the scan works on plain UTF-16 units: no substring is created,
+    /// and a line without any marker start unit costs one pass.
     public static func markerOccurrences(in line: String) -> [NSRange] {
-        let ns = line as NSString
+        let units = Array(line.utf16)
+        guard units.contains(where: { markerStartUnits.contains($0) }) else { return [] }
         var out: [NSRange] = []
-        for marker in orderedMarkers {
-            let len = (marker as NSString).length
-            let letterMarker = marker.first!.isLetter
+        for marker in markerUnits {
+            let len = marker.units.count
+            let first = marker.units[0]
             var start = 0
-            while start + len <= ns.length {
-                guard ns.substring(with: NSRange(location: start, length: len)) == marker else {
+            while start + len <= units.count {
+                guard units[start] == first,
+                      len == 1 || units[start..<(start + len)].elementsEqual(marker.units) else {
                     start += 1
                     continue
                 }
-                let before = start > 0 ? ns.character(at: start - 1) : 0
+                let before = start > 0 ? units[start - 1] : 0
                 let afterIdx = start + len
-                let after = afterIdx < ns.length ? ns.character(at: afterIdx) : 0
+                let after = afterIdx < units.count ? units[afterIdx] : 0
                 let beforeIsDigit = (0x30...0x39).contains(before)
                 let beforeIsLetter = (0x41...0x5A).contains(before) || (0x61...0x7A).contains(before)
                 let afterIsDigit = (0x30...0x39).contains(after)
@@ -185,10 +191,10 @@ public enum CurrencyPresentation {
                 var hit = false
                 if !afterIsDigit {
                     // POSTFIX: number (or compact suffix) right before.
-                    if letterMarker, afterIsLetter { hit = false }
-                    else if beforeIsDigit || compactSuffixBefore(ns, at: start) { hit = true }
+                    if marker.isLetter, afterIsLetter { hit = false }
+                    else if beforeIsDigit || compactSuffixBefore(units, at: start) { hit = true }
                 }
-                if !hit && ((0x30...0x39).contains(after) || after == 0x2E)
+                if !hit && (afterIsDigit || after == 0x2E)
                     && !beforeIsDigit && !beforeIsLetter && before != 0x24 {
                     // PREFIX: number (or decimal point) right after.
                     hit = true
@@ -203,6 +209,13 @@ public enum CurrencyPresentation {
         }
         return out.sorted { $0.location < $1.location }
     }
+
+    /// `orderedMarkers` as UTF-16 units, longest-first.
+    private static let markerUnits: [(units: [UInt16], isLetter: Bool)] =
+        orderedMarkers.map { (Array($0.utf16), $0.first!.isLetter) }
+
+    /// The units a marker can start with.
+    private static let markerStartUnits: Set<UInt16> = Set(markerUnits.map { $0.units[0] })
 
     // MARK: - Cached formatters (en_US_POSIX: deterministic separators)
 

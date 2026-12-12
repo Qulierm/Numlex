@@ -51,6 +51,15 @@ public struct TimezoneCatalog: Sendable {
     public let countryNames: [String: String]
     public let airports: [String: String]
 
+    /// Lookup tables, built once at load. Any line of the shape `X to Y`
+    /// asks whether `Y` is a place, on every evaluation, so a lookup must
+    /// not walk the whole catalog.
+    /// Normalized city name (native and ASCII) -> indices into `cities`.
+    private let cityIndex: [String: [Int]]
+    private let zoneSet: Set<String>
+    private let foldedZones: [String: String]
+    private let foldedAliases: [String: String]
+
     /// The process-wide catalog, loaded once (nil when the bundle is broken —
     /// every lookup then fails closed).
     public static let shared: TimezoneCatalog? = TimezoneCatalog.embedded()
@@ -135,6 +144,10 @@ public struct TimezoneCatalog: Sendable {
         }
         self.zones = zones
         self.aliases = aliases
+        zoneSet = Set(zones)
+        foldedZones = Dictionary(zones.map { ($0.lowercased(), $0) }, uniquingKeysWith: { a, _ in a })
+        foldedAliases = Dictionary(aliases.sorted { $0.key < $1.key }.map { ($0.key.lowercased(), $0.value) },
+                                   uniquingKeysWith: { a, _ in a })
 
         var cities: [City] = []
         for line in lines("cities.tsv") {
@@ -145,6 +158,15 @@ public struct TimezoneCatalog: Sendable {
                                zone: String(fields[4])))
         }
         self.cities = cities
+        var cityIndex: [String: [Int]] = [:]
+        for (i, city) in cities.enumerated() {
+            let key = TimezoneCatalog.normalizedName(city.name)
+            cityIndex[key, default: []].append(i)
+            guard city.asciiName != city.name else { continue }
+            let asciiKey = TimezoneCatalog.normalizedName(city.asciiName)
+            if asciiKey != key { cityIndex[asciiKey, default: []].append(i) }
+        }
+        self.cityIndex = cityIndex
 
         var countryNames: [String: String] = [:]
         for line in lines("country-names.tsv") {
@@ -192,10 +214,7 @@ public struct TimezoneCatalog: Sendable {
         let name = qualifier == nil ? text : String(text[..<text.lastIndex(of: ",")!])
         let key = TimezoneCatalog.normalizedName(name)
         guard !key.isEmpty else { return .unknown }
-        let matches = cities.filter {
-            TimezoneCatalog.normalizedName($0.name) == key
-                || TimezoneCatalog.normalizedName($0.asciiName) == key
-        }
+        let matches = (cityIndex[key] ?? []).map { cities[$0] }
         let candidates = qualifier.map { q in matches.filter { $0.country == q } } ?? matches
         return TimezoneCatalog.resolve(candidates: candidates)
     }
@@ -234,14 +253,10 @@ public struct TimezoneCatalog: Sendable {
     /// Canonicalizes an IANA identifier (alias or canonical), case-insensitively.
     public func canonicalZone(_ raw: String) -> String? {
         let text = raw.trimmingCharacters(in: .whitespaces)
-        if zones.contains(text) { return text }
+        if zoneSet.contains(text) { return text }
         if let target = aliases[text] { return target }
         let folded = text.lowercased()
-        if let zone = zones.first(where: { $0.lowercased() == folded }) { return zone }
-        if let alias = aliases.first(where: { $0.key.lowercased() == folded }) {
-            return alias.value
-        }
-        return nil
+        return foldedZones[folded] ?? foldedAliases[folded]
     }
 
     /// True only when the identifier is canonical AND Foundation can build it

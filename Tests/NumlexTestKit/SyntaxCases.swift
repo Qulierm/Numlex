@@ -169,12 +169,12 @@ public let syntaxCases: [EngineCase] = [
         // Bare identifier without `=` stays prose: no spans.
         try expectEqual(spans[3].count, 0)
 
-        // UTF-16 regression: non-ASCII before the `=` is not a valid
-        // ASCII identifier, and offsets stay UTF-16-consistent.
+        // A Cyrillic name declares like a Latin one, and offsets stay
+        // UTF-16-consistent.
         let utf16 = SyntaxClassifier.spans(for: "привет = 5",
                                            rates: Rates(), decimalPlaces: 7)
-        try expectEqual(utf16[0].filter { $0.role == .variable }.count, 0,
-                        "Cyrillic LHS is not a variable")
+        try expectEqual(utf16[0].filter { $0.role == .variable }.map { $0.range },
+                        [NSRange(location: 0, length: 6)], "Cyrillic LHS is a variable")
         try expectEqual(utf16[0].filter { $0.role == .number }.map { $0.range },
                         [NSRange(location: 9, length: 1)], "UTF-16 offsets")
     },

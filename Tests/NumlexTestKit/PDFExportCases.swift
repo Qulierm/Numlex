@@ -370,7 +370,8 @@ public let pdfExportCases: [EngineCase] = [
                         SheetFooterTotal.aggregate(resolved.lines),
                         "full range == live footer")
         // The formatted Total matches the live column's formatting.
-        try expectEqual(snapshot.totalText, "38", "total text")
+        // `a + b` answers 8 although the line has no digit.
+        try expectEqual(snapshot.totalText, "46", "total text")
     },
 
     EngineCase("export-per-line-precision-and-notation-via-uuid") {

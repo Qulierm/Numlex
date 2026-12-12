@@ -193,16 +193,16 @@ public enum NotebookFormatting {
         }
         let timeWords = "(?:s|sec|secs|second|seconds|min|mins|minute|minutes|"
             + "h|hr|hrs|hour|hours|d|day|days|w|wk|wks|week|weeks)"
-        if line.range(of: "(?<![A-Za-z0-9_])per\\s+" + timeWords + "(?![a-z0-9])",
-                      options: [.regularExpression, .caseInsensitive]) != nil {
+        if PatternCache.matches("(?<![A-Za-z0-9_])per\\s+" + timeWords + "(?![a-z0-9])",
+                                in: line, caseInsensitive: true) {
             return true
         }
-        if line.range(of: "/\\s*" + timeWords + "(?![a-z0-9])",
-                      options: [.regularExpression, .caseInsensitive]) != nil {
+        if PatternCache.matches("/\\s*" + timeWords + "(?![a-z0-9])",
+                                in: line, caseInsensitive: true) {
             return true
         }
-        if line.range(of: "(?<![A-Za-z0-9_])\\d+(?:\\.\\d+)?\\s+" + timeWords + "(?![a-z0-9])",
-                      options: [.regularExpression, .caseInsensitive]) != nil {
+        if PatternCache.matches("(?<![A-Za-z0-9_])\\d+(?:\\.\\d+)?\\s+" + timeWords + "(?![a-z0-9])",
+                                in: line, caseInsensitive: true) {
             return true
         }
         if NamedValues.matches(in: line, env: env).contains(
@@ -245,9 +245,7 @@ public enum NotebookFormatting {
         let c = (0..<n).map { ns.character(at: $0) }
         let opSet: Set<unichar> = [0x2B, 0x2D, 0x00D7, 0x00F7, 0x2F, 0x5E, 0x3D]
         func isDigit(_ u: unichar) -> Bool { (0x30...0x39).contains(u) }
-        func isAlpha(_ u: unichar) -> Bool {
-            (0x41...0x5A).contains(u) || (0x61...0x7A).contains(u)
-        }
+        func isAlpha(_ u: unichar) -> Bool { isNameLetter16(u) }
         func isMarker(_ u: unichar) -> Bool {
             u == 0x24 || u == 0x20AC || u == 0x00A3 || u == 0x00A5 || u == 0x20BD
         }

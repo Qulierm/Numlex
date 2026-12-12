@@ -139,7 +139,9 @@ private let wordPattern = try? NSRegularExpression(pattern: #"[A-Za-z_]\w*"#)
 
 func isValidIdentifier(_ name: String) -> Bool {
     guard let regex = identifierPattern else { return false }
-    return regex.firstMatch(in: name, range: NSRange(name.startIndex..., in: name)) != nil
+    if regex.firstMatch(in: name, range: NSRange(name.startIndex..., in: name)) != nil { return true }
+    // One word of any other alphabet (`цена`) declares just the same.
+    return !name.contains(where: \.isWhitespace) && NaturalCalculation.naturalLHS(name) != nil
 }
 
 /// r83: the typed variable table for the kind-aware engines: every
@@ -258,13 +260,21 @@ private func evalFreeExpression(line: String, variables: [String: TypedScalar], 
     let trimmed = normalizeExprCorrect(line.trimmingCharacters(in: .whitespaces), context: context)
     if trimmed.isEmpty { return nil }
     if trimmed.range(of: #"\d"#, options: .regularExpression) == nil {
-        if trimmed.range(of: #"[а-яА-ЯёЁ]"#, options: .regularExpression) != nil { return nil }
-        let single = trimmed.trimmingCharacters(in: .whitespaces)
-        if single.range(of: #"^[A-Za-z_]\w*$"#, options: .regularExpression) != nil, variables[single] != nil {
-            // allow single known variable
-        } else {
-            return nil
-        }
+        // Without a digit only names the sheet declares make a line math
+        // (`price`, `price × qty`): one unknown word and it is prose.
+        guard let tokens = try? tokenize(trimmed, context: context),
+              tokens.contains(where: {
+                  if case .identifier(let n) = $0 { return variables[n] != nil } else { return false }
+              }),
+              tokens.allSatisfy({
+                  guard case .identifier(let n) = $0 else { return true }
+                  return variables[n] != nil || MathFunctions.isKnown(n)
+              }) else { return nil }
+        // `price qty` and `a -` name values but compute nothing.
+        guard let (raw, kind) = try? evaluateExpressionKinded(
+            trimmed, variables: variables, context: context, random: random) else { return nil }
+        return .number(value: roundResult(raw, decimalPlaces: decimalPlaces),
+                       unit: nil, kind: kind, fraction: nil)
     }
     do {
         // r83: kind-aware — a percent mode (`10% + 20%` = 30%) or a
@@ -556,6 +566,16 @@ func evalLineTyped(_ line: String,
     // `Location unavailable` line.
     if let gq = GeoQueryParse.parse(line, context: context) {
         return evalGeoLine(gq, geo: geo, decimalPlaces: decimalPlaces, context: context)
+    }
+    // Everyday wording (`square root of 25`, `20 divided by 4`) is the
+    // notation spelled in words: the same pipeline answers the notation.
+    if let answer = MathPhrases.evaluate(line, env: &env, context: context, { text, env in
+        evalLineTyped(text, env: &env, rates: rates, decimalPlaces: decimalPlaces,
+                      now: now, calendar: calendar, weather: weather, geo: geo,
+                      context: context, unitContext: unitContext, preferences: preferences,
+                      financial: financial, random: random, localUnits: localUnits)
+    }) {
+        return answer
     }
     // Package 7: the strict natural statistics forms (median/count/
     // standard deviation of a list, random number between X and Y).

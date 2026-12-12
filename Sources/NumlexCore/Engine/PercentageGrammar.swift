@@ -114,10 +114,10 @@ public enum PercentageGrammar {
         var out: [Piece] = []
         var i = line.startIndex
         let isWordStart: (Character) -> Bool = { c in
-            c.isASCII && c.isLetter
+            isNameLetter(c)
         }
         let isWordCont: (Character) -> Bool = { c in
-            c.isASCII && (c.isLetter || c.isNumber)
+            isWordStart(c) || (c.isASCII && c.isNumber)
         }
         while i < line.endIndex {
             if isWordStart(line[i]) {
@@ -314,6 +314,12 @@ public enum PercentageGrammar {
 
     /// Build every phrase form whose keywords are live in `env`.
     static func forms(env: TypedEnv) -> [Form] {
+        allForms.filter { $0.live(env: env) }
+    }
+
+    /// Every phrase form, built once: the forms never change, only which
+    /// of them are live. The evaluation closures capture nothing.
+    nonisolated(unsafe) private static let allForms: [Form] = {
         var out: [Form] = []
 
         // 15% of 490 → 73.5 (left percent-ish; right may be money —
@@ -549,8 +555,8 @@ public enum PercentageGrammar {
             return .number(value: c.value * b.value / a.value, unit: nil, kind: .percent, fraction: nil)
         })
 
-        return out.filter { $0.live(env: env) }
-    }
+        return out
+    }()
 
     // MARK: - matching
 
@@ -596,7 +602,7 @@ public enum PercentageGrammar {
     static func matchResult(form: Form, pcs: [Piece], env: TypedEnv) -> MatchResult {
         var i = 0
         var ops: [Piece] = []
-        let hasCompoundNames = !env.compoundNames.isEmpty
+        let hasCompoundNames = env.hasCompoundNames
         for slot in form.slots {
             if i >= pcs.count {
                 // Pieces exhausted mid-form: the consumed prefix was

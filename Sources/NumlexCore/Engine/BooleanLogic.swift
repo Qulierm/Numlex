@@ -171,7 +171,7 @@ public enum BooleanLogic {
     }
 
     private static func boolWordPattern(_ pattern: String, in line: String) -> Range<String.Index>? {
-        guard let re = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive) else { return nil }
+        guard let re = PatternCache.regex(pattern, caseInsensitive: true) else { return nil }
         let ns = line as NSString
         guard let m = re.firstMatch(in: line, range: NSRange(location: 0, length: ns.length)),
               m.range.location != NSNotFound else { return nil }
@@ -459,7 +459,7 @@ public enum BooleanLogic {
     private static func assignmentLHSOf(_ lhs: String) -> String? {
         let trimmed = lhs.trimmingCharacters(in: .whitespaces)
         if let natural = NaturalCalculation.naturalLHS(lhs) { return natural }
-        guard let re = try? NSRegularExpression(pattern: "^[A-Za-z_]\\w*$") else { return nil }
+        guard let re = PatternCache.regex("^[A-Za-z_]\\w*$") else { return nil }
         return re.firstMatch(in: trimmed, range: NSRange(trimmed.startIndex..., in: trimmed)) != nil
             ? trimmed : nil
     }

@@ -67,39 +67,65 @@ public struct TypedEnv: Equatable {
         /// assignment route guards on this and returns
         /// `Cannot assign to constant` instead of shadowing or mutating.
         public var isConstant: Bool = false
+        /// The display name's lowercased words, split once: the name
+        /// matcher compares them against every line.
+        let words: [String]
+
+        init(display: String, qty: TypedQty, isConstant: Bool = false) {
+            self.display = display
+            self.qty = qty
+            self.isConstant = isConstant
+            words = display.split(whereSeparator: { $0.isWhitespace }).map { $0.lowercased() }
+        }
     }
 
-    private var byKey: [String: Entry]
-    private var order: [String]
+    /// Declaration-order entries (top-down), stored directly: every line
+    /// of the sheet reads them several times.
+    public private(set) var entries: [Entry]
+    /// Canonical name → index into `entries`.
+    private var indexByKey: [String: Int]
+    /// How many entries the legacy single-identifier parser cannot
+    /// reference (`compoundNames.count`, kept current by `store`).
+    private var compoundCount: Int
 
     public init(seed: [String: Double] = [:]) {
-        byKey = [:]
-        order = []
+        entries = []
+        indexByKey = [:]
+        compoundCount = 0
         for (k, v) in seed where v.isFinite {
             set(display: k, qty: .scalar(v))
         }
     }
 
-    /// Declaration-order entries (top-down).
-    public var entries: [Entry] { order.map { byKey[$0]! } }
-
     /// Every declared display name.
-    public var names: [String] { order.map { byKey[$0]!.display } }
+    public var names: [String] { entries.map(\.display) }
 
-    public subscript(key: String) -> Entry? { byKey[key] }
+    public subscript(key: String) -> Entry? { indexByKey[key].map { entries[$0] } }
+
+    /// The one write path: replaces the entry under `key` in place, or
+    /// appends it in declaration order.
+    private mutating func store(_ entry: Entry, key: String) {
+        if let i = indexByKey[key] {
+            if !Self.isLegacyIdentifier(entries[i].display) { compoundCount -= 1 }
+            entries[i] = entry
+        } else {
+            indexByKey[key] = entries.count
+            entries.append(entry)
+        }
+        if !Self.isLegacyIdentifier(entry.display) { compoundCount += 1 }
+    }
 
     public func entry(display: String) -> Entry? {
-        byKey[canonicalNameKey(display)]
+        self[canonicalNameKey(display)]
     }
 
     public mutating func set(display: String, qty: TypedQty) {
         let k = canonicalNameKey(display)
-        if byKey[k] == nil { order.append(k) }
         // A plain set never demotes an immutable constant (the
         // assignment guards make this path unreachable; the flag is
         // the safety net that keeps it so).
-        let isConstant = byKey[k]?.isConstant ?? false
-        byKey[k] = Entry(display: display, qty: qty, isConstant: isConstant)
+        let isConstant = self[k]?.isConstant ?? false
+        store(Entry(display: display, qty: qty, isConstant: isConstant), key: k)
     }
 
     /// Records an IMMUTABLE global constant (r33). A later plain
@@ -108,8 +134,7 @@ public struct TypedEnv: Equatable {
     /// is the safety net that makes it so.
     public mutating func setConstant(display: String, qty: TypedQty) {
         let k = canonicalNameKey(display)
-        if byKey[k] == nil { order.append(k) }
-        byKey[k] = Entry(display: display, qty: qty, isConstant: true)
+        store(Entry(display: display, qty: qty, isConstant: true), key: k)
     }
 
     /// Whether a display name is an active global constant (case/
@@ -123,7 +148,7 @@ public struct TypedEnv: Equatable {
     }
 
     public func isConstant(display: String) -> Bool {
-        byKey[canonicalNameKey(display)]?.isConstant == true
+        self[canonicalNameKey(display)]?.isConstant == true
     }
 
     /// Scalar projection for the legacy `[String: Double]` plumbing.
@@ -135,21 +160,21 @@ public struct TypedEnv: Equatable {
         return d
     }
 
-    /// Whether a display name is a legacy single ASCII identifier
-    /// (`[A-Za-z_]\w*`). Multiword names (and anything non-ASCII) are
-    /// compound: only the shared typed pipeline can reference them.
+    /// Whether a display name is one word the tokenizer reads as a single
+    /// identifier (`rent`, `цена`, `x_1`). Multiword names are compound:
+    /// only the shared typed pipeline can reference them.
     public static func isLegacyIdentifier(_ s: String) -> Bool {
-        guard let first = s.first else { return false }
-        guard (first.isLetter && first.isASCII) || first == "_" else { return false }
-        return s.allSatisfy {
-            ($0.isLetter || $0.isNumber) && $0.isASCII || $0 == "_"
-        }
+        guard let first = s.first, first == "_" || isNameLetter(first) else { return false }
+        return s.allSatisfy { isNameLetter($0) || $0 == "_" || ($0.isASCII && $0.isNumber) }
     }
 
     /// Names the legacy single-identifier parser cannot reference.
     public var compoundNames: [Entry] {
         entries.filter { !Self.isLegacyIdentifier($0.display) }
     }
+
+    /// `!compoundNames.isEmpty` without building the list.
+    public var hasCompoundNames: Bool { compoundCount > 0 }
 }
 
 // MARK: - Named-value reference matching
@@ -172,35 +197,23 @@ public enum NamedValues {
         public let entry: TypedEnv.Entry
     }
 
-    private struct Name {
-        let display: String
-        let words: [String]
-        let entry: TypedEnv.Entry
-    }
-
     /// Every declared-name occurrence in `line`, or empty when no
     /// declared name appears.
     public static func matches(in line: String, env: TypedEnv) -> [Match] {
-        let names: [Name] = env.entries.map {
-            Name(display: $0.display,
-                 words: $0.display.split(whereSeparator: { $0.isWhitespace })
-                     .map { $0.lowercased() },
-                 entry: $0)
-        }
-        guard !names.isEmpty else { return [] }
+        guard !env.entries.isEmpty else { return [] }
         let ns = line as NSString
         let len = ns.length
         var result: [Match] = []
         var pos = 0
         while pos < len {
             let c = ns.character(at: pos)
-            guard isAsciiLetter16(c) else { pos += 1; continue }
-            if pos > 0, isAlnum16(ns.character(at: pos - 1)) {
+            guard isNameLetter16(c) else { pos += 1; continue }
+            if pos > 0, isWordChar16(ns.character(at: pos - 1)), ns.character(at: pos - 1) != 0x5F {
                 pos += 1
                 continue
             }
             var best: (range: NSRange, entry: TypedEnv.Entry)?
-            for name in names {
+            for name in env.entries {
                 var p = pos
                 var ok = true
                 for w in name.words {
@@ -219,7 +232,7 @@ public enum NamedValues {
                 guard ok, p > pos else { continue }
                 let r = NSRange(location: pos, length: p - pos)
                 if best == nil || r.length > best!.range.length {
-                    best = (r, name.entry)
+                    best = (r, name)
                 }
             }
             if let b = best {
@@ -260,7 +273,7 @@ public enum NamedValues {
     /// (non-single-identifier) name — kept for classification and
     /// declared-name detection.
     public static func referencesCompoundName(_ line: String, env: TypedEnv) -> Bool {
-        guard !env.compoundNames.isEmpty else { return false }
+        guard env.hasCompoundNames else { return false }
         return matches(in: line, env: env).contains {
             !TypedEnv.isLegacyIdentifier($0.display)
         }
@@ -298,21 +311,31 @@ public enum NamedValues {
     }
 }
 
-private func isAsciiLetter16(_ c: UInt16) -> Bool {
-    (0x41...0x5A).contains(c) || (0x61...0x7A).contains(c)
+/// A letter a declared name may contain: any alphabet (`цена`, `größe`,
+/// `价格`). U+0400 is reserved for `namePlaceholder`.
+func isNameLetter16(_ c: UInt16) -> Bool {
+    if c < 0x80 { return (0x41...0x5A).contains(c) || (0x61...0x7A).contains(c) }
+    guard c != 0x0400, let scalar = UnicodeScalar(c) else { return false }
+    return scalar.properties.isAlphabetic
+}
+
+/// `isNameLetter16` for a whole character (`й` may be two units).
+func isNameLetter(_ c: Character) -> Bool {
+    c.isLetter && c.utf16.first.map(isNameLetter16) == true
 }
 
 private func isAlnum16(_ c: UInt16) -> Bool {
-    isAsciiLetter16(c) || (0x30...0x39).contains(c)
+    isNameLetter16(c) || (0x30...0x39).contains(c)
 }
 
+/// Combining marks continue a word: pasted text may spell `й` as two units.
 private func isWordChar16(_ c: UInt16) -> Bool {
-    isAlnum16(c) || c == 0x5F
+    isAlnum16(c) || c == 0x5F || (0x0300...0x036F).contains(c)
 }
 
 /// Placeholder identifier for one substituted name: a Cyrillic letter
-/// (a legal tokenizer identifier) that is not a legal English name and
-/// cannot appear in user prose. `placeholder(0)` = U+0400 followed by
+/// (a legal tokenizer identifier) that no alphabet in use here
+/// needs and that declared names may not contain. `placeholder(0)` = U+0400 followed by
 /// `0`.
 public func namePlaceholder(_ index: Int) -> String {
     "\u{0400}" + String(index)
