@@ -567,6 +567,16 @@ func evalLineTyped(_ line: String,
     if let gq = GeoQueryParse.parse(line, context: context) {
         return evalGeoLine(gq, geo: geo, decimalPlaces: decimalPlaces, context: context)
     }
+    // Everyday wording (`square root of 25`, `20 divided by 4`) is the
+    // notation spelled in words: the same pipeline answers the notation.
+    if let answer = MathPhrases.evaluate(line, env: &env, context: context, { text, env in
+        evalLineTyped(text, env: &env, rates: rates, decimalPlaces: decimalPlaces,
+                      now: now, calendar: calendar, weather: weather, geo: geo,
+                      context: context, unitContext: unitContext, preferences: preferences,
+                      financial: financial, random: random, localUnits: localUnits)
+    }) {
+        return answer
+    }
     // Package 7: the strict natural statistics forms (median/count/
     // standard deviation of a list, random number between X and Y).
     if !BooleanLogic.hasAssignment(line),

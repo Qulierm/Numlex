@@ -380,6 +380,11 @@ struct EngineTests {
         try `case`.body()
     }
 
+    @Test(arguments: mathPhraseCases)
+    func mathPhrase(`case`: EngineCase) throws {
+        try `case`.body()
+    }
+
     @Test(arguments: pasteLagCases)
     func pasteLag(`case`: EngineCase) throws {
         try `case`.body()

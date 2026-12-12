@@ -237,11 +237,12 @@ public let calculationCases: [EngineCase] = [
         try calcNumber("room 101", 101)
         try calcNumber("max 5 people", 5)
         // …but a word that changes the value is not neutral.
-        for line in ["sqrt 16", "sin 30", "ln 10", "1 million", "2 thousand", "3 dozen", "5 billion + 1",
+        for line in ["sin 30", "ln 10", "1 million", "2 thousand", "3 dozen", "5 billion + 1",
                      "3 hundred", "2 pi", "2pi", "tau 2", "3pm in Tokyo", "9 am in London", "1e400 + 1"] {
             try calcError(line)
         }
         try calcNumber("sqrt(16)", 4)
+        try calcNumber("sqrt 16", 4)
         try calcNumber("5M + 1", 5_000_001)
     },
     EngineCase("calc-percent-phrases-over-named-values") {

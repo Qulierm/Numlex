@@ -268,6 +268,10 @@ public enum SyntaxClassifier {
             // the longer/earlier unit span wins, so a unit expression is
             // never split by an operator color.
             var withGrammar = spans
+            if isMath, let phrase = MathPhrases.rewrite(line, env: env, context: context) {
+                withGrammar += phrase.keywords.map { SyntaxSpan(role: .specifier, range: $0) }
+                withGrammar += expressionSpans(line, variables: env.scalarDict(), context: context)
+            }
             if isMath && !spans.isEmpty {
                 withGrammar += operatorSpans(line)
                 withGrammar += specifierSpans(line)

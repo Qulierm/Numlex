@@ -371,6 +371,35 @@ public func resolveSheet(
             return dated
         }
 
+        // Everyday wording around answers (`average of <token> and
+        // <token>`): the tokens stand in as named values on the same
+        // phrase route. Measurements stay with the routes below.
+        var tokenEnv = env
+        var namedLine = line
+        var phraseReady = true
+        for (k, pos) in markerPos.enumerated().reversed() {
+            guard let q = quantities[k], q.boolValue == nil,
+                  q.unit == nil || isCurrencyCode(q.unit) else { phraseReady = false; break }
+            let name = "phrasetoken\(k)"
+            tokenEnv.set(display: name, qty: q.unit.map { .money(q.v, code: $0) }
+                ?? .scalar(value: q.v, kind: q.kind, fraction: q.fraction))
+            namedLine = (namedLine as NSString)
+                .replacingCharacters(in: NSRange(location: pos, length: 1), with: name)
+        }
+        if phraseReady,
+           let answer = MathPhrases.evaluate(namedLine, env: &tokenEnv, context: context, { text, env in
+               evalLineTyped(text, env: &env, rates: rates, decimalPlaces: decimalPlaces,
+                             now: now, calendar: calendar, weather: weather, geo: geo,
+                             context: context, unitContext: unitContext, preferences: preferences,
+                             financial: financial, random: random, localUnits: localUnits)
+           }) {
+            if let lhs = BooleanLogic.assignmentSplit(line)?.lhs.trimmingCharacters(in: .whitespaces),
+               let named = tokenEnv.entry(display: lhs) {
+                env.set(display: lhs, qty: named.qty)
+            }
+            return answer
+        }
+
         let qtyByPos: [Int: Qty] = Dictionary(
             uniqueKeysWithValues: markerPos.enumerated().compactMap { k, pos in
                 quantities[k].map { (pos, $0) }
