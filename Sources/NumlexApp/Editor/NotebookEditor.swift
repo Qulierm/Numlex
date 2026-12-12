@@ -358,6 +358,12 @@ final class NotebookEditorCoordinator: NSObject {
 
         tv.delegate = self
         tv.editorCoordinator = self
+        // The view draws the gutter from its own copies; `update` only
+        // forwards later CHANGES, so a new sheet's editor must start with
+        // the current settings. Without this, hidden line numbers were
+        // drawn under the text of every freshly opened sheet.
+        tv.lineNumbers = lineNumbers
+        tv.lineHeight = lineHeight
         tv.string = ""
         tv.minSize = NSSize(width: 0, height: 0)
         tv.maxSize = contentSize
