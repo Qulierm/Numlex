@@ -133,9 +133,9 @@ private struct PhraseParser {
     private var i = 0
     private var depth = 0
     /// Nested phrases that fail are retried as the next reading at every
-    /// level. The budget keeps a hostile line linear: past it nothing
-    /// parses and the line is left to the other lanes.
-    private var budget = 2_000
+    /// level. The budget, counted in tokens read, keeps a hostile line
+    /// linear: past it the line is left to the other lanes.
+    private var budget: Int
 
     private(set) var output = ""
     private(set) var keywords: [NSRange] = []
@@ -146,6 +146,7 @@ private struct PhraseParser {
         self.form = form
         separator = context.argumentSeparator.first ?? ","
         tokens = Self.lex(text, env: env, context: context, separator: separator)
+        budget = 200 + 8 * tokens.count
     }
 
     // MARK: Line
@@ -206,6 +207,8 @@ private struct PhraseParser {
         guard depth <= 32, budget > 0 else { return nil }
         var out = "", previous = Previous.start, isNumeric = false
         loop: while i < tokens.count {
+            budget -= 1
+            guard budget > 0 else { return nil }
             let t = tokens[i]
             switch t.kind {
             case .space:
