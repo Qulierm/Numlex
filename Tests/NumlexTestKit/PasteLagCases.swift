@@ -39,6 +39,28 @@ public let pasteLagCases: [EngineCase] = [
         _ = run(input("a = 2\na * 4", epoch: 1, places: 4), at: noon.addingTimeInterval(60))
         try expectEqual(passes, 5, "clock lines move on with the minute")
     },
+    EngineCase("city-lookup-reads-an-index-not-the-catalog") {
+        guard let catalog = TimezoneCatalog.shared else {
+            throw CaseFailure(message: "timezone catalog missing")
+        }
+        // The indexed answer is the one the documented full walk gives.
+        func walked(_ name: String) -> TimezoneCatalog.CityLookup {
+            let key = TimezoneCatalog.normalizedName(name)
+            return TimezoneCatalog.resolve(candidates: catalog.cities.filter {
+                TimezoneCatalog.normalizedName($0.name) == key
+                    || TimezoneCatalog.normalizedName($0.asciiName) == key
+            })
+        }
+        for name in ["Tokyo", "são paulo", "Sao Paulo", "New York City", "San Jose", "Birmingham", "metres"] {
+            try expectEqual(catalog.zone(forCity: name), walked(name), name)
+        }
+        try expectEqual(catalog.canonicalZone("europe/lisbon"), "Europe/Lisbon")
+        try expect(catalog.canonicalZone("metres") == nil)
+        // 2,000 misses walked the catalog for over ten seconds before.
+        let start = ProcessInfo.processInfo.systemUptime
+        for _ in 0..<2_000 { _ = catalog.zone(forCity: "m") }
+        try expect(ProcessInfo.processInfo.systemUptime - start < 2, "a miss stays cheap")
+    },
     EngineCase("declared-names-keep-order-and-compound-count") {
         var env = TypedEnv()
         try expect(!env.hasCompoundNames)
