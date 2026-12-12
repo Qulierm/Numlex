@@ -375,6 +375,11 @@ struct EngineTests {
         try `case`.body()
     }
 
+    @Test(arguments: variableLinkCases)
+    func variableLink(`case`: EngineCase) throws {
+        try `case`.body()
+    }
+
     @Test(arguments: pasteLagCases)
     func pasteLag(`case`: EngineCase) throws {
         try `case`.body()

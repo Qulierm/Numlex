@@ -133,6 +133,13 @@ enum Design {
     /// animated — the ring's extent is constant; only its opacity
     /// ramps).
     static let tokenHoverRingInset: CGFloat = 2
+
+    // MARK: Variable hover — the mark on a name's first declaration
+
+    static let definitionFillAlpha: CGFloat = 0.22
+    static let definitionStrokeAlpha: CGFloat = 0.7
+    static let definitionCornerRadius: CGFloat = 5
+    static let definitionHPadding: CGFloat = 3
     /// Inactive (broken) token capsule: a quiet dark-gray FLAT surface
     /// with muted text — no gradient, border, sheen or shadow, so it
     /// can never read as live, but stays legible on the editor

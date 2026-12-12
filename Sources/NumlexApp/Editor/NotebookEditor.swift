@@ -791,6 +791,7 @@ final class NotebookEditorCoordinator: NSObject {
         textView.numberContext = numberContext
         if needsRelayout {
             textView.lineNumbers = lineNumbers
+            textView.lineHeight = lineHeight
             applyTypography()
             // Font design/size and gutter changes re-lay-out the
             // document so the answer column's metrics (baselines,
@@ -1216,6 +1217,7 @@ final class NotebookEditorCoordinator: NSObject {
         // back to false on the next edit).
         guard !textView.hasMarkedText() else {
             textView.typingAttributes = typingAttrs
+            textView.setVariableLinks { [] }
             return
         }
         let content = text as NSString
@@ -1230,6 +1232,9 @@ final class NotebookEditorCoordinator: NSObject {
                                            constants: constants,
                                            unitContext: unitContext,
                                            financial: financial)
+
+        // Built on the first hover after an edit, not on every keystroke.
+        textView.setVariableLinks { VariableLinks.links(in: text, spans: spans) }
 
         let font = palette.editorFont(size: fontSize)
         let base: [NSAttributedString.Key: Any] = [
@@ -1895,6 +1900,100 @@ final class NotebookTextView: NSTextView {
            let rect = tokenCapsuleUnionRect(locations: affected) {
             setNeedsDisplay(rect)
         }
+        for rect in definitionRects() {
+            setNeedsDisplay(rect.insetBy(dx: -2, dy: -2))
+        }
+    }
+
+    // MARK: - Variable hover
+
+    /// Hovering a variable marks where the sheet first declared it. The
+    /// mark shares the token hover's fade and is drawn under the text:
+    /// no layout, text, selection or hit-testing effect.
+    private var makeVariableLinks: () -> [VariableLink] = { [] }
+    private var variableLinks: [VariableLink]?
+    private var hoveredDefinition: NSRange?
+    /// Outlives the hover so the fade-out still has something to draw.
+    private var shownDefinition: NSRange?
+
+    /// New text or new spans: old ranges no longer mean anything.
+    func setVariableLinks(_ make: @escaping () -> [VariableLink]) {
+        invalidateHoveredCapsules()
+        makeVariableLinks = make
+        variableLinks = nil
+        shownDefinition = nil
+        if hoveredDefinition != nil {
+            hoveredDefinition = nil
+            startHoverGlowRamp(to: hoveredLocation != nil ? 1 : 0)
+        }
+    }
+
+    private func definition(at p: NSPoint) -> NSRange? {
+        guard let lm = layoutManager, let tc = textContainer, lm.numberOfGlyphs > 0 else { return nil }
+        if variableLinks == nil { variableLinks = makeVariableLinks() }
+        guard let links = variableLinks, !links.isEmpty else { return nil }
+        let point = NSPoint(x: p.x - textContainerOrigin.x, y: p.y - textContainerOrigin.y)
+        // The nearest glyph is not necessarily under the pointer.
+        let glyph = lm.glyphIndex(for: point, in: tc)
+        guard lm.boundingRect(forGlyphRange: NSRange(location: glyph, length: 1), in: tc)
+            .contains(point) else { return nil }
+        let character = lm.characterIndexForGlyph(at: glyph)
+        return links.first { NSLocationInRange(character, $0.usage) }?.definition
+    }
+
+    private func setHoveredDefinition(_ range: NSRange?) {
+        guard range != hoveredDefinition else { return }
+        invalidateHoveredCapsules()
+        hoveredDefinition = range
+        if range != nil { shownDefinition = range }
+        startHoverGlowRamp(to: range != nil || hoveredLocation != nil ? 1 : 0)
+    }
+
+    /// The marked name's boxes in view coordinates: one, or one per row
+    /// when a long name wraps.
+    private func definitionRects() -> [NSRect] {
+        guard let range = shownDefinition, let lm = layoutManager, let tc = textContainer,
+              NSMaxRange(range) <= (textStorage?.length ?? 0) else { return [] }
+        let font = self.font ?? NSFont.systemFont(ofSize: 14)
+        var rects: [NSRect] = []
+        lm.enumerateEnclosingRects(
+            forGlyphRange: lm.glyphRange(forCharacterRange: range, actualCharacterRange: nil),
+            withinSelectedGlyphRange: NSRange(location: NSNotFound, length: 0), in: tc
+        ) { rect, _ in
+            // The vertical box is the one answer capsules use on a row.
+            let box = CaretGeometry.tokenCapsule(
+                rowTop: self.textContainerOrigin.y + rect.minY, rowHeight: rect.height,
+                ascender: font.ascender,
+                naturalHeight: font.ascender - font.descender + font.leading,
+                capHeight: font.capHeight,
+                x: self.textContainerOrigin.x + rect.minX, width: rect.width)
+            rects.append(box.rect.insetBy(dx: -Design.definitionHPadding, dy: 0))
+        }
+        return rects
+    }
+
+    private func drawDefinitionMark(_ clipRect: NSRect) {
+        guard hoverGlow > 0 else { return }
+        for rect in definitionRects() where rect.insetBy(dx: -2, dy: -2).intersects(clipRect) {
+            let path = NSBezierPath(roundedRect: rect, xRadius: Design.definitionCornerRadius,
+                                    yRadius: Design.definitionCornerRadius)
+            Design.caretColor.withAlphaComponent(Design.definitionFillAlpha * hoverGlow).setFill()
+            path.fill()
+            Design.caretColor.withAlphaComponent(Design.definitionStrokeAlpha * hoverGlow).setStroke()
+            path.lineWidth = Design.tokenHoverRingWidth
+            path.stroke()
+        }
+    }
+
+    /// The one pointer entry: an answer capsule wins over a name.
+    private func updateHover(at p: NSPoint?) {
+        let token = p.flatMap { hitLocation(at: $0) }
+        setHoveredDefinition(token == nil ? p.flatMap { definition(at: $0) } : nil)
+        if token != nil, shownDefinition != nil {
+            invalidateHoveredCapsules()
+            shownDefinition = nil
+        }
+        setHoveredLocation(token)
     }
 
     /// Rebuilds the hover hit cache from the SHARED capsule geometry
@@ -1920,23 +2019,19 @@ final class NotebookTextView: NSTextView {
     /// is not key.
     func refreshHoverHit() {
         guard let window, window.isKeyWindow else {
-            setHoveredLocation(nil)
+            updateHover(at: nil)
             return
         }
-        let mouseWindow = window.convertPoint(
-            fromScreen: window.mouseLocationOutsideOfEventStream)
-        guard convert(bounds, to: nil).contains(mouseWindow) else {
-            setHoveredLocation(nil)
-            return
-        }
-        setHoveredLocation(hitLocation(at: convert(mouseWindow, from: nil)))
+        // Already in window coordinates, like an event's location.
+        let p = convert(window.mouseLocationOutsideOfEventStream, from: nil)
+        updateHover(at: visibleRect.contains(p) ? p : nil)
     }
 
     /// Key lost: tracking is inactive while the window is not key, so a
     /// stationary pointer over a token would otherwise leave a stuck
     /// outline until the next move.
     func clearHover() {
-        setHoveredLocation(nil)
+        updateHover(at: nil)
     }
 
     /// Detach (sheet switch / window close): drop the tracking area,
@@ -1956,6 +2051,8 @@ final class NotebookTextView: NSTextView {
         )
         let wasHovering = hoveredLocation != nil
         hoveredLocation = nil
+        hoveredDefinition = nil
+        shownDefinition = nil
         hoverGlow = 0
         if wasHovering, !affected.isEmpty,
            let rect = tokenCapsuleUnionRect(locations: affected) {
@@ -1977,16 +2074,16 @@ final class NotebookTextView: NSTextView {
         hoveredLocation = location
         // r77: the token's own hover emphasis — the same restrained
         // ramp as the source-answer outline on the answer column.
-        startHoverGlowRamp(to: location != nil ? 1 : 0)
+        startHoverGlowRamp(to: location != nil || hoveredDefinition != nil ? 1 : 0)
         onHoverLocationChanged?(location)
     }
 
     override func mouseMoved(with event: NSEvent) {
-        setHoveredLocation(hitLocation(at: convert(event.locationInWindow, from: nil)))
+        updateHover(at: convert(event.locationInWindow, from: nil))
     }
 
     override func mouseExited(with event: NSEvent) {
-        setHoveredLocation(nil)
+        updateHover(at: nil)
     }
 
     override func updateTrackingAreas() {
@@ -2157,6 +2254,7 @@ final class NotebookTextView: NSTextView {
             Design.dividerColor.setFill()
             NSBezierPath(rect: rule).fill()
         }
+        drawDefinitionMark(clipRect)
     }
 
     /// r87: the standard text context menu plus the ONE persistent
