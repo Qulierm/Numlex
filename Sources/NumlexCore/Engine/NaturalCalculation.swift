@@ -123,24 +123,22 @@ public enum NaturalCalculation {
 
     // MARK: - Named money assignment
 
-    /// Validates a natural assignment LHS: bounded English words
-    /// (ASCII letters, digits after the first, `_`), 1–6 words, total
+    /// Validates a natural assignment LHS: bounded words of any
+    /// alphabet (letters, digits after the first, `_`), 1–6 words, total
     /// ≤ 40 chars, no digits-first word, no operators. Returns the
     /// trimmed display name or nil.
     static func naturalLHS(_ raw: String) -> String? {
         let s = raw.trimmingCharacters(in: .whitespaces)
         guard !s.isEmpty, s.count <= 40 else { return nil }
-        guard s.range(of: #"[^A-Za-z_0-9 ]"#, options: .regularExpression) == nil else {
-            return nil
-        }
         let words = s.split(whereSeparator: { $0.isWhitespace })
         guard (1...6).contains(words.count) else { return nil }
         for w in words {
             guard w.count >= 1, w.count <= 24 else { return nil }
             guard let first = w.first, first.isLetter else { return nil }
-            guard w.allSatisfy({ ($0.isLetter || $0.isNumber) && $0.isASCII || $0 == "_" }) else {
-                return nil
-            }
+            guard w.allSatisfy({ c in
+                if c.isASCII { return c.isLetter || c.isNumber || c == "_" }
+                return isNameLetter(c)
+            }) else { return nil }
         }
         return words.joined(separator: " ")
     }
@@ -259,8 +257,10 @@ public enum NaturalCalculation {
             return (name, .error("Invalid expression"))
         }
         // Multiword names may also hold plain (possibly named) scalars;
-        // single identifiers keep the legacy assignment path.
-        guard name.contains(" ") else { return nil }
+        // single identifiers keep the legacy assignment path, which
+        // cannot read a multiword name on the right (`total = monthly
+        // rent + 5`).
+        guard name.contains(" ") || NamedValues.referencesCompoundName(rhsRaw, env: env) else { return nil }
         if let (v, codes) = evaluateNamedExpr(rhsRaw, env: env, context: context,
                                               random: random) {
             guard codes.count <= 1 else { return nil }

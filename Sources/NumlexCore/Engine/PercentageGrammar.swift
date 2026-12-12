@@ -114,10 +114,10 @@ public enum PercentageGrammar {
         var out: [Piece] = []
         var i = line.startIndex
         let isWordStart: (Character) -> Bool = { c in
-            c.isASCII && c.isLetter
+            isNameLetter(c)
         }
         let isWordCont: (Character) -> Bool = { c in
-            c.isASCII && (c.isLetter || c.isNumber)
+            isWordStart(c) || (c.isASCII && c.isNumber)
         }
         while i < line.endIndex {
             if isWordStart(line[i]) {

@@ -160,15 +160,12 @@ public struct TypedEnv: Equatable {
         return d
     }
 
-    /// Whether a display name is a legacy single ASCII identifier
-    /// (`[A-Za-z_]\w*`). Multiword names (and anything non-ASCII) are
-    /// compound: only the shared typed pipeline can reference them.
+    /// Whether a display name is one word the tokenizer reads as a single
+    /// identifier (`rent`, `цена`, `x_1`). Multiword names are compound:
+    /// only the shared typed pipeline can reference them.
     public static func isLegacyIdentifier(_ s: String) -> Bool {
-        guard let first = s.first else { return false }
-        guard (first.isLetter && first.isASCII) || first == "_" else { return false }
-        return s.allSatisfy {
-            ($0.isLetter || $0.isNumber) && $0.isASCII || $0 == "_"
-        }
+        guard let first = s.first, first == "_" || isNameLetter(first) else { return false }
+        return s.allSatisfy { isNameLetter($0) || $0 == "_" || ($0.isASCII && $0.isNumber) }
     }
 
     /// Names the legacy single-identifier parser cannot reference.
@@ -210,8 +207,8 @@ public enum NamedValues {
         var pos = 0
         while pos < len {
             let c = ns.character(at: pos)
-            guard isAsciiLetter16(c) else { pos += 1; continue }
-            if pos > 0, isAlnum16(ns.character(at: pos - 1)) {
+            guard isNameLetter16(c) else { pos += 1; continue }
+            if pos > 0, isWordChar16(ns.character(at: pos - 1)), ns.character(at: pos - 1) != 0x5F {
                 pos += 1
                 continue
             }
@@ -314,21 +311,31 @@ public enum NamedValues {
     }
 }
 
-private func isAsciiLetter16(_ c: UInt16) -> Bool {
-    (0x41...0x5A).contains(c) || (0x61...0x7A).contains(c)
+/// A letter a declared name may contain: any alphabet (`цена`, `größe`,
+/// `价格`). U+0400 is reserved for `namePlaceholder`.
+func isNameLetter16(_ c: UInt16) -> Bool {
+    if c < 0x80 { return (0x41...0x5A).contains(c) || (0x61...0x7A).contains(c) }
+    guard c != 0x0400, let scalar = UnicodeScalar(c) else { return false }
+    return scalar.properties.isAlphabetic
+}
+
+/// `isNameLetter16` for a whole character (`й` may be two units).
+func isNameLetter(_ c: Character) -> Bool {
+    c.isLetter && c.utf16.first.map(isNameLetter16) == true
 }
 
 private func isAlnum16(_ c: UInt16) -> Bool {
-    isAsciiLetter16(c) || (0x30...0x39).contains(c)
+    isNameLetter16(c) || (0x30...0x39).contains(c)
 }
 
+/// Combining marks continue a word: pasted text may spell `й` as two units.
 private func isWordChar16(_ c: UInt16) -> Bool {
-    isAlnum16(c) || c == 0x5F
+    isAlnum16(c) || c == 0x5F || (0x0300...0x036F).contains(c)
 }
 
 /// Placeholder identifier for one substituted name: a Cyrillic letter
-/// (a legal tokenizer identifier) that is not a legal English name and
-/// cannot appear in user prose. `placeholder(0)` = U+0400 followed by
+/// (a legal tokenizer identifier) that no alphabet in use here
+/// needs and that declared names may not contain. `placeholder(0)` = U+0400 followed by
 /// `0`.
 public func namePlaceholder(_ index: Int) -> String {
     "\u{0400}" + String(index)
