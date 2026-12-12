@@ -367,8 +367,8 @@ public let autoConvertCases: [EngineCase] = [
         // and the export snapshot.
         try expect(model.contains("settings.localUnitSystem(measurementSystem: Locale.current.measurementSystem)"),
                    "the app derives the system from the macOS locale")
-        try expectEqual(content.components(separatedBy: "localUnits: model.localUnitContext").count - 1, 3,
-                        "both editor passes and the export context share one value")
+        try expectEqual(content.components(separatedBy: "localUnits: model.localUnitContext").count - 1, 2,
+                        "the one shared live pass and the export context use one value")
         try expect(builder.contains("localUnits: context.localUnits"),
                    "the export resolves with the frozen system")
         try expect(settingsView.contains("model.setAutoConvertUnits($0)"),

@@ -77,6 +77,9 @@ public enum UnitCatalog {
     /// exponents become `^2`/`^3`, and whitespace collapses to single
     /// spaces. Case is NEVER changed here (case-sensitive data units).
     public static func normalize(_ s: String) -> String {
+        // A plain ASCII word is already canonical, and most words are.
+        if s.utf8.allSatisfy({ (0x61...0x7A).contains($0) || (0x41...0x5A).contains($0)
+            || (0x30...0x39).contains($0) }) { return s }
         var out = ""
         out.reserveCapacity(s.count)
         for ch in s {

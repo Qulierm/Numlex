@@ -29,6 +29,9 @@ struct ContentView: View {
     /// offset and its wheel deltas write it back, so both stay 1:1.
     @State private var topOffset: CGFloat = 0
     @State private var metrics = LineMetrics(lines: [])
+    /// The live evaluation shared by the editor and the answer column
+    /// (see `resolvedSheet`). Not observed: it only avoids repeated work.
+    @State private var resolutionCache = SheetResolutionCache()
     @State private var editorBridge: NotebookEditorCoordinator?
     /// The window this view lives in (see `CommandWindows`).
     @State private var commandWindow = CommandWindowBox()
@@ -491,6 +494,53 @@ struct ContentView: View {
         )
     }
 
+    /// The selected sheet evaluated once for the editor and the answer
+    /// column. The body runs on every scroll step, caret layout and
+    /// answer fade, so an unchanged sheet returns its previous result;
+    /// every input is still read here, which keeps observation intact.
+    private func resolvedSheet(weather: WeatherContext,
+                               geo: GeoContext) -> SheetResolutionCache.Resolved {
+        let settings = model.settings
+        let sheet = model.selectedSheet
+        let input = SheetResolutionInput(
+            sheetID: sheet?.id,
+            content: sheet?.content ?? "",
+            lineIDs: sheet?.lineIDs ?? [],
+            references: sheet?.references ?? [],
+            rates: model.rates,
+            decimalPlaces: settings.decimalPlaces,
+            constants: settings.customConstants,
+            weather: weather,
+            geo: geo,
+            context: model.numberContext,
+            customUnits: settings.customUnits,
+            preferences: settings.temporal,
+            financial: model.financialContext,
+            randomEpoch: model.dynamicEpoch,
+            localUnits: model.localUnitContext
+        )
+        return resolutionCache.resolve(input) { input, now, calendar in
+            resolveSheet(
+                content: input.content,
+                lineIDs: input.lineIDs,
+                references: input.references,
+                rates: input.rates,
+                decimalPlaces: input.decimalPlaces,
+                now: now,
+                calendar: calendar,
+                constants: input.constants,
+                weather: input.weather,
+                geo: input.geo,
+                context: input.context,
+                unitContext: model.unitContext,
+                preferences: input.preferences,
+                financial: input.financial,
+                random: model.currentRandomContext,
+                localUnits: input.localUnits
+            )
+        }
+    }
+
     /// The answer column (extracted from `body` ONLY to keep the
     /// detail HStack inside the type-checker's budget — the r43
     /// pattern used by `editorView`). The tree is identical to the
@@ -522,25 +572,7 @@ struct ContentView: View {
             let clean = AnswerDisplay.sanitize(s.answerDisplay, lineIDs: s.lineIDs)
             return Dictionary(uniqueKeysWithValues: clean.map { ($0.lineID, $0.decimalPlaces) })
         }()
-        let rows: [SheetLine] = {
-            let sheet = model.selectedSheet
-            return resolveSheet(
-                content: sheet?.content ?? "",
-                lineIDs: sheet?.lineIDs ?? [],
-                references: sheet?.references ?? [],
-                rates: model.rates,
-                decimalPlaces: settings.decimalPlaces,
-                constants: settings.customConstants,
-                weather: weatherContext,
-                geo: geoContext,
-                context: model.numberContext,
-                unitContext: model.unitContext,
-                preferences: settings.temporal,
-                financial: model.financialContext,
-                random: model.currentRandomContext,
-                localUnits: model.localUnitContext
-            ).lines
-        }()
+        let rows = resolvedSheet(weather: weatherContext, geo: geoContext).lines
         // r77b: per-line result state for the answer-appearance
         // motion model, parallel to `rows`: stable line ID + the row's
         // displayed answer key (the SAME string the answer view
@@ -703,22 +735,7 @@ struct ContentView: View {
                     // Reference-aware evaluation: the SAME one-row-per-
                     // logical-line result as before, plus the live state
                     // of every token marker the editor renders.
-                    let resolved = resolveSheet(
-                        content: sheet?.content ?? "",
-                        lineIDs: sheet?.lineIDs ?? [],
-                        references: sheet?.references ?? [],
-                        rates: model.rates,
-                        decimalPlaces: settings.decimalPlaces,
-                        constants: settings.customConstants,
-                        weather: weatherContext,
-                        geo: geoContext,
-                        context: model.numberContext,
-                        unitContext: model.unitContext,
-                        preferences: settings.temporal,
-                        financial: model.financialContext,
-                        random: model.currentRandomContext,
-                        localUnits: model.localUnitContext
-                    )
+                    let resolved = resolvedSheet(weather: weatherContext, geo: geoContext)
                     // r43: the editor view (identical tree; the
                     // initializer is a method for the type-checker's
                     // budget).

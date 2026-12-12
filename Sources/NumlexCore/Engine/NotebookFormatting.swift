@@ -193,16 +193,16 @@ public enum NotebookFormatting {
         }
         let timeWords = "(?:s|sec|secs|second|seconds|min|mins|minute|minutes|"
             + "h|hr|hrs|hour|hours|d|day|days|w|wk|wks|week|weeks)"
-        if line.range(of: "(?<![A-Za-z0-9_])per\\s+" + timeWords + "(?![a-z0-9])",
-                      options: [.regularExpression, .caseInsensitive]) != nil {
+        if PatternCache.matches("(?<![A-Za-z0-9_])per\\s+" + timeWords + "(?![a-z0-9])",
+                                in: line, caseInsensitive: true) {
             return true
         }
-        if line.range(of: "/\\s*" + timeWords + "(?![a-z0-9])",
-                      options: [.regularExpression, .caseInsensitive]) != nil {
+        if PatternCache.matches("/\\s*" + timeWords + "(?![a-z0-9])",
+                                in: line, caseInsensitive: true) {
             return true
         }
-        if line.range(of: "(?<![A-Za-z0-9_])\\d+(?:\\.\\d+)?\\s+" + timeWords + "(?![a-z0-9])",
-                      options: [.regularExpression, .caseInsensitive]) != nil {
+        if PatternCache.matches("(?<![A-Za-z0-9_])\\d+(?:\\.\\d+)?\\s+" + timeWords + "(?![a-z0-9])",
+                                in: line, caseInsensitive: true) {
             return true
         }
         if NamedValues.matches(in: line, env: env).contains(

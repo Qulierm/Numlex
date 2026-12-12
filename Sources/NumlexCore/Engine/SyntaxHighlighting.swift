@@ -823,19 +823,8 @@ public enum SyntaxClassifier {
 
     // MARK: - Regex helpers (UTF-16 ranges via NSString)
 
-    /// Every pattern here is a literal or derived from the number format,
-    /// so the cache is small; NSCache is safe to share between threads.
-    nonisolated(unsafe) private static let compiled = NSCache<NSString, NSRegularExpression>()
-
-    private static func regex(_ pattern: String) -> NSRegularExpression? {
-        if let known = compiled.object(forKey: pattern as NSString) { return known }
-        guard let re = try? NSRegularExpression(pattern: pattern) else { return nil }
-        compiled.setObject(re, forKey: pattern as NSString)
-        return re
-    }
-
     private static func matches(_ pattern: String, in ns: NSString) -> [NSRange] {
-        guard let re = regex(pattern) else { return [] }
+        guard let re = PatternCache.regex(pattern) else { return [] }
         let full = NSRange(location: 0, length: ns.length)
         return re.matches(in: ns as String, range: full).map(\.range)
     }
@@ -847,7 +836,7 @@ public enum SyntaxClassifier {
     /// The range of a capture group of the first match (UTF-16 offsets).
     private static func firstMatchGroup(_ pattern: String, group: Int = 1,
                                         in ns: NSString) -> NSRange? {
-        guard let re = regex(pattern) else { return nil }
+        guard let re = PatternCache.regex(pattern) else { return nil }
         let full = NSRange(location: 0, length: ns.length)
         guard let m = re.firstMatch(in: ns as String, range: full),
               m.numberOfRanges > group else { return nil }

@@ -1481,11 +1481,13 @@ final class NotebookEditorCoordinator: NSObject {
                     var fragmentTops = Set<Double>()
                     var g = firstGlyph
                     while g <= lastGlyph {
-                        let frag = lm.lineFragmentRect(forGlyphAt: g, effectiveRange: nil)
+                        // One step per fragment, not per glyph.
+                        var covered = NSRange(location: g, length: 1)
+                        let frag = lm.lineFragmentRect(forGlyphAt: g, effectiveRange: &covered)
                         top = min(top, frag.minY)
                         bottom = max(bottom, frag.maxY)
                         fragmentTops.insert(frag.minY)
-                        g += 1
+                        g = max(g + 1, NSMaxRange(covered))
                     }
                     fragments = fragmentTops.count
                 } else {

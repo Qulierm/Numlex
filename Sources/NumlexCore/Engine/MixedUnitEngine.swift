@@ -970,7 +970,8 @@ enum MixedUnitLine {
         // (`İ`), and its indices do not belong to this string.
         var best: Range<String.Index>?
         for kw in [" to ", " in ", " as "] {
-            guard let r = line.range(of: kw, options: [.caseInsensitive, .backwards]) else { continue }
+            guard !line.certainlyLacks(kw),
+                  let r = line.range(of: kw, options: [.caseInsensitive, .backwards]) else { continue }
             if let b = best, b.lowerBound >= r.lowerBound { continue }
             best = r
         }

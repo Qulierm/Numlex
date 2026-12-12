@@ -187,7 +187,8 @@ enum FinancialPhraseLane {
     /// `Rates unavailable`.
     private static func roiShape(_ line: String, resolve: MoneyResolver,
                                  rates: Rates) -> Outcome? {
-        guard let investedRange = line.range(of: " invested ", options: .caseInsensitive),
+        guard !line.certainlyLacks(" invested "),
+              let investedRange = line.range(of: " invested ", options: .caseInsensitive),
               let returnedRange = line.range(of: " returned", options: .caseInsensitive),
               investedRange.upperBound <= returnedRange.lowerBound else { return nil }
         let rawLeft = String(line[line.startIndex..<investedRange.lowerBound])
@@ -237,7 +238,8 @@ enum FinancialPhraseLane {
                                   resolve: MoneyResolver,
                                   context: NumberFormatContext,
                                   rates: Rates) -> Outcome {
-        guard let investedRange = body.range(of: " invested ", options: .caseInsensitive),
+        guard !body.certainlyLacks(" invested "),
+              let investedRange = body.range(of: " invested ", options: .caseInsensitive),
               let returnedRange = body.range(of: " returned", options: .caseInsensitive),
               investedRange.upperBound <= returnedRange.lowerBound else {
             return .error("Invalid financial expression")
@@ -553,7 +555,8 @@ enum FinancialPhraseLane {
     static func splitAtTail(_ body: String)
         -> (operand: String, offset: Int, tail: String)? {
         for keyword in [" after ", " for "] {
-            guard let range = body.range(of: keyword, options: .caseInsensitive) else { continue }
+            guard !body.certainlyLacks(keyword),
+                  let range = body.range(of: keyword, options: .caseInsensitive) else { continue }
             let rawOperand = String(body[body.startIndex..<range.lowerBound])
             let operand = rawOperand.trimmingCharacters(in: .whitespaces)
             let leading = rawOperand.prefix { $0 == " " || $0 == "\t" }.count

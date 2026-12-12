@@ -370,6 +370,11 @@ struct EngineTests {
         try `case`.body()
     }
 
+    @Test(arguments: pasteLagCases)
+    func pasteLag(`case`: EngineCase) throws {
+        try `case`.body()
+    }
+
     @Test(arguments: autoConvertCases)
     func autoConvertCase(`case`: EngineCase) throws {
         try `case`.body()

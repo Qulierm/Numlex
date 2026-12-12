@@ -49,17 +49,17 @@ public enum IntegerLane {
     /// always; bitwise glyphs / the xor word only with math content
     /// (a lone `&` in pure prose stays prose).
     public static func hasStrongTrigger(_ line: String, env: TypedEnv) -> Bool {
-        if line.range(of: #"0[xX][0-9a-fA-F_]"#, options: .regularExpression) != nil {
+        if PatternCache.matches(#"0[xX][0-9a-fA-F_]"#, in: line) {
             return true
         }
-        if line.range(of: #"(?i)0[bB][01_]"#, options: .regularExpression) != nil {
+        if PatternCache.matches(#"(?i)0[bB][01_]"#, in: line) {
             return true
         }
-        if line.range(of: #"(?i)0[oO][0-9_]"#, options: .regularExpression) != nil {
+        if PatternCache.matches(#"(?i)0[oO][0-9_]"#, in: line) {
             return true
         }
         for f in baseFunctionNames {
-            if line.range(of: f + #"\s*\("#, options: [.regularExpression, .caseInsensitive]) != nil {
+            if PatternCache.matches(f + #"\s*\("#, in: line, caseInsensitive: true) {
                 return true
             }
         }
@@ -68,7 +68,7 @@ public enum IntegerLane {
         // and stay with the boolean lane) or the shift pairs — each
         // requires math content so pure prose never becomes an error.
         if hasMathContent(line, env: env) {
-            if line.range(of: #"(?<![&|])[&|](?![&|])"#, options: .regularExpression) != nil {
+            if PatternCache.matches(#"(?<![&|])[&|](?![&|])"#, in: line) {
                 return true
             }
             if line.contains("<<") || line.contains(">>") { return true }

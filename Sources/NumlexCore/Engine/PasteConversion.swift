@@ -41,8 +41,7 @@ public enum PasteConversion {
 
     private static func convertLine(_ line: String,
                                     context: NumberFormatContext) -> String {
-        guard let regex = try? NSRegularExpression(pattern: spanPattern,
-                                                   options: []) else {
+        guard let regex = PatternCache.regex(spanPattern) else {
             return line
         }
         let ns = line as NSString

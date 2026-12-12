@@ -67,39 +67,65 @@ public struct TypedEnv: Equatable {
         /// assignment route guards on this and returns
         /// `Cannot assign to constant` instead of shadowing or mutating.
         public var isConstant: Bool = false
+        /// The display name's lowercased words, split once: the name
+        /// matcher compares them against every line.
+        let words: [String]
+
+        init(display: String, qty: TypedQty, isConstant: Bool = false) {
+            self.display = display
+            self.qty = qty
+            self.isConstant = isConstant
+            words = display.split(whereSeparator: { $0.isWhitespace }).map { $0.lowercased() }
+        }
     }
 
-    private var byKey: [String: Entry]
-    private var order: [String]
+    /// Declaration-order entries (top-down), stored directly: every line
+    /// of the sheet reads them several times.
+    public private(set) var entries: [Entry]
+    /// Canonical name → index into `entries`.
+    private var indexByKey: [String: Int]
+    /// How many entries the legacy single-identifier parser cannot
+    /// reference (`compoundNames.count`, kept current by `store`).
+    private var compoundCount: Int
 
     public init(seed: [String: Double] = [:]) {
-        byKey = [:]
-        order = []
+        entries = []
+        indexByKey = [:]
+        compoundCount = 0
         for (k, v) in seed where v.isFinite {
             set(display: k, qty: .scalar(v))
         }
     }
 
-    /// Declaration-order entries (top-down).
-    public var entries: [Entry] { order.map { byKey[$0]! } }
-
     /// Every declared display name.
-    public var names: [String] { order.map { byKey[$0]!.display } }
+    public var names: [String] { entries.map(\.display) }
 
-    public subscript(key: String) -> Entry? { byKey[key] }
+    public subscript(key: String) -> Entry? { indexByKey[key].map { entries[$0] } }
+
+    /// The one write path: replaces the entry under `key` in place, or
+    /// appends it in declaration order.
+    private mutating func store(_ entry: Entry, key: String) {
+        if let i = indexByKey[key] {
+            if !Self.isLegacyIdentifier(entries[i].display) { compoundCount -= 1 }
+            entries[i] = entry
+        } else {
+            indexByKey[key] = entries.count
+            entries.append(entry)
+        }
+        if !Self.isLegacyIdentifier(entry.display) { compoundCount += 1 }
+    }
 
     public func entry(display: String) -> Entry? {
-        byKey[canonicalNameKey(display)]
+        self[canonicalNameKey(display)]
     }
 
     public mutating func set(display: String, qty: TypedQty) {
         let k = canonicalNameKey(display)
-        if byKey[k] == nil { order.append(k) }
         // A plain set never demotes an immutable constant (the
         // assignment guards make this path unreachable; the flag is
         // the safety net that keeps it so).
-        let isConstant = byKey[k]?.isConstant ?? false
-        byKey[k] = Entry(display: display, qty: qty, isConstant: isConstant)
+        let isConstant = self[k]?.isConstant ?? false
+        store(Entry(display: display, qty: qty, isConstant: isConstant), key: k)
     }
 
     /// Records an IMMUTABLE global constant (r33). A later plain
@@ -108,8 +134,7 @@ public struct TypedEnv: Equatable {
     /// is the safety net that makes it so.
     public mutating func setConstant(display: String, qty: TypedQty) {
         let k = canonicalNameKey(display)
-        if byKey[k] == nil { order.append(k) }
-        byKey[k] = Entry(display: display, qty: qty, isConstant: true)
+        store(Entry(display: display, qty: qty, isConstant: true), key: k)
     }
 
     /// Whether a display name is an active global constant (case/
@@ -123,7 +148,7 @@ public struct TypedEnv: Equatable {
     }
 
     public func isConstant(display: String) -> Bool {
-        byKey[canonicalNameKey(display)]?.isConstant == true
+        self[canonicalNameKey(display)]?.isConstant == true
     }
 
     /// Scalar projection for the legacy `[String: Double]` plumbing.
@@ -150,6 +175,9 @@ public struct TypedEnv: Equatable {
     public var compoundNames: [Entry] {
         entries.filter { !Self.isLegacyIdentifier($0.display) }
     }
+
+    /// `!compoundNames.isEmpty` without building the list.
+    public var hasCompoundNames: Bool { compoundCount > 0 }
 }
 
 // MARK: - Named-value reference matching
@@ -172,22 +200,10 @@ public enum NamedValues {
         public let entry: TypedEnv.Entry
     }
 
-    private struct Name {
-        let display: String
-        let words: [String]
-        let entry: TypedEnv.Entry
-    }
-
     /// Every declared-name occurrence in `line`, or empty when no
     /// declared name appears.
     public static func matches(in line: String, env: TypedEnv) -> [Match] {
-        let names: [Name] = env.entries.map {
-            Name(display: $0.display,
-                 words: $0.display.split(whereSeparator: { $0.isWhitespace })
-                     .map { $0.lowercased() },
-                 entry: $0)
-        }
-        guard !names.isEmpty else { return [] }
+        guard !env.entries.isEmpty else { return [] }
         let ns = line as NSString
         let len = ns.length
         var result: [Match] = []
@@ -200,7 +216,7 @@ public enum NamedValues {
                 continue
             }
             var best: (range: NSRange, entry: TypedEnv.Entry)?
-            for name in names {
+            for name in env.entries {
                 var p = pos
                 var ok = true
                 for w in name.words {
@@ -219,7 +235,7 @@ public enum NamedValues {
                 guard ok, p > pos else { continue }
                 let r = NSRange(location: pos, length: p - pos)
                 if best == nil || r.length > best!.range.length {
-                    best = (r, name.entry)
+                    best = (r, name)
                 }
             }
             if let b = best {
@@ -260,7 +276,7 @@ public enum NamedValues {
     /// (non-single-identifier) name — kept for classification and
     /// declared-name detection.
     public static func referencesCompoundName(_ line: String, env: TypedEnv) -> Bool {
-        guard !env.compoundNames.isEmpty else { return false }
+        guard env.hasCompoundNames else { return false }
         return matches(in: line, env: env).contains {
             !TypedEnv.isLegacyIdentifier($0.display)
         }
