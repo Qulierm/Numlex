@@ -1189,3 +1189,48 @@ dialog.closing::backdrop {
     transition: none !important;
   }
 }
+
+/* First launch */
+
+.welcome {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: var(--editor);
+  color: var(--text);
+  text-align: center;
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+
+.welcome.closing {
+  opacity: 0;
+  transform: translateY(-24px);
+}
+
+.welcome-icon {
+  width: 176px;
+  height: 176px;
+  border-radius: 34px;
+  object-fit: contain;
+}
+
+.welcome-slogan {
+  margin: 8px 0 2px;
+  font-size: 34px;
+  line-height: 1.15;
+  font-weight: 400;
+}
+
+.welcome-slogan strong {
+  font-weight: 600;
+}
+
+.welcome-start {
+  min-width: 128px;
+  margin-top: 10px;
+}

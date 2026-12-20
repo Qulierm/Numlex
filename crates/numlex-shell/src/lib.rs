@@ -54,6 +54,8 @@ pub enum Request {
     TaxPresets,
     /// Reads sheets and folders from the macOS app's store.
     ImportMacOs,
+    /// Marks the first-launch welcome as seen.
+    WelcomeDone,
     /// Evaluates a sheet under two regional formats and lists changed answers.
     RegionPreview {
         sheet: String,
@@ -72,6 +74,8 @@ struct Opened<'a> {
     issue: &'a Option<Issue>,
     /// Seconds since 1970.
     rates_fetched_at: u64,
+    /// Whether this is the first launch in an empty data directory.
+    welcome: bool,
 }
 
 enum Message {
@@ -121,6 +125,7 @@ struct Worker {
     samples: Rc<RandomSampleStore>,
     /// When the unsaved changes were made.
     changed: Option<Instant>,
+    welcome: bool,
 }
 
 /// Typing is saved this long after the last key.
@@ -129,12 +134,14 @@ const QUIET: Duration = Duration::from_millis(400);
 impl Worker {
     fn new(directory: PathBuf) -> Worker {
         let cached = Snapshot::load(&directory);
+        let welcome = store::welcome_pending(&directory);
         Worker {
             store: Store::open(&directory),
             rates: cached.as_ref().map(Snapshot::table).unwrap_or_default(),
             rates_fetched_at: cached.map_or(0, |cached| cached.fetched_at),
             samples: Rc::default(),
             changed: None,
+            welcome,
             directory,
         }
     }
@@ -173,8 +180,14 @@ impl Worker {
                     library: &self.store.library,
                     issue: &self.store.issue,
                     rates_fetched_at: self.rates_fetched_at,
+                    welcome: self.welcome,
                 };
                 serde_json::to_value(opened).map_err(|error| error.to_string())
+            }
+            Request::WelcomeDone => {
+                store::mark_welcome_done(&self.directory);
+                self.welcome = false;
+                Ok(json!(null))
             }
             Request::Save { library } => {
                 self.store.library = Library { version: VERSION, ..library };

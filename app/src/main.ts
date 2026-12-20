@@ -7,6 +7,7 @@ import { fadeIn } from "./motion.ts";
 import { openMenu, type Item } from "./menu.ts";
 import { openSettings, showMessage, statisticNames } from "./preferences.ts";
 import { exportSheet, parseSheetFile, suggestedFilename } from "./sheetfile.ts";
+import welcomeIcon from "./welcome.png";
 import {
   applyLook,
   defaultSettings,
@@ -24,7 +25,7 @@ const root = document.documentElement;
 root.classList.toggle("in-app", backend.inApp);
 root.classList.toggle("mac", isMac);
 
-const { library, issue, ratesFetchedAt } = await backend.open();
+const { library, issue, ratesFetchedAt, welcome } = await backend.open();
 let settings = readSettings(library.settings);
 // Before anything is drawn.
 setLanguage(settings.language);
@@ -651,6 +652,31 @@ if (library.sheets.length === 0) {
   if (settings.launch === "new" && last.content.trim() !== "") newSheet(null);
   else select(last.id);
 }
+function showWelcome() {
+  const overlay = el("div", { class: "welcome", role: "dialog", "aria-modal": "true", "aria-label": "Numlex" },
+    el("img", { class: "welcome-icon", src: welcomeIcon, alt: "" }),
+    el("p", { class: "welcome-slogan" },
+      el("strong", {}, "Think "), "freely.",
+      el("br"),
+      "We’ll do the ", el("strong", {}, "math.")),
+    el("button", {
+      class: "button primary welcome-start",
+      onclick: () => {
+        void backend.welcomeDone();
+        overlay.classList.add("closing");
+        setTimeout(() => {
+          overlay.remove();
+          editor.view.focus();
+        }, 220);
+      },
+    }, t("welcomeGetStarted")),
+  );
+  document.body.append(overlay);
+  overlay.querySelector<HTMLButtonElement>(".welcome-start")?.focus();
+}
+
+if (welcome) showWelcome();
+
 if (issue?.kind === "recovered") {
   showMessage(t("recoveredTitle"), t("recoveredMessage").replace("{file}", issue.backup));
 } else if (issue) {

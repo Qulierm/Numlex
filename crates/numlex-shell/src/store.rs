@@ -176,6 +176,27 @@ fn salvage(data: &[u8]) -> Library {
 
 pub const VERSION: u32 = 1;
 
+const WELCOME_MARKER: &str = "welcome-v1";
+const ARTIFACTS: [&str; 2] = ["store.json", "rates.json"];
+
+/// The Swift app's first-launch rule: show the welcome only for a directory
+/// with no marker and no prior artifacts; record the marker for an old user
+/// who simply has no marker yet.
+pub fn welcome_pending(directory: &Path) -> bool {
+    if directory.join(WELCOME_MARKER).exists() {
+        return false;
+    }
+    if ARTIFACTS.iter().any(|name| directory.join(name).exists()) {
+        let _ = mark_welcome_done(directory);
+        return false;
+    }
+    true
+}
+
+pub fn mark_welcome_done(directory: &Path) {
+    let _ = replace(directory, WELCOME_MARKER, b"1\n");
+}
+
 /// The sheets and folders found in the macOS app's store.
 #[derive(Debug, Default, PartialEq, Serialize)]
 pub struct MacImport {
@@ -377,6 +398,18 @@ mod tests {
         assert_eq!(sheet.highlights[0].color, "green");
         assert_eq!(sheet.created_at, 978_307_200_000.0);
         assert_eq!(sheet.modified_at, 978_307_260_000.0);
+    }
+
+    #[test]
+    fn the_welcome_shows_only_for_a_new_data_directory() {
+        let directory = Directory::new("welcome");
+        assert!(welcome_pending(&directory.0));
+        mark_welcome_done(&directory.0);
+        assert!(!welcome_pending(&directory.0));
+        let old = Directory::new("welcome-old");
+        fs::write(old.0.join(FILE), "{}").unwrap();
+        assert!(!welcome_pending(&old.0));
+        assert!(old.0.join("welcome-v1").exists());
     }
 
     #[test]
