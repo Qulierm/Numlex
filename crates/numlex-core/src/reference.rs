@@ -2147,6 +2147,21 @@ fn eval_token_line(
     }
 }
 
+/// A line without links. Unlike [`sheet::evaluate`], every line that starts
+/// with `#` stays blank here, so `#2x` is no calculation.
+fn plain_line(line: &str, names: &mut Names, context: &Context) -> LineResult {
+    if trim(line).is_empty() || line.starts_with('#') {
+        return LineResult::Blank;
+    }
+    if let Some(title) = line.strip_prefix("// ") {
+        return LineResult::Title(trim(title).to_owned());
+    }
+    if line.starts_with("//") {
+        return LineResult::Blank;
+    }
+    line::evaluate(line, names, context).map_or(LineResult::Skip, LineResult::Answer)
+}
+
 /// Resolves a whole sheet with live answer references. Returns one line per
 /// logical source line (in order) and one state per marker in the content.
 pub fn resolve(
@@ -2291,8 +2306,8 @@ pub fn resolve(
                         is_total = true;
                         is_dynamic = dynamic;
                         is_derived = true;
-                    } else if let Some(answer) = line::evaluate(work, names, &ctx) {
-                        result = LineResult::Answer(answer);
+                    } else {
+                        result = plain_line(work, names, &ctx);
                         let consumed = random.did_consume();
                         let referenced_dynamic = names
                             .find(work)
@@ -2307,8 +2322,6 @@ pub fn resolve(
                         }
                         let eligible = SheetAggregateState::contribution(&result, work);
                         tag_aggregates.observe(&analysis.tags, eligible, is_dynamic);
-                    } else {
-                        result = LineResult::Skip;
                     }
                 }
             }

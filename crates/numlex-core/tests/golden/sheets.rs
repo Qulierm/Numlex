@@ -166,14 +166,7 @@ fn token_text(location: usize, state: &TokenState) -> String {
 fn seeded(profile: &str) -> Names {
     let mut names = Names::default();
     if profile == "constants" {
-        names.set_constant(
-            "TAX",
-            Value::Scalar {
-                value: 0.2,
-                kind: NumericKind::Percent,
-                fraction: None,
-            },
-        );
+        names.set_constant("TAX", Value::plain(0.2));
         names.set_constant("total", Value::plain(7.0));
         names.set_constant("subtotal", Value::plain(5.0));
         names.set_constant("grand total", Value::plain(3.0));

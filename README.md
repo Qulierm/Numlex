@@ -51,7 +51,11 @@ NUMLEX_GOLDEN=$PWD/golden cargo test
 ```
 
 `tools/golden/sheets.py 17 stress` makes a larger seed-17 sheet corpus for
-longer checks; its cases are recorded the same way. A few Swift 5.0.1 quirks
+longer checks; its cases are recorded the same way. `tools/golden/links.py 1
+40000 lines.txt` mixes the random lines with totals, tags and links, which finds
+cases nobody thought of. Swift 5.0.1 crashes on a percent phrase where a digit
+follows a link directly; this engine answers "Invalid reference" instead, so
+leave such sheets out. A few Swift 5.0.1 quirks
 in the token routes are deliberately mirrored so the recordings stay exact;
 the comments beside those paths in `reference.rs` explain why.
 
