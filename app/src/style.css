@@ -483,7 +483,8 @@ button {
   white-space: nowrap;
 }
 
-.answer:not(:empty):hover {
+.answer:not(:empty):hover,
+.answer.source-hover {
   box-shadow: 0 0 0 2px var(--accent);
   border-radius: 5px;
 }
@@ -611,6 +612,7 @@ button {
 .tag-marker { color: var(--tag-marker); }
 .tag { color: var(--tag); }
 .divider { color: var(--divider); }
+.definition-hover { box-shadow: 0 0 0 2px var(--accent); border-radius: 4px; }
 
 /* Highlighted lines are filled on both the text and answer sides. */
 .highlight-yellow { background: var(--highlight-yellow); }

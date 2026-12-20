@@ -87,6 +87,8 @@ export interface View {
   title: string | null;
   /** Formatting of the lines just typed, as changes to the sent text. */
   edits: { from: number; to: number; insert: string }[];
+  /** UTF-16 ranges of variable uses and the declarations they name. */
+  variableLinks: { usage: [number, number]; definition: [number, number] }[];
 }
 
 export interface Environment {

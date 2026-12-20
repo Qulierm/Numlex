@@ -28,6 +28,7 @@ interface Shown {
   /** Rows by line ID, so they stay with their lines until the next answer. */
   rows: ReadonlyMap<string, Row>;
   decorations: DecorationSet;
+  variableLinks: View["variableLinks"];
 }
 
 const FORMAT = "input.type.format";
@@ -38,21 +39,34 @@ const changed = new WeakSet<Row>();
 class LinkWidget extends WidgetType {
   readonly text: string;
   readonly isBroken: boolean;
+  /** The current line of the answer this link points at, when it exists. */
+  readonly sourceLine: number | undefined;
   /** Not drawn yet since it was put in. */
   isNew: boolean;
-  constructor(text: string, isBroken: boolean, isNew: boolean) {
+  constructor(text: string, isBroken: boolean, isNew: boolean, sourceLine?: number) {
     super();
     this.text = text;
     this.isBroken = isBroken;
     this.isNew = isNew;
+    this.sourceLine = sourceLine;
   }
   override eq(other: LinkWidget) {
-    return other.text === this.text && other.isBroken === this.isBroken;
+    return other.text === this.text && other.isBroken === this.isBroken && other.sourceLine === this.sourceLine;
   }
   override toDOM() {
     const pill = document.createElement("span");
     pill.className = this.isBroken ? "link broken" : "link";
     pill.textContent = this.text;
+    if (this.sourceLine !== undefined) {
+      const answer = () =>
+        pill.closest(".cm-editor")?.querySelector<HTMLElement>(`.answers .answer[data-line="${this.sourceLine}"]`);
+      const show = () => answer()?.classList.add("source-hover");
+      const hide = () => answer()?.classList.remove("source-hover");
+      pill.addEventListener("mouseenter", show);
+      pill.addEventListener("mouseleave", hide);
+      pill.addEventListener("focus", show);
+      pill.addEventListener("blur", hide);
+    }
     if (this.isNew) pill.classList.add("new");
     this.isNew = false;
     return pill;
@@ -74,14 +88,18 @@ function decorate(state: EditorState, view: View, before: DecorationSet): Decora
       to: line.from + end,
       decoration: Decoration.mark({ class: role }),
     }));
+    const ids = state.field(identity);
     for (let at = line.text.indexOf(MARKER); at >= 0; at = line.text.indexOf(MARKER, at + 1)) {
-      const link = links.get(line.from + at);
+      const location = line.from + at;
+      const link = links.get(location);
       const text = link?.text ?? brokenText(link?.line ?? 0);
       let isNew = before !== Decoration.none;
-      before.between(line.from + at, line.from + at + 1, (_from, _to, { spec }) => {
+      before.between(location, location + 1, (_from, _to, { spec }) => {
         if (spec.widget) isNew = false;
       });
-      const widget = new LinkWidget(link ? text : "?", !link?.text, isNew);
+      const source = ids.links.find((candidate) => candidate.location === location)?.source;
+      const sourceIndex = source === undefined ? -1 : ids.lineIds.indexOf(source);
+      const widget = new LinkWidget(link ? text : "?", !link?.text, isNew, sourceIndex >= 0 ? sourceIndex + 1 : undefined);
       ranges.push({
         from: line.from + at,
         to: line.from + at + 1,
@@ -98,17 +116,21 @@ function decorate(state: EditorState, view: View, before: DecorationSet): Decora
 }
 
 const shown = StateField.define<Shown>({
-  create: () => ({ rows: new Map(), decorations: Decoration.none }),
+  create: () => ({ rows: new Map(), decorations: Decoration.none, variableLinks: [] }),
   update(value, tr) {
     for (const effect of tr.effects) {
       if (!effect.is(setView)) continue;
       const ids = tr.state.field(identity).lineIds;
       const rows = new Map(effect.value.rows.map((row, i) => [ids[i] ?? "", row]));
       for (const [id, row] of rows) if (value.rows.get(id)?.text !== row.text) changed.add(row);
-      return { rows, decorations: decorate(tr.state, effect.value, value.decorations) };
+      return {
+        rows,
+        decorations: decorate(tr.state, effect.value, value.decorations),
+        variableLinks: effect.value.variableLinks ?? [],
+      };
     }
     if (!tr.docChanged) return value;
-    return { ...value, decorations: value.decorations.map(tr.changes) };
+    return { ...value, decorations: value.decorations.map(tr.changes), variableLinks: [] };
   },
   provide: (field) => EditorView.decorations.from(field, (value) => value.decorations),
 });
@@ -117,21 +139,40 @@ export function rowAt(state: EditorState, line: number): Row | undefined {
   return state.field(shown).rows.get(lineId(state, line));
 }
 
+const setDefinition = StateEffect.define<{ from: number; to: number } | null>();
+const definitionMark = StateField.define<DecorationSet>({
+  create: () => Decoration.none,
+  update(value, tr) {
+    for (const effect of tr.effects) {
+      if (!effect.is(setDefinition)) continue;
+      const range = effect.value;
+      return range
+        ? Decoration.set([Decoration.mark({ class: "definition-hover" }).range(range.from, range.to)])
+        : Decoration.none;
+    }
+    return tr.docChanged ? Decoration.none : value.map(tr.changes);
+  },
+  provide: (field) => EditorView.decorations.from(field),
+});
+
 class AnswerMarker extends GutterMarker {
   readonly row: Row;
-  constructor(row: Row) {
+  readonly line: number;
+  constructor(row: Row, line: number) {
     super();
     this.row = row;
+    this.line = line;
     this.elementClass = row.isDivider ? "divider-row" : row.isTotal ? "total-row" : "";
   }
   override eq(other: AnswerMarker) {
-    return JSON.stringify([this.row.text, this.row.short, this.row.note, this.elementClass, this.row.highlight])
-      === JSON.stringify([other.row.text, other.row.short, other.row.note, other.elementClass, other.row.highlight]);
+    return JSON.stringify([this.row.text, this.row.short, this.row.note, this.elementClass, this.row.highlight, this.line])
+      === JSON.stringify([other.row.text, other.row.short, other.row.note, other.elementClass, other.row.highlight, other.line]);
   }
   override toDOM() {
     const answer = document.createElement("div");
     const text = answerText(this.row);
     answer.className = this.row.note ? "answer note" : "answer";
+    answer.dataset.line = String(this.line);
     if (this.row.highlight) answer.classList.add(`highlight-${this.row.highlight}`);
     answer.textContent = text;
     if (changed.delete(this.row)) answer.classList.add("new");
@@ -241,6 +282,7 @@ export class Editor {
   /** IDs of the lines typed since they were last formatted. */
   #typed = new Set<string>();
   #fitting = 0;
+  #hoveredDefinition = "";
   #extensions: Extension;
 
   constructor(parent: HTMLElement, callbacks: Callbacks) {
@@ -255,8 +297,9 @@ export class Editor {
       side: "after",
       renderEmptyElements: true,
       lineMarker: (view, block) => {
-        const row = rowAt(view.state, view.state.doc.lineAt(block.from).number);
-        return row ? new AnswerMarker(row) : null;
+        const line = view.state.doc.lineAt(block.from).number;
+        const row = rowAt(view.state, line);
+        return row ? new AnswerMarker(row, line) : null;
       },
       lineMarkerChange: (update) =>
         update.docChanged || update.startState.field(shown).rows !== update.state.field(shown).rows,
@@ -286,6 +329,7 @@ export class Editor {
       // Undo takes back what was typed together with its formatting.
       history({ joinToEvent: (tr, isAdjacent) => isAdjacent || tr.isUserEvent(FORMAT) }),
       shown,
+      definitionMark,
       lineNumbers(),
       highlightActiveLineGutter(),
       answers,
@@ -293,7 +337,21 @@ export class Editor {
       EditorView.lineWrapping,
       EditorView.contentAttributes.of({ spellcheck: "false", autocorrect: "off", autocapitalize: "off" }),
       Prec.high(continueFromAnswer(() => this.#callbacks.continuesAnswers())),
-      EditorView.domEventHandlers({ paste: (event, view) => this.#paste(event, view) }),
+      EditorView.domEventHandlers({
+        paste: (event, view) => this.#paste(event, view),
+        mousemove: (event, view) => {
+          const pos = view.posAtCoords({ x: (event as MouseEvent).clientX, y: (event as MouseEvent).clientY });
+          const link = pos === null
+            ? undefined
+            : view.state.field(shown).variableLinks.find(({ usage }) => pos >= usage[0] && pos <= usage[1]);
+          this.#showDefinition(link?.definition ?? null, view);
+          return false;
+        },
+        mouseleave: (_event, view) => {
+          this.#showDefinition(null, view);
+          return false;
+        },
+      }),
       clipboard,
       keymap.of([...standardKeymap, ...historyKeymap]),
       EditorView.updateListener.of((update) => {
@@ -303,8 +361,10 @@ export class Editor {
         }
         const isAnswered = update.transactions.some((tr) => tr.effects.some((effect) => effect.is(setView)));
         if (isAnswered || update.viewportChanged || update.geometryChanged) this.#fitAnswers();
-        if (update.docChanged) this.#callbacks.edited();
-        else if (update.selectionSet) this.#callbacks.moved();
+        if (update.docChanged) {
+          this.#hoveredDefinition = "";
+          this.#callbacks.edited();
+        } else if (update.selectionSet) this.#callbacks.moved();
       }),
     ];
   }
@@ -405,6 +465,13 @@ export class Editor {
       view.dispatch(view.state.replaceSelection(result), { userEvent: "input.paste", scrollIntoView: true });
     });
     return true;
+  }
+
+  #showDefinition(range: [number, number] | null, view: EditorView) {
+    const key = range ? `${range[0]}:${range[1]}` : "";
+    if (key === this.#hoveredDefinition) return;
+    this.#hoveredDefinition = key;
+    view.dispatch({ effects: setDefinition.of(range ? { from: range[0], to: range[1] } : null) });
   }
 
   /** The stable identity of a line, counted from 1. */

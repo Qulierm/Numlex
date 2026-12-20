@@ -13,6 +13,7 @@ use numlex_core::statistics;
 use numlex_core::typing::{self, Edit};
 use numlex_core::REFERENCE;
 use serde::Serialize;
+use std::collections::HashMap;
 use std::rc::Rc;
 
 #[derive(Debug, Default, PartialEq, Serialize)]
@@ -28,6 +29,15 @@ pub struct View {
     pub title: Option<String>,
     /// Changes that format the lines just typed.
     pub edits: Vec<Change>,
+    /// Variable uses and the first declaration each one points at.
+    pub variable_links: Vec<VariableLink>,
+}
+
+/// UTF-16 ranges in the whole sheet.
+#[derive(Debug, PartialEq, Serialize)]
+pub struct VariableLink {
+    pub usage: [usize; 2],
+    pub definition: [usize; 2],
 }
 
 /// Positions count UTF-16 units of the text as it was sent.
@@ -201,6 +211,7 @@ pub fn view(
         &context,
     );
     let spans = highlight::spans(&sheet.content, &mut names.clone(), &context);
+    let variable_links = variable_links(&sheet.content, &spans);
 
     let rows: Vec<Row> = resolved
         .lines
@@ -354,7 +365,55 @@ pub fn view(
         .collect(),
         title: calculation.map(|index| title(&sheet.content, index, &links)),
         links,
+        variable_links,
     }
+}
+
+fn variable_links(content: &str, spans: &[Vec<highlight::Span>]) -> Vec<VariableLink> {
+    let mut declared = numlex_core::names::Names::default();
+    let mut definitions: HashMap<String, [usize; 2]> = HashMap::new();
+    let mut links = Vec::new();
+    let mut line_start = 0usize;
+    for (i, line) in content.split('\n').enumerate() {
+        let line_length = numlex_core::sheet::utf16_len(line);
+        let line_spans = spans.get(i).map(Vec::as_slice).unwrap_or(&[]);
+        if !line_spans.is_empty() && !line.starts_with('#') {
+            for matched in declared.find(line) {
+                let key = numlex_core::names::key(&matched.entry.name);
+                let Some(&definition) = definitions.get(&key) else { continue };
+                let start = numlex_core::sheet::byte_to_utf16(line, matched.range.start);
+                let end = numlex_core::sheet::byte_to_utf16(line, matched.range.end);
+                let painted = line_spans.iter().any(|span| {
+                    span.role == highlight::Role::Variable
+                        && span.range.start <= start
+                        && span.range.end >= end
+                });
+                if painted || &line[matched.range.clone()] == matched.entry.name {
+                    links.push(VariableLink {
+                        usage: [line_start + start, line_start + end],
+                        definition,
+                    });
+                }
+            }
+            if let Some((lhs, _)) = numlex_core::logic::assignment(line) {
+                if let Some(name) = numlex_core::logic::assigned_name(line) {
+                    let key = numlex_core::names::key(&name);
+                    if !definitions.contains_key(&key) {
+                        let trimmed = numlex_core::text::trim(lhs);
+                        if !trimmed.is_empty() {
+                            let byte = lhs.find(trimmed).unwrap_or(0);
+                            let start = numlex_core::sheet::byte_to_utf16(lhs, byte);
+                            let end = start + numlex_core::sheet::utf16_len(trimmed);
+                            definitions.insert(key, [line_start + start, line_start + end]);
+                            declared.set(&name, numlex_core::names::Value::plain(0.0));
+                        }
+                    }
+                }
+            }
+        }
+        line_start += line_length + 1;
+    }
+    links
 }
 
 enum Value {
