@@ -4,13 +4,25 @@
 //! depends on it, never the other way round.
 
 pub mod answer;
+pub mod budget;
 pub mod convert;
 pub mod currency;
+pub mod dates;
+pub mod duration;
 pub mod format;
 pub mod functions;
+pub mod integer;
+pub mod line;
+pub mod logic;
+pub mod math_phrases;
+pub mod mixed;
+pub mod money;
+pub mod names;
 pub mod normalize;
 pub mod number;
 pub mod parser;
+pub mod percent;
+pub mod phrases;
 pub mod random;
 pub mod rates;
 pub mod region;
@@ -18,3 +30,6 @@ pub mod statistics;
 pub mod text;
 pub mod tokenizer;
 pub mod units;
+
+/// Stands in the text for a link to another line's answer.
+pub const REFERENCE: char = '\u{fffc}';

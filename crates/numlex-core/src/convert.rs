@@ -5,7 +5,7 @@ use crate::currency;
 use crate::format::{round_result, shortest};
 use crate::rates::Rates;
 use crate::region::NumberFormat;
-use crate::text::{is_space, trim};
+use crate::text::{is_number, is_space, trim};
 use crate::units::{resolve_target, Quantity, Unit, UnitContext, UnitKind};
 use std::ops::Range;
 
@@ -98,7 +98,7 @@ fn keyword(line: &str) -> Option<Range<usize>> {
 /// The number a line starts with and its length in bytes.
 fn leading_number(text: &str, format: &NumberFormat) -> Option<(f64, usize)> {
     let chars: Vec<char> = text.chars().collect();
-    let digit = |i: usize| chars.get(i).is_some_and(|c| c.is_numeric());
+    let digit = |i: usize| chars.get(i).is_some_and(|c| is_number(*c));
     let group_of_three = |i: usize| digit(i + 1) && digit(i + 2) && digit(i + 3) && !digit(i + 4);
     let comma = format.decimal_comma();
     let is_group = |c: char| {
@@ -151,7 +151,7 @@ pub fn evaluate(
 ) -> Option<Answer> {
     let line = trim(line);
     let shape = shape(line, format)?;
-    Some(convert(line, &shape, rates, units).unwrap_or_else(Answer::Error))
+    Some(convert(line, &shape, rates, units).unwrap_or_else(Answer::error))
 }
 
 fn convert(line: &str, shape: &Shape, rates: &Rates, units: &UnitContext) -> Result<Answer, &'static str> {
@@ -217,7 +217,7 @@ pub fn evaluate_linked(
         }
         if let (Some(typed), Some(unit)) = (units.resolve_expression(&repeated), &unit) {
             if !typed.same_as(unit) {
-                return Some(Answer::Error("Incompatible units"));
+                return Some(Answer::error("Incompatible units"));
             }
             return run(format!("{number} {rest}"));
         }

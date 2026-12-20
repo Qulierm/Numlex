@@ -200,6 +200,7 @@ mod tests {
     }
 
     #[test]
+    #[allow(clippy::excessive_precision)] // The ties need every digit.
     fn ties_go_to_the_even_digit() {
         assert_eq!(super::shortest(926_420_244_419_873.25), "926420244419873.2");
         assert_eq!(super::shortest(926_420_244_419_873.75), "926420244419873.8");

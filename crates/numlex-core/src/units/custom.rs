@@ -3,7 +3,7 @@
 
 use super::catalog::{self, normalize, positive};
 use super::{CustomUnit, Dims, Family, Unit, UnitContext, UnitKind};
-use crate::text::trim;
+use crate::text::{is_number, trim};
 use std::collections::{HashMap, HashSet};
 
 pub const MAX_ROWS: usize = 100;
@@ -180,7 +180,7 @@ fn parse_definition(source: &str) -> Option<Definition> {
     }
     let (number, unit) = source.split_once(' ')?;
     let separators = number.chars().filter(|c| matches!(c, '.' | ',')).count();
-    let digits = number.chars().filter(|c| c.is_numeric()).count();
+    let digits = number.chars().filter(|c| is_number(*c)).count();
     let mixed = number.contains('.') && number.contains(',');
     if digits == 0 || separators > 2 || digits + separators != number.chars().count() || mixed {
         return None;

@@ -19,9 +19,9 @@ const ROWS: &[(&str, &str)] = &[
 ];
 
 pub struct Fixture {
-    rates: Rates,
+    pub rates: Rates,
     custom: Vec<(CustomUnitStatus, Option<Unit>)>,
-    units: UnitContext,
+    pub units: UnitContext,
 }
 
 fn lower_first(text: String) -> String {
@@ -58,6 +58,7 @@ fn line(answer: Option<Answer>) -> String {
             format!("{} {}", shortest(value), unit.as_deref().unwrap_or("-"))
         }
         Some(Answer::Error(message)) => format!("error {message}"),
+        Some(other) => panic!("a conversion answered {other:?}"),
     }
 }
 

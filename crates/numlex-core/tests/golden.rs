@@ -2,6 +2,8 @@
 //! Every row is `api <tab> format <tab> input <tab> answer`. The repository
 //! holds samples; `NUMLEX_GOLDEN=<dir>` checks full recordings instead.
 
+#[path = "golden/lines.rs"]
+mod lines;
 #[path = "golden/units.rs"]
 mod units;
 
@@ -61,26 +63,28 @@ fn answer(api: &str, format: &NumberFormat, input: &str, vars: &Variables) -> St
     }
 }
 
-/// Recorded rows: `api, format, input, answer`.
-fn compare(recorded: &str, answer: impl Fn(&str, &NumberFormat, &str) -> String) {
-    let mut mismatches = Vec::new();
-    let mut total = 0;
-    for row in recorded.lines() {
+/// Recorded rows: `api, format, input, answer`. `NUMLEX_SHOW` sets how many
+/// differences to print.
+fn compare(recorded: &str, answer: impl Fn(&str, &NumberFormat, &str) -> String + Sync) {
+    let check = |row: &&str| {
         let fields: Vec<&str> = row.split('\t').collect();
         let [api, format, input, expected] = fields[..] else { panic!("bad row {row:?}") };
-        total += 1;
         let got = answer(api, &format_named(format), &unescape(input)).replace('\t', "\\t");
-        if got != expected {
-            mismatches.push(format!("{api} {format} {input:?}: swift {expected:?}, rust {got:?}"));
-        }
-    }
-    assert!(total > 1000, "the recorded corpus is missing");
-    assert!(
-        mismatches.is_empty(),
-        "{} of {total} answers differ:\n{}",
-        mismatches.len(),
-        mismatches.iter().take(60).cloned().collect::<Vec<_>>().join("\n")
-    );
+        (got != expected).then(|| format!("{api} {format} {input:?}: swift {expected:?}, rust {got:?}"))
+    };
+    let rows: Vec<&str> = recorded.lines().collect();
+    assert!(rows.len() > 1000, "the recorded corpus is missing");
+    let threads = std::thread::available_parallelism().map_or(1, |n| n.get());
+    let mismatches: Vec<String> = std::thread::scope(|scope| {
+        let parts: Vec<_> = rows
+            .chunks(rows.len().div_ceil(threads))
+            .map(|part| scope.spawn(move || part.iter().filter_map(check).collect::<Vec<_>>()))
+            .collect();
+        parts.into_iter().flat_map(|part| part.join().unwrap()).collect()
+    });
+    let shown = std::env::var("NUMLEX_SHOW").map_or(60, |n| n.parse().unwrap());
+    let list = mismatches.iter().take(shown).cloned().collect::<Vec<_>>().join("\n");
+    assert!(mismatches.is_empty(), "{} of {} answers differ:\n{list}", mismatches.len(), rows.len());
 }
 
 /// `NUMLEX_GOLDEN=<dir>` holds full recordings to use instead of the samples.
@@ -111,4 +115,11 @@ fn units_match_swift() {
     let units = units::Fixture::new();
     let recorded = recording("units.tsv", include_str!("golden/units.tsv"));
     compare(&recorded, |api, format, input| units.answer(api, format, input));
+}
+
+#[test]
+fn lines_match_swift() {
+    let sheets = lines::Fixture::new();
+    let recorded = recording("lines.tsv", include_str!("golden/lines.tsv"));
+    compare(&recorded, |sheet, format, input| sheets.answer(sheet, format, input));
 }

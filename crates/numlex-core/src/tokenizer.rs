@@ -1,5 +1,6 @@
 //! Splits a normalized expression into tokens.
 
+use crate::text::is_number;
 use crate::format::shortest;
 use crate::region::NumberFormat;
 use std::fmt;
@@ -77,7 +78,7 @@ pub fn tokenize(expr: &str, format: &NumberFormat) -> Result<Vec<Token>, Tokeniz
         } else if let Some(op) = operator_at(&chars[i..]) {
             tokens.push(Token::Op(op));
             i += op.len();
-        } else if c.is_numeric() || c == '.' {
+        } else if is_number(c) || c == '.' {
             let (value, end) = scan_number(&chars, i)?;
             tokens.push(Token::Number(value));
             i = end;
@@ -107,7 +108,7 @@ fn operator_at(rest: &[char]) -> Option<&'static str> {
 }
 
 fn scan_number(chars: &[char], start: usize) -> Result<(f64, usize), TokenizeError> {
-    let len = chars[start..].iter().take_while(|c| c.is_numeric() || **c == '.').count();
+    let len = chars[start..].iter().take_while(|c| is_number(**c) || **c == '.').count();
     let mut end = start + len;
     let mut text: String = chars[start..end].iter().collect();
     if text.matches('.').count() > 1 || text == "." {

@@ -1,6 +1,7 @@
 //! Rewrites typed numbers into the one shape the tokenizer reads: a dot for
 //! decimals, no grouping, `3k` and `2m` expanded.
 
+use crate::text::is_number;
 use crate::functions;
 use crate::region::NumberFormat;
 
@@ -13,7 +14,7 @@ pub fn normalize(expr: &str, format: &NumberFormat) -> String {
 fn normalize_separators(expr: &str, format: &NumberFormat) -> String {
     let chars: Vec<char> = expr.chars().collect();
     let calls = functions::call_context(&chars);
-    let is_digit = |i: usize| chars.get(i).is_some_and(|c| c.is_numeric());
+    let is_digit = |i: usize| chars.get(i).is_some_and(|c| is_number(*c));
     let is_group = |c: char| {
         !format.legacy && (c == format.grouping_separator || format.input_grouping.contains(&c))
     };
@@ -46,8 +47,8 @@ fn normalize_separators(expr: &str, format: &NumberFormat) -> String {
 /// One to three digits before, exactly three after, and no identifier that
 /// the digits would fuse into (`a 234`).
 fn is_well_formed_group(chars: &[char], i: usize) -> bool {
-    let before = chars[..i].iter().rev().take_while(|c| c.is_numeric()).count();
-    let after = chars[i + 1..].iter().take_while(|c| c.is_numeric()).count();
+    let before = chars[..i].iter().rev().take_while(|c| is_number(**c)).count();
+    let after = chars[i + 1..].iter().take_while(|c| is_number(**c)).count();
     let in_word = (i - before)
         .checked_sub(1)
         .is_some_and(|k| chars[k].is_alphabetic() || chars[k] == '_');
