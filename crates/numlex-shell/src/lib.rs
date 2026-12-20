@@ -56,6 +56,8 @@ pub enum Request {
     TemporalOptions,
     /// The live validation state of the custom timezone rows.
     ValidateTimeZones { zones: Vec<numlex_core::temporal::CustomTimeZone> },
+    /// One line in the quick calculator.
+    Quick { input: String, environment: Environment },
     /// Reads sheets and folders from the macOS app's store.
     ImportMacOs,
     /// Marks the first-launch welcome as seen.
@@ -218,6 +220,31 @@ impl Worker {
             Request::ImportMacOs => {
                 let imported = store::macos_store().unwrap_or_default();
                 serde_json::to_value(imported).map_err(|error| error.to_string())
+            }
+            Request::Quick { input, environment } => {
+                let text: String = input
+                    .chars()
+                    .map(|c| if c == '\n' || c == '\r' { ' ' } else { c })
+                    .take(1000)
+                    .collect();
+                if text.trim().is_empty() {
+                    return Ok(json!(null));
+                }
+                let sheet = store::Sheet {
+                    id: "quick".into(),
+                    title: String::new(),
+                    is_title_custom: false,
+                    content: text,
+                    line_ids: vec!["quick".into()],
+                    links: Vec::new(),
+                    folder: None,
+                    created_at: 0.0,
+                    modified_at: 0.0,
+                    highlights: Vec::new(),
+                    answer_display: Vec::new(),
+                };
+                let view = view::view(&sheet, &[], &environment, &self.rates, &self.samples);
+                serde_json::to_value(view.rows.into_iter().next()).map_err(|error| error.to_string())
             }
             Request::TemporalOptions => Ok(json!({
                 "holidayRegions": numlex_core::temporal::HolidayCatalog::shared()

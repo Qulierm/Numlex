@@ -28,6 +28,7 @@ const choices = {
   newSheetStart: ["line", "heading"],
   sort: ["edited", "created", "name"],
   commandN: ["sheet", "window"],
+  quickPlacement: ["remembered", "centered"],
   statistic: ["sum", "average", "count", "median"],
   region: ["system", "standard", "northAmerica", "westernEurope", "easternEurope"],
   notation: ["automatic", "decimal", "scientific", "engineering", "fraction", "timespan", "custom"],
@@ -110,6 +111,11 @@ const defaults = {
   holidayRegion: "automatic",
   workHours: "8",
   customTimeZones: [] as CustomTimeZoneRow[],
+
+  quickMenuBarIcon: true,
+  quickKeepInput: true,
+  quickPlacement: "remembered",
+  quickShortcut: "Alt+CommandOrControl+N",
 };
 
 type Widened<K, T> = K extends Choice ? Choices[K][number] : T extends string ? string : T;
@@ -166,6 +172,10 @@ export function readSettings(saved: unknown): Settings {
   );
   settings.constants = readRows(stored.constants);
   settings.units = readRows(stored.units);
+  if (settings.quickPlacement !== "remembered" && settings.quickPlacement !== "centered") {
+    settings.quickPlacement = "remembered";
+  }
+  if (typeof settings.quickShortcut !== "string") settings.quickShortcut = "Alt+CommandOrControl+N";
   const zones = Array.isArray(stored.customTimeZones) ? stored.customTimeZones : [];
   settings.customTimeZones = zones
     .filter((zone): zone is Record<string, unknown> => Boolean(zone) && typeof zone === "object")

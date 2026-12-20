@@ -1264,3 +1264,48 @@ dialog.closing::backdrop {
 .zone-status.problem {
   color: var(--danger);
 }
+
+/* Quick calculator */
+
+.quick-body {
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+.quick-panel {
+  box-sizing: border-box;
+  height: 100vh;
+  padding: 12px 16px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+}
+
+.quick-drag {
+  height: 12px;
+  margin: -8px -16px 4px;
+}
+
+.quick-input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 4px 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 22px inherit;
+}
+
+.quick-answer {
+  min-height: 28px;
+  overflow: hidden;
+  color: var(--secondary);
+  font-size: 17px;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

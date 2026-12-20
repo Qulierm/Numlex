@@ -17,9 +17,9 @@ answers, links between lines, settings and six languages.
 | Time zones, clock times, timestamps, timecodes, timespans, holidays, work calendar | ported |
 | Finance: investments, loans, sales tax, income tax, inflation | ported |
 | Weather, places, coordinates | not started |
-| Windows (several, shared sheets), storage, exchange rates, six languages | works |
-| Settings: formatting while typing, paste, number formats, total, fonts and colors, constants, custom units, dates and times, tax, app icon | works |
-| Settings for Quick Calculator and updates | wait for their features |
+| Windows (several, shared sheets), application menu, Quick Calculator, storage, exchange rates, six languages | works |
+| Settings: formatting while typing, paste, number formats, total, fonts and colors, constants, custom units, dates and times, tax, app icon, Quick Calculator | works |
+| Settings for updates | wait for the update feature |
 | Installers, updates, PDF export | not started |
 
 [NOT_IMPLEMENTED.md](NOT_IMPLEMENTED.md) lists every missing feature and setting, in

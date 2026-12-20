@@ -31,7 +31,23 @@ void backend.setAppIcon(settings.appIcon === "light");
 // Before anything is drawn.
 setLanguage(settings.language);
 void backend.setMenuLabels(menuLabels());
+void configureQuick(settings);
 let folder: string | null = null;
+
+function configureQuick(next: Settings) {
+  void backend.configureQuick(
+    next.quickMenuBarIcon,
+    next.quickShortcut,
+    next.quickPlacement,
+    {
+      "quick-open": t("quickMenuOpen"),
+      "quick-show": t("quickMenuShowNumlex"),
+      "quick-quit": t("quickMenuQuit"),
+    },
+  ).then((registered) => {
+    if (!registered && next.quickShortcut) console.warn("The quick calculator shortcut is unavailable.");
+  }).catch((error) => console.error("The quick calculator could not be configured:", error));
+}
 
 function menuLabels(): Record<string, string> {
   return {
@@ -638,6 +654,7 @@ function layOut(sidebarShown = settings.sidebar && !minimalMode) {
 }
 
 function apply(next: Settings) {
+  const previous = settings;
   if (next.appIcon !== settings.appIcon) void backend.setAppIcon(next.appIcon === "light");
   const isTranslated = next.language !== settings.language;
   settings = next;
@@ -645,6 +662,14 @@ function apply(next: Settings) {
     setLanguage(settings.language);
     void backend.setMenuLabels(menuLabels());
     editor.rebuild(selected());
+  }
+  if (
+    isTranslated ||
+    previous.quickMenuBarIcon !== next.quickMenuBarIcon ||
+    previous.quickShortcut !== next.quickShortcut ||
+    previous.quickPlacement !== next.quickPlacement
+  ) {
+    configureQuick(next);
   }
   draw();
   changed();

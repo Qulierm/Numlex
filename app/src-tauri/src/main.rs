@@ -5,8 +5,10 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::process::Command;
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::Mutex;
 use tauri::menu::{Menu, MenuBuilder, MenuItemBuilder, SubmenuBuilder};
-use tauri::{AppHandle, Manager, RunEvent, State, WebviewUrl, WebviewWindowBuilder};
+use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+use tauri::{AppHandle, Manager, PhysicalPosition, RunEvent, State, WebviewUrl, WebviewWindowBuilder};
 
 #[tauri::command(async)]
 fn request(request: Request, shell: State<Shell>) -> Result<serde_json::Value, String> {
@@ -60,6 +62,199 @@ fn set_app_icon(light: bool, app: tauri::AppHandle) -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+struct QuickState {
+    data_dir: PathBuf,
+    placement: Mutex<String>,
+}
+
+const QUICK_ICON: &[u8] = include_bytes!("../icons/quick-template.png");
+
+fn quick_position_path(app: &AppHandle, state: &QuickState) -> PathBuf {
+    let _ = app;
+    state.data_dir.join("quick-position.json")
+}
+
+fn read_quick_position(app: &AppHandle, state: &QuickState) -> Option<(i32, i32)> {
+    let text = std::fs::read_to_string(quick_position_path(app, state)).ok()?;
+    let value: serde_json::Value = serde_json::from_str(&text).ok()?;
+    Some((
+        value.get("x")?.as_i64()? as i32,
+        value.get("y")?.as_i64()? as i32,
+    ))
+}
+
+fn save_quick_position(app: &AppHandle, state: &QuickState, position: PhysicalPosition<i32>) {
+    if state.placement.lock().map(|value| value.as_str() != "remembered").unwrap_or(true) {
+        return;
+    }
+    let body = serde_json::json!({ "x": position.x, "y": position.y });
+    if let Ok(text) = serde_json::to_string(&body) {
+        let _ = std::fs::write(quick_position_path(app, state), text);
+    }
+}
+
+fn place_quick(app: &AppHandle, state: &QuickState) -> Result<(), String> {
+    let Some(window) = app.get_webview_window("quick") else {
+        return Ok(());
+    };
+    let centered = state
+        .placement
+        .lock()
+        .map(|value| value.as_str() == "centered")
+        .unwrap_or(true);
+    if !centered {
+        if let Some((x, y)) = read_quick_position(app, state) {
+            window
+                .set_position(PhysicalPosition::new(x, y))
+                .map_err(|error| error.to_string())?;
+            return Ok(());
+        }
+    }
+    let monitor = window
+        .current_monitor()
+        .map_err(|error| error.to_string())?
+        .or_else(|| app.primary_monitor().ok().flatten());
+    if let Some(monitor) = monitor {
+        let size = window.outer_size().map_err(|error| error.to_string())?;
+        let x = monitor.position().x + (monitor.size().width as i32 - size.width as i32) / 2;
+        let y = monitor.position().y + (monitor.size().height as i32 - size.height as i32) / 2;
+        window
+            .set_position(PhysicalPosition::new(x, y))
+            .map_err(|error| error.to_string())?;
+    }
+    Ok(())
+}
+
+fn show_quick(app: &AppHandle) {
+    let state = app.state::<QuickState>();
+    let Some(window) = app.get_webview_window("quick") else {
+        return;
+    };
+    let _ = place_quick(app, &state);
+    let _ = window.show();
+    let _ = window.set_focus();
+    let _ = window.eval("window.__quickOpened?.()");
+}
+
+fn hide_quick_window(app: &AppHandle, state: &QuickState) {
+    if let Some(window) = app.get_webview_window("quick") {
+        if window.is_visible().unwrap_or(false) {
+            if let Ok(position) = window.outer_position() {
+                save_quick_position(app, state, position);
+            }
+            let _ = window.hide();
+        }
+    }
+}
+
+fn hide_quick(app: &AppHandle) {
+    let state = app.state::<QuickState>();
+    hide_quick_window(app, &state);
+}
+
+fn toggle_quick(app: &AppHandle) {
+    let state = app.state::<QuickState>();
+    let visible = app
+        .get_webview_window("quick")
+        .and_then(|window| window.is_visible().ok())
+        .unwrap_or(false);
+    if visible {
+        hide_quick_window(app, &state);
+    } else {
+        drop(state);
+        show_quick(app);
+    }
+}
+
+#[tauri::command(rename_all = "camelCase")]
+fn configure_quick(
+    app: AppHandle,
+    state: State<QuickState>,
+    menu_bar_icon: bool,
+    shortcut: String,
+    placement: String,
+    labels: HashMap<String, String>,
+) -> Result<bool, String> {
+    *state.placement.lock().map_err(|error| error.to_string())? = placement;
+    use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
+    let shortcuts = app.global_shortcut();
+    let _ = shortcuts.unregister_all();
+    let mut registered = false;
+    if !shortcut.trim().is_empty() {
+        registered = shortcuts
+            .on_shortcut(shortcut.trim(), |app, _, event| {
+                if event.state == ShortcutState::Pressed {
+                    toggle_quick(app);
+                }
+            })
+            .is_ok();
+    }
+    let _ = app.remove_tray_by_id("quick");
+    if menu_bar_icon {
+        let open = MenuItemBuilder::with_id(
+            "quick-open",
+            label(&labels, "quick-open", "Quick Calculator"),
+        )
+        .build(&app)
+        .map_err(|error| error.to_string())?;
+        let show = MenuItemBuilder::with_id(
+            "quick-show",
+            label(&labels, "quick-show", "Show Numlex"),
+        )
+        .build(&app)
+        .map_err(|error| error.to_string())?;
+        let quit = MenuItemBuilder::with_id(
+            "quick-quit",
+            label(&labels, "quick-quit", "Quit Numlex"),
+        )
+        .build(&app)
+        .map_err(|error| error.to_string())?;
+        let menu = MenuBuilder::new(&app)
+            .item(&open)
+            .item(&show)
+            .separator()
+            .item(&quit)
+            .build()
+            .map_err(|error| error.to_string())?;
+        let icon = tauri::image::Image::from_bytes(QUICK_ICON)
+            .map_err(|error| error.to_string())?;
+        TrayIconBuilder::with_id("quick")
+            .icon_templated(icon)
+            .tooltip("Numlex")
+            .menu(&menu)
+            .show_menu_on_left_click(false)
+            .on_tray_icon_event(|tray, event| {
+                if let TrayIconEvent::Click {
+                    button: MouseButton::Left,
+                    button_state: MouseButtonState::Up,
+                    ..
+                } = event
+                {
+                    toggle_quick(tray.app_handle());
+                }
+            })
+            .on_menu_event(|app, event| match event.id().0.as_str() {
+                "quick-open" => show_quick(app),
+                "quick-show" => {
+                    if let Some(window) = app.get_webview_window("main") {
+                        let _ = window.show();
+                        let _ = window.set_focus();
+                    }
+                }
+                "quick-quit" => app.exit(0),
+                _ => {}
+            })
+            .build(&app)
+            .map_err(|error| error.to_string())?;
+    }
+    Ok(registered)
+}
+
+#[tauri::command]
+fn hide_quick_command(app: AppHandle) {
+    hide_quick(&app);
 }
 
 static NEXT_WINDOW: AtomicUsize = AtomicUsize::new(1);
@@ -211,7 +406,7 @@ fn main() {
     tauri::Builder::default()
         .on_menu_event(|app, event| {
             let id = event.id().0.as_str();
-            if id == "quit" {
+            if id == "quit" || id == "quick-quit" {
                 app.exit(0);
                 return;
             }
@@ -226,21 +421,45 @@ fn main() {
                 let _ = window.eval(&script);
             }
         })
-        .plugin(tauri_plugin_window_state::Builder::default().build())
+        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+        .plugin(
+            tauri_plugin_window_state::Builder::default()
+                .with_filter(|label| label != "quick")
+                .build(),
+        )
         .invoke_handler(tauri::generate_handler![
             request,
             open_url,
             set_app_icon,
             new_window,
             set_menu_labels,
+            configure_quick,
+            hide_quick_command,
             pick_sheet_file,
             save_sheet_file
         ])
         .setup(|app| {
             let directory = data_directory().map_or_else(|| app.path().app_data_dir(), Ok)?;
-            app.manage(Shell::start(directory));
+            app.manage(Shell::start(directory.clone()));
+            app.manage(QuickState {
+                data_dir: directory,
+                placement: Mutex::new("remembered".into()),
+            });
             let menu = build_menu(&app.handle(), &HashMap::new())?;
             app.set_menu(menu)?;
+            let _ = WebviewWindowBuilder::new(
+                app,
+                "quick",
+                WebviewUrl::App("quick.html".into()),
+            )
+            .title("Quick Calculator")
+            .inner_size(560.0, 148.0)
+            .resizable(false)
+            .decorations(false)
+            .always_on_top(true)
+            .skip_taskbar(true)
+            .visible(false)
+            .build()?;
             Ok(())
         })
         .build(tauri::generate_context!())

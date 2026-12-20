@@ -54,6 +54,8 @@ export function openSettings(
   let holidayRegions: string[] = [];
   let zoneStatusSetters: ((state: string) => void)[] = [];
   let zoneRequest = 0;
+  let recordingQuick = false;
+  let stopQuickRecording: (() => void) | null = null;
   let showPreview: ((preview: Preview) => void)[] = [];
   let asked = 0;
 
@@ -278,6 +280,7 @@ export function openSettings(
           sheet: t("commandNNewSheet"), window: t("commandNNewWindow"),
         }), t("commandNCap")),
       ),
+      quickSection(),
       taxSection(),
       migrate ? group(t("importMacTitle"),
         row(t("importMac"), el("button", {
@@ -402,6 +405,89 @@ export function openSettings(
         t("deleteUnit"), (preview) => preview.units),
     ],
   };
+
+  function shortcutPart(part: string, key: string): string {
+    if (isMac) {
+      return {
+        Control: "⌃", Alt: "⌥", Shift: "⇧", Command: "⌘", CommandOrControl: "⌘",
+        Space: "Space", Enter: "↩", Tab: "⇥", Backspace: "⌫", Escape: "⎋",
+        Delete: "⌦", Up: "↑", Down: "↓", Left: "←", Right: "→",
+      }[part] ?? part;
+    }
+    return {
+      CommandOrControl: "Ctrl", Command: "Win", Control: "Ctrl", Alt: "Alt", Shift: "Shift",
+    }[part] ?? part;
+  }
+  function shortcutLabel(accelerator: string): string {
+    if (!accelerator) return t("quickShortcutOff");
+    const parts = accelerator.split("+").map((part) => shortcutPart(part, part));
+    return isMac ? parts.join("") : parts.join("+");
+  }
+  function shortcutFromEvent(event: KeyboardEvent): string | null | "" {
+    if (event.key === "Escape") return null;
+    if (event.key === "Backspace" || event.key === "Delete") return "";
+    if (["Control", "Alt", "Shift", "Meta"].includes(event.key)) return null;
+    const code = event.code;
+    const functionKey = /^F([1-9]|1[0-9]|20)$/.test(code);
+    if (!(event.metaKey || event.ctrlKey || event.altKey || functionKey)) return null;
+    const parts: string[] = [];
+    if (event.ctrlKey) parts.push("Control");
+    if (event.altKey) parts.push("Alt");
+    if (event.shiftKey) parts.push("Shift");
+    if (event.metaKey) parts.push(isMac ? "Command" : "Super");
+    let key = "";
+    if (/^Key[A-Z]$/.test(code)) key = code.slice(3);
+    else if (/^Digit[0-9]$/.test(code)) key = code.slice(5);
+    else if (functionKey) key = code;
+    else key = {
+      Space: "Space", Enter: "Enter", Tab: "Tab", Backspace: "Backspace", Delete: "Delete",
+      ArrowUp: "Up", ArrowDown: "Down", ArrowLeft: "Left", ArrowRight: "Right",
+      Minus: "-", Equal: "=", BracketLeft: "[", BracketRight: "]", Backslash: "\\",
+      Semicolon: ";", Quote: "'", Comma: ",", Period: ".", Slash: "/", Backquote: "`",
+    }[code] ?? "";
+    if (!key) return null;
+    return [...parts, key].join("+");
+  }
+
+  function quickSection() {
+    const record = () => {
+      if (recordingQuick) return;
+      stopQuickRecording?.();
+      recordingQuick = true;
+      redraw();
+      const onKey = (event: KeyboardEvent) => {
+        event.preventDefault();
+        event.stopPropagation();
+        const shortcut = shortcutFromEvent(event);
+        if (shortcut === null) {
+          if (event.key === "Escape") finish(settings.quickShortcut);
+          return;
+        }
+        finish(shortcut);
+      };
+      const finish = (accelerator: string) => {
+        stopQuickRecording?.();
+        stopQuickRecording = null;
+        recordingQuick = false;
+        set({ quickShortcut: accelerator });
+      };
+      window.addEventListener("keydown", onKey, true);
+      stopQuickRecording = () => window.removeEventListener("keydown", onKey, true);
+    };
+    const button = el("button", {
+      class: "button shortcut",
+      "aria-label": t("quickShortcut"),
+      onclick: record,
+    }, recordingQuick ? t("quickShortcutRecording") : shortcutLabel(settings.quickShortcut));
+    return group(t("quickGroup"),
+      toggle(t("quickMenuBarIcon"), "quickMenuBarIcon", t("quickMenuBarIconCap")),
+      toggle(t("quickKeepInput"), "quickKeepInput", t("quickKeepInputCap")),
+      row(t("quickPlacement"), pick(t("quickPlacement"), "quickPlacement", {
+        remembered: t("quickPlacementRemembered"), centered: t("quickPlacementCentered"),
+      }), t("quickPlacementCap")),
+      row(t("quickShortcut"), button, recordingQuick ? t("quickShortcutRecordHint") : t("quickShortcutCap")),
+    );
+  }
 
   function taxSection() {
     const field = (label: string, value: string, maxlength: number, change: (text: string) => void, className = "field") => {
@@ -748,6 +834,9 @@ export function openSettings(
     fadeOut(dialog);
   });
   dialog.addEventListener("close", () => {
+    stopQuickRecording?.();
+    stopQuickRecording = null;
+    recordingQuick = false;
     dialog.remove();
     const isFilled = (row: NamedRow) => row.name.trim() !== "" || row.value.trim() !== "";
     const { constants, units } = settings;

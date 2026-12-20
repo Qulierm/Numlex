@@ -9,5 +9,10 @@ export default defineConfig({
     proxy: { "/request": "http://127.0.0.1:1421" },
   },
   // The oldest web views Tauri supports on macOS and Linux.
-  build: { target: ["safari15", "chrome105"] },
+  build: {
+    target: ["safari15", "chrome105"],
+    rollupOptions: {
+      input: { main: "index.html", quick: "quick.html" },
+    },
+  },
 });

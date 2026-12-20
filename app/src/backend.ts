@@ -197,6 +197,12 @@ export const newWindow = () =>
   inApp ? invoke<void>("new_window") : Promise.resolve(window.open(location.href, "_blank"));
 export const setMenuLabels = (labels: Record<string, string>) =>
   inApp ? invoke<void>("set_menu_labels", { labels }) : Promise.resolve();
+export const configureQuick = (menuBarIcon: boolean, shortcut: string, placement: string, labels: Record<string, string>) =>
+  inApp ? invoke<boolean>("configure_quick", { menuBarIcon, shortcut, placement, labels }) : Promise.resolve(true);
+export const hideQuick = () =>
+  inApp ? invoke<void>("hide_quick_command") : Promise.resolve();
+export const quick = (input: string, environment: Environment) =>
+  send<Row | null>({ request: "quick", input, environment });
 export const save = (library: Library) => send<null>({ request: "save", library });
 /** Starts a new epoch for random values. */
 export const recalc = () => send<null>({ request: "recalc" });
