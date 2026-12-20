@@ -23,7 +23,7 @@ pub fn row(result: &LineResult, decimal_places: usize, format: &NumberFormat) ->
 /// The same answer in full, for the clipboard.
 pub fn full(result: &LineResult, decimal_places: usize, format: &NumberFormat) -> Option<String> {
     let LineResult::Answer(answer) = result else { return None };
-    Some(match answer {
+    let text = match answer {
         Answer::Number { value, unit, kind, fraction } => match unit.as_deref() {
             Some(code) if is_currency_code(code) => money(*value, code, format),
             unit => kinded(*value, unit, *kind, *fraction, decimal_places, format),
@@ -38,8 +38,49 @@ pub fn full(result: &LineResult, decimal_places: usize, format: &NumberFormat) -
         Answer::Money { value, code } => money(*value, code, format),
         Answer::Date { date, show_year } => dates::display(*date, *show_year),
         Answer::Boolean(value) => value.to_string(),
+        Answer::Clock { hour, minute, second, has_seconds, day_offset } => {
+            crate::temporal::display::clock_text(
+                format.clock_style(),
+                *hour,
+                *minute,
+                *second,
+                *has_seconds,
+                *day_offset,
+            )
+        }
+        Answer::Laptime { seconds } => crate::temporal::display::laptime_text(*seconds),
+        Answer::DateTime {
+            year,
+            month,
+            day,
+            hour,
+            minute,
+            second,
+            has_seconds,
+            utc_offset_seconds,
+            iso,
+        } => crate::temporal::display::date_time_text(
+            *year,
+            *month,
+            *day,
+            *hour,
+            *minute,
+            *second,
+            *has_seconds,
+            *utc_offset_seconds,
+            *iso,
+            format.clock_style(),
+        ),
+        Answer::Timestamp { seconds } => {
+            crate::temporal::display::timestamp_text(*seconds, decimal_places, format)?
+        }
+        Answer::Timecode { frames, fps } => crate::temporal::display::timecode_text(*frames, *fps),
+        Answer::FrameCount { frames } => {
+            crate::temporal::display::frames_text(*frames, format)
+        }
         Answer::Error(_) => return None,
-    })
+    };
+    Some(text)
 }
 
 /// What a line adds to the total of its sheet. Rows that are totals
@@ -148,11 +189,16 @@ pub(crate) fn kinded(
             None => format::display_value(value, dp, &plain_format),
         },
         NumericKind::Timespan => {
-            let shown = format::display_value(value, dp, &plain_format);
-            match unit {
-                Some(unit) => format!("{shown} {unit}"),
-                None => shown,
+            if let Some(unit) = unit {
+                if let Some(span) = crate::temporal::display::timespan_text_for_quantity(
+                    value, unit, dp, format,
+                ) {
+                    return span;
+                }
+                let shown = format::display_value(value, dp, &plain_format);
+                return format!("{shown} {unit}");
             }
+            format::display_value(value, dp, &plain_format)
         }
     }
 }

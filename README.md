@@ -14,10 +14,12 @@ answers, links between lines, settings and six languages.
 | Units, custom units, quantity algebra, conversion lines, currency symbols | ported |
 | Single lines: variables, mixed units, percentages, money, integers, conditions, arithmetic in words, calendar dates | ported |
 | Sheets: headings, comments, tags, inline totals, subtotals, grand totals, tag aggregates, linked answers | ported |
-| Time zones, clock times, timecodes, work calendar, finance, weather, places, coordinates | not started |
+| Time zones, clock times, timestamps, timecodes, timespans, holidays, work calendar (engine) | ported |
+| Finance, weather, places, coordinates | not started |
 | Window, storage, exchange rates, six languages | works |
 | Settings: formatting while typing, paste, number formats, total, fonts and colors, constants, custom units | works |
-| Settings for dates, tax, Quick Calculator, app icon, updates | wait for their features |
+| Settings for dates and times (holiday region, work hours, custom time zones): engine only | settings UI not wired |
+| Settings for tax, Quick Calculator, app icon, updates | wait for their features |
 | Export, import, installers, updates | not started |
 
 [NOT_IMPLEMENTED.md](NOT_IMPLEMENTED.md) lists every missing feature and setting, in
@@ -91,6 +93,15 @@ done
 NUMLEX_GOLDEN=$PWD/golden cargo test
 ```
 
+Temporal answers have their own recording, `tests/golden/temporal.tsv`, made with
+`tools/golden/temporal.py` and the Swift recorder `tools/golden/temporal.swift`
+(put it in an executable target `TemporalGolden`):
+
+```sh
+python3 tools/golden/temporal.py > tools/golden/temporal_corpus.tsv
+swift run TemporalGolden tools/golden/temporal_corpus.tsv > golden/temporal.tsv
+```
+
 `tools/golden/sheets.py 17 stress` makes a larger seed-17 sheet corpus for
 longer checks; its cases are recorded the same way. `tools/golden/links.py 1
 40000 lines.txt` mixes the random lines with totals, tags and links, which finds
@@ -106,6 +117,10 @@ This engine differs from Swift 5.0.1 on purpose in four places:
   300000005. Here it is 5.3 km.
 - With regional separators, Swift does not color numbers.
 - Swift copies negative money as `$-5.00`. Here it is `-$5.00`.
+
+One platform limitation: `chrono-tz` stops its DST tables after 2099, while
+Foundation keeps applying the last rule. Timezone results through 2099 match;
+far-future summer timestamps can differ by an hour.
 
 ## License
 

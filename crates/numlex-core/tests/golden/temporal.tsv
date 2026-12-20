@@ -1,0 +1,471 @@
+{"format":"legacy","now":1700000000,"zone":"UTC"}	3:30pm + 2 hours 15 minutes	5:45 pm	clock:17:45:0:false:0
+{"format":"legacy","now":1700000000,"zone":"UTC"}	3:30pm - 2 hours 15 minutes	1:15 pm	clock:13:15:0:false:0
+{"format":"legacy","now":1700000000,"zone":"UTC"}	3:30pm + 45 min	4:15 pm	clock:16:15:0:false:0
+{"format":"legacy","now":1700000000,"zone":"UTC"}	3:30pm + 3h 25min	6:55 pm	clock:18:55:0:false:0
+{"format":"legacy","now":1700000000,"zone":"UTC"}	11:30pm + 45 min	Tomorrow 12:15 am	clock:0:15:0:false:1
+{"format":"legacy","now":1700000000,"zone":"UTC"}	12:30am - 45 min	Yesterday 11:45 pm	clock:23:45:0:false:-1
+{"format":"legacy","now":1700000000,"zone":"UTC"}	9:05am + 0 min	9:05 am	clock:9:5:0:false:0
+{"format":"legacy","now":1700000000,"zone":"UTC"}	3:30:15pm + 2 hours	5:30:15 pm	clock:17:30:15:true:0
+{"format":"legacy","now":1700000000,"zone":"UTC"}	3:30pm + 3:30pm	nil	error:Clock values cannot be combined directly
+{"format":"legacy","now":1700000000,"zone":"UTC"}	3:30pm - 3:30pm	nil	error:Clock values cannot be combined directly
+{"format":"legacy","now":1700000000,"zone":"UTC"}	01:02:03 + 01:09:54	02:11:57	laptime
+{"format":"legacy","now":1700000000,"zone":"UTC"}	01:02:03 - 00:00:03	01:02:00	laptime
+{"format":"legacy","now":1700000000,"zone":"UTC"}	00:00:01.5 + 00:00:01	00:00:02.50	laptime
+{"format":"legacy","now":1700000000,"zone":"UTC"}	00:00:01.5 + 00:00:01.5	00:00:03	laptime
+{"format":"legacy","now":1700000000,"zone":"UTC"}	10:00:00 - 12:30:00	-02:30:00	laptime
+{"format":"legacy","now":1700000000,"zone":"UTC"}	01:02:03 as laptime	01:02:03	laptime
+{"format":"legacy","now":1700000000,"zone":"UTC"}	2 hours as laptime	02:00:00	laptime
+{"format":"legacy","now":1700000000,"zone":"UTC"}	3:30pm as laptime	15:30:00	laptime
+{"format":"legacy","now":1700000000,"zone":"UTC"}	7:30am to 8:45pm	13 h 15 min	number:s:duration
+{"format":"legacy","now":1700000000,"zone":"UTC"}	4pm to 3am	11 h	number:s:duration
+{"format":"legacy","now":1700000000,"zone":"UTC"}	9am to 5pm	8 h	number:s:duration
+{"format":"legacy","now":1700000000,"zone":"UTC"}	10:00am to 10:30am	30 min	number:s:duration
+{"format":"legacy","now":1700000000,"zone":"UTC"}	10:00:30am to 10:01:00am	30 s	number:s:duration
+{"format":"legacy","now":1700000000,"zone":"UTC"}	25:00	nil	error:Invalid clock value
+{"format":"legacy","now":1700000000,"zone":"UTC"}	25:00 + 1 hour	nil	error:Invalid expression
+{"format":"legacy","now":1700000000,"zone":"UTC"}	13:00pm	nil	error:Invalid expression
+{"format":"legacy","now":1700000000,"zone":"UTC"}	10:75	nil	error:Invalid expression
+{"format":"legacy","now":1700000000,"zone":"UTC"}	10:10:75	nil	error:Invalid expression
+{"format":"legacy","now":1700000000,"zone":"UTC"}	3:30pm	3:30 pm	clock:15:30:0:false:0
+{"format":"legacy","now":1700000000,"zone":"UTC"}	12:00am	12:00 am	clock:0:0:0:false:0
+{"format":"legacy","now":1700000000,"zone":"UTC"}	12:00pm	12:00 pm	clock:12:0:0:false:0
+{"format":"legacy","now":1700000000,"zone":"UTC"}	3:30PM	3:30 pm	clock:15:30:0:false:0
+{"format":"legacy","now":1700000000,"zone":"UTC"}	3:30 pm	3:30 pm	clock:15:30:0:false:0
+{"format":"legacy","now":1700000000,"zone":"UTC"}	May 5 + 43 days	Jun 17	date:2023-6-17:false
+{"format":"legacy","now":1700000000,"zone":"UTC"}	1 h 45 min + 30 min	2 h 15 min	number:h:duration
+{"format":"legacy","now":1700000000,"zone":"UTC"}	5m	5,000,000	number:-:plain
+{"format":"legacy","now":1700000000,"zone":"UTC"}	5 m	5 m	number:m:plain
+{"format":"legacy","now":1700000000,"zone":"UTC"}	$24 per day × 12 hrs	$12.00	money:USD
+{"format":"legacy","now":1700000000,"zone":"UTC"}	90 km / 3 h	30 km/h	number:km/h:plain
+{"format":"legacy","now":1700000000,"zone":"UTC"}	500 ms to s	0.5 s	number:s:plain
+{"format":"legacy","now":1700000000,"zone":"UTC"}	2 h 30 min / 5	30 min	number:h:duration
+{"format":"legacy","now":1700000000,"zone":"UTC"}	17:45 + 2 hours	7:45 pm	clock:19:45:0:false:0
+{"format":"legacy","now":1700000000,"zone":"UTC"}	now + 3 hours	Tomorrow 1:13:20 am	clock:1:13:20:true:1
+{"format":"legacy","now":1700000000,"zone":"UTC"}	6pm	6:00 pm	clock:18:0:0:false:0
+{"format":"legacy","now":1700000000,"zone":"UTC"}	2am PST to GMT	10:00 am	clock:10:0:0:false:0
+{"format":"legacy","now":1700000000,"zone":"UTC"}	now+30 minutes	10:43:20 pm	clock:22:43:20:true:0
+{"format":"west","now":1700000000,"zone":"UTC"}	17:45 + 2 hours	19:45	clock:19:45:0:false:0
+{"format":"west","now":1700000000,"zone":"UTC"}	3:30pm + 2 hours 15 minutes	17:45	clock:17:45:0:false:0
+{"format":"west","now":1700000000,"zone":"UTC"}	7:30am to 8:45pm	13 h 15 min	number:s:duration
+{"format":"west","now":1700000000,"zone":"UTC"}	3:30pm	15:30	clock:15:30:0:false:0
+{"format":"legacy","now":1710052200.0,"zone":"America/New_York"}	1:30am + 2 hours	3:30 am	clock:3:30:0:false:0
+{"format":"legacy","now":1717230000.0,"zone":"Europe/Paris"}	now + 3 hours 25 minutes	1:45 pm	clock:13:45:0:false:0
+{"format":"legacy","now":1717230000.0,"zone":"Europe/Paris"}	now + 20 hours	Tomorrow 6:20 am	clock:6:20:0:false:1
+{"format":"legacy","now":1717230000.0,"zone":"Europe/Paris"}	now - 30 minutes	9:50 am	clock:9:50:0:false:0
+{"format":"legacy","now":1717230000.0,"zone":"Europe/Paris"}	now + 20 hours + 2 hours	nil	error:Invalid expression
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	time in Paris	12:00 pm	clock:12:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	Tokyo time	7:00 pm	clock:19:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	date in Vancouver	Jun 15	date:2024-6-15:false
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	6pm Sydney in Chicago	3:00 am	clock:3:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	2am PST to GMT	10:00 am	clock:10:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	3pm GMT+8 to Paris	9:00 am	clock:9:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	7:30am LAX to Japan	11:30 pm	clock:23:30:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	time difference between Chicago and Paris	7 h	number:s:duration
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	difference between PDT & AEST	17 h	number:s:duration
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	difference between Chicago and Paris	7 h	number:s:duration
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	6pm Sydney in Paris	10:00 am	clock:10:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	10am Paris in Sydney	6:00 pm	clock:18:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	time in Europe/Paris	12:00 pm	clock:12:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	time in Paris, FR	12:00 pm	clock:12:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	time in Tokyo	7:00 pm	clock:19:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	time in Japan	7:00 pm	clock:19:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	time in JP	7:00 pm	clock:19:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	time in LAX	3:00 am	clock:3:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	time in KLAX	3:00 am	clock:3:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	time in Nowhereville	nil	error:Unknown timezone
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	date in Not/AZone	nil	error:Unknown timezone
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	time in Atlantis	nil	error:Unknown timezone
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	date in Tokyo	Jun 15	date:2024-6-15:false
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	today	Jun 15	date:2024-6-15:false
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	time	nil	nil
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	now	12:00 pm	clock:12:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	date	nil	nil
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	6pm	6:00 pm	clock:18:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	3pm	3:00 pm	clock:15:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	May 5 + 2 days	May 7	date:2024-5-7:false
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	5 parsecs to m	1.542839e+17 m	number:m:plain
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	5 km to m	5,000 m	number:m:plain
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	3:30pm + 2 hours	5:30 pm	clock:17:30:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	1 h 45 min + 30 min	2 h 15 min	number:h:duration
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	time in HQ	nil	error:Unknown timezone
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	time in   hq 	nil	error:Unknown timezone
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	time in GMT+5	3:00 pm	clock:15:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	time in UTC+9:30	7:30 pm	clock:19:30:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	time in Z	10:00 am	clock:10:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	time difference from London to Tokyo	nil	nil
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	difference between London and Tokyo	8 h	number:s:duration
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	difference between London vs Tokyo	8 h	number:s:duration
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	difference between London & Tokyo	8 h	number:s:duration
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	time difference between London and Tokyo	8 h	number:s:duration
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	time in New York	6:00 am	clock:6:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	time in New York City	6:00 am	clock:6:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	time in Zürich	12:00 pm	clock:12:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	time in Zuerich	12:00 pm	clock:12:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	time in Portland, US	3:00 am	clock:3:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	time in Portland, ZZ	nil	error:Unknown timezone
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	time in Germany	12:00 pm	clock:12:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	time in DE	12:00 pm	clock:12:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	time in SFO	3:00 am	clock:3:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	time in KSFO	3:00 am	clock:3:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	time in GMT	10:00 am	clock:10:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	time in GMT+05:30	3:30 pm	clock:15:30:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	time in GMT-3	7:00 am	clock:7:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	3pm London in Tokyo	11:00 pm	clock:23:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	Moscow time	1:00 pm	clock:13:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	Moscow time in Tokyo	nil	nil
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	3pm PST to GMT+8	7:00 am	clock:7:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	time in Etc/GMT+5	nil	error:Unknown timezone
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	time in America/New_York	6:00 am	clock:6:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	difference between London and Tokyo	8 h	number:s:duration
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	time in Los Angeles	3:00 am	clock:3:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	time in LA	5:00 pm	clock:17:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	time in Seoul	7:00 pm	clock:19:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	time in Singapore	6:00 pm	clock:18:0:0:false:0
+{"format":"legacy","now":1774778400.0,"zone":"Europe/Paris"}	time in Paris	12:00 pm	clock:12:0:0:false:0
+{"format":"legacy","now":1774778400.0,"zone":"Europe/Paris"}	time in New York	6:00 am	clock:6:0:0:false:0
+{"format":"legacy","now":1774778400.0,"zone":"Europe/Paris"}	time difference between New York and Paris	6 h	number:s:duration
+{"format":"legacy","now":1774778400.0,"zone":"Europe/Paris"}	3pm New York in Paris	9:00 pm	clock:21:0:0:false:0
+{"format":"legacy","now":1774778400.0,"zone":"Europe/Paris"}	3pm Paris in New York	9:00 am	clock:9:0:0:false:0
+{"format":"legacy","now":1774778400.0,"zone":"Europe/Paris"}	date in Paris	Mar 29	date:2026-3-29:false
+{"format":"legacy","now":1774778400.0,"zone":"Europe/Paris"}	date in New York	Mar 29	date:2026-3-29:false
+{"format":"legacy","now":1774778400.0,"zone":"Europe/Paris"}	2:30am Paris in UTC	nil	error:Invalid timezone conversion
+{"format":"legacy","now":1774778400.0,"zone":"Europe/Paris"}	1:30am Paris in UTC	12:30 am	clock:0:30:0:false:0
+{"format":"legacy","now":1774778400.0,"zone":"Europe/Paris"}	3:30am Paris in UTC	1:30 am	clock:1:30:0:false:0
+{"format":"legacy","now":1774778400.0,"zone":"Europe/Paris"}	time in Paris	12:00 pm	clock:12:0:0:false:0
+{"format":"legacy","now":1774778400.0,"zone":"Europe/Paris"}	time in Tokyo	7:00 pm	clock:19:0:0:false:0
+{"format":"legacy","now":1792926000.0,"zone":"Europe/Paris"}	time in Paris	12:00 pm	clock:12:0:0:false:0
+{"format":"legacy","now":1792926000.0,"zone":"Europe/Paris"}	time in New York	7:00 am	clock:7:0:0:false:0
+{"format":"legacy","now":1792926000.0,"zone":"Europe/Paris"}	time difference between New York and Paris	5 h	number:s:duration
+{"format":"legacy","now":1792926000.0,"zone":"Europe/Paris"}	3pm New York in Paris	8:00 pm	clock:20:0:0:false:0
+{"format":"legacy","now":1792926000.0,"zone":"Europe/Paris"}	3pm Paris in New York	10:00 am	clock:10:0:0:false:0
+{"format":"legacy","now":1792926000.0,"zone":"Europe/Paris"}	2:30am Paris in UTC	12:30 am	clock:0:30:0:false:0
+{"format":"legacy","now":1792926000.0,"zone":"Europe/Paris"}	2:30am New York in UTC	6:30 am	clock:6:30:0:false:0
+{"format":"legacy","now":1792926000.0,"zone":"Europe/Paris"}	3:30am Paris in UTC	2:30 am	clock:2:30:0:false:0
+{"format":"legacy","now":1768474800.0,"zone":"Europe/Paris"}	time in Paris	12:00 pm	clock:12:0:0:false:0
+{"format":"legacy","now":1768474800.0,"zone":"Europe/Paris"}	time in New York	6:00 am	clock:6:0:0:false:0
+{"format":"legacy","now":1768474800.0,"zone":"Europe/Paris"}	time difference between New York and Paris	6 h	number:s:duration
+{"format":"legacy","now":1768474800.0,"zone":"Europe/Paris"}	3pm New York in Paris	9:00 pm	clock:21:0:0:false:0
+{"format":"legacy","now":1768474800.0,"zone":"Europe/Paris"}	date in Paris	Jan 15	date:2026-1-15:false
+{"format":"legacy","now":1768474800.0,"zone":"Europe/Paris"}	date in Tokyo	Jan 15	date:2026-1-15:false
+{"format":"legacy","now":1768474800.0,"zone":"Europe/Paris"}	time in Tokyo	8:00 pm	clock:20:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris","custom":[{"name":"HQ","identifier":"Asia/Tokyo"}]}	time in HQ	7:00 pm	clock:19:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris","custom":[{"name":"HQ","identifier":"Asia/Tokyo"}]}	time in   hq 	7:00 pm	clock:19:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris","custom":[{"name":"HQ","identifier":"Asia/Tokyo"}]}	Tokyo time	7:00 pm	clock:19:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris","custom":[{"name":"HQ","identifier":"Not/AZone"}]}	time in HQ	nil	error:Unknown timezone
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris","custom":[{"name":"Paris","identifier":"Asia/Tokyo"}]}	time in Paris	12:00 pm	clock:12:0:0:false:0
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	April 1, 2019 3:30pm as iso8601	2019-04-01T15:30:00+02:00	dateTime:2019-4-1:15:30:0:false:7200:true
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	2019-04-01T15:30:00 to date	Apr 1, 2019 3:30:00 pm	dateTime:2019-4-1:15:30:0:true:7200:false
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	April 1, 2019 to timestamp	1,554,112,800	timestamp
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	current timestamp	1,554,112,800	timestamp
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	current unix timestamp	1,554,112,800	timestamp
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	1559740303.48 to date	Jun 5, 2019 3:11:43 pm	dateTime:2019-6-5:15:11:43:true:7200:false
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	1733823083000 to date	Dec 10, 2024 10:31:23 am	dateTime:2024-12-10:10:31:23:true:3600:false
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	2019-04-01T15:30:00Z to date	Apr 1, 2019 3:30:00 pm	dateTime:2019-4-1:15:30:0:true:0:false
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	2019-04-01T15:30:00+05:30 to date	Apr 1, 2019 3:30:00 pm	dateTime:2019-4-1:15:30:0:true:19800:false
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	2019-04-01T15:30 to date	Apr 1, 2019 3:30 pm	dateTime:2019-4-1:15:30:0:false:7200:false
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	2019-04-01T15:30:00.500Z to date	Apr 1, 2019 3:30:00 pm	dateTime:2019-4-1:15:30:0:true:0:false
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	2019-04-01t15:30:00Z to date	Apr 1, 2019 3:30:00 pm	dateTime:2019-4-1:15:30:0:true:0:false
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	2019-04-01T15:30:00+0530 to date	Apr 1, 2019 3:30:00 pm	dateTime:2019-4-1:15:30:0:true:19800:false
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	2019-04-01T15:30:00+05:30 as iso8601	2019-04-01T15:30:00+05:30	dateTime:2019-4-1:15:30:0:true:19800:true
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	2019-04-01T15:30:00Z as iso8601	2019-04-01T15:30:00Z	dateTime:2019-4-1:15:30:0:true:0:true
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	2019-04-01T12:00:00+02:00 to timestamp	1,554,112,800	timestamp
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	1000000000000 to date	Sep 9, 2001 3:46:40 am	dateTime:2001-9-9:3:46:40:true:7200:false
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	1733823083000.5 to date	Dec 10, 2024 10:31:23 am	dateTime:2024-12-10:10:31:23:true:3600:false
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	1900-01-01T00:00:00Z to date	Jan 1, 1900 12:00:00 am	dateTime:1900-1-1:0:0:0:true:0:false
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	1554112800 to date	Apr 1, 2019 12:00 pm	dateTime:2019-4-1:12:0:0:false:7200:false
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	April 1, 2019 12:00pm as timestamp	1,554,112,800	timestamp
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	2020-02-29T12:00:00Z to date	Feb 29, 2020 12:00:00 pm	dateTime:2020-2-29:12:0:0:true:0:false
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	2019-03-31T01:30:00+01:00 as iso8601	2019-03-31T01:30:00+01:00	dateTime:2019-3-31:1:30:0:true:3600:true
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	2019-01-15T12:00:00 as iso8601	2019-01-15T12:00:00+01:00	dateTime:2019-1-15:12:0:0:true:3600:true
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	2019-03-31T02:30:00 to date	nil	error:Invalid expression
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	2019-04-01T15:30:00 to date	Apr 1, 2019 3:30:00 pm	dateTime:2019-4-1:15:30:0:true:7200:false
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	2019-13-01T15:30:00 to date	nil	error:Invalid expression
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	2019-04-32T15:30:00 to date	nil	error:Invalid expression
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	2019-04-01T25:30:00 to date	nil	error:Invalid expression
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	2019-04-01T15:30:00+25:00 to date	nil	error:Invalid expression
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	2019-04-01T15:30:00 extra to date	nil	error:Invalid expression
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	not-a-date to date	nil	nil
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	9999999999999999999 to date	1e+19	number:-:plain
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	1e20 to date	nil	error:Invalid expression
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	nan to date	nil	nil
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	hello world as iso8601	nil	error:Invalid date-time
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	April 1, 2019 3:30pm as timestamp	1,554,125,400	timestamp
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	2019-04-01T15:30:00Z as timestamp	1,554,132,600	timestamp
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	April 1, 2019 as iso8601	2019-04-01T00:00:00+02:00	dateTime:2019-4-1:0:0:0:false:7200:true
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	April 1, 2019 as timestamp	1,554,112,800	timestamp
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	April 1, 2019 as iso	2019-04-01T00:00:00+02:00	dateTime:2019-4-1:0:0:0:false:7200:true
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	1,700,000,000 to date	Nov 14, 2023 11:13:20 pm	dateTime:2023-11-14:23:13:20:true:3600:false
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	1700000000 to date	Nov 14, 2023 11:13:20 pm	dateTime:2023-11-14:23:13:20:true:3600:false
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	1700000000 in date	Nov 14, 2023 11:13:20 pm	dateTime:2023-11-14:23:13:20:true:3600:false
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	April 1, 2019 to date	Apr 1, 2019 12:00 am	dateTime:2019-4-1:0:0:0:false:7200:false
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	1 April 2019 15:30 to date	Apr 1, 2019 3:30 pm	dateTime:2019-4-1:15:30:0:false:7200:false
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	2019-04-01 15:30 to date	nil	error:Invalid expression
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	2019-04-01T15:30:00 to timestamp	1,554,125,400	timestamp
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	May 5 to timestamp	1,557,050,400	timestamp
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	May 5, 2026 to timestamp	1,777,975,200	timestamp
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	2026-03-29T02:30:00 to date	nil	error:Invalid expression
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	2026-03-29T02:30:00 as iso8601	nil	error:Invalid date-time
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	2026-10-25T02:30:00 to date	Oct 25, 2026 2:30:00 am	dateTime:2026-10-25:2:30:0:true:7200:false
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	2026-10-25T02:30:00 as iso8601	2026-10-25T02:30:00+02:00	dateTime:2026-10-25:2:30:0:true:7200:true
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	2026-03-29T01:30:00 to date	Mar 29, 2026 1:30:00 am	dateTime:2026-3-29:1:30:0:true:3600:false
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	2026-03-29T03:30:00 to date	Mar 29, 2026 3:30:00 am	dateTime:2026-3-29:3:30:0:true:7200:false
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	2026-10-25T01:30:00 to date	Oct 25, 2026 1:30:00 am	dateTime:2026-10-25:1:30:0:true:7200:false
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	2026-10-25T03:30:00 to date	Oct 25, 2026 3:30:00 am	dateTime:2026-10-25:3:30:0:true:3600:false
+{"format":"legacy","now":1554120000.0,"zone":"UTC"}	-86400 to date	Dec 31, 1969 12:00 am	dateTime:1969-12-31:0:0:0:false:0:false
+{"format":"legacy","now":1554120000.0,"zone":"UTC"}	999999999999 to date	Sep 27, 33658 1:46:39 am	dateTime:33658-9-27:1:46:39:true:0:false
+{"format":"legacy","now":1554120000.0,"zone":"UTC"}	current timestamp	1,554,120,000	timestamp
+{"format":"legacy","now":1554120000.0,"zone":"UTC"}	1559740303.48 to date	Jun 5, 2019 1:11:43 pm	dateTime:2019-6-5:13:11:43:true:0:false
+{"format":"custom","locale":"fr_FR","decimal":",","grouping":" ","displayGrouping":true,"compact":false,"legacy":false,"now":1554112800.0,"zone":"Europe/Paris"}	2019-04-01T15:30:00 to date	Apr 1, 2019 15:30:00	dateTime:2019-4-1:15:30:0:true:7200:false
+{"format":"custom","locale":"fr_FR","decimal":",","grouping":" ","displayGrouping":true,"compact":false,"legacy":false,"now":1554112800.0,"zone":"Europe/Paris"}	2019-04-01T15:30:00Z to date	Apr 1, 2019 15:30:00	dateTime:2019-4-1:15:30:0:true:0:false
+{"format":"custom","locale":"fr_FR","decimal":",","grouping":" ","displayGrouping":true,"compact":false,"legacy":false,"now":1554112800.0,"zone":"Europe/Paris"}	current timestamp	1 554 112 800	timestamp
+{"format":"custom","locale":"fr_FR","decimal":",","grouping":" ","displayGrouping":true,"compact":false,"legacy":false,"now":1554112800.0,"zone":"Europe/Paris"}	2019-04-01T15:30:00 as iso8601	2019-04-01T15:30:00+02:00	dateTime:2019-4-1:15:30:0:true:7200:true
+{"format":"custom","locale":"fr_FR","decimal":",","grouping":" ","displayGrouping":true,"compact":false,"legacy":false,"now":1554112800.0,"zone":"Europe/Paris"}	1559740303.48 to date	Jun 5, 2019 15:11:43	dateTime:2019-6-5:15:11:43:true:7200:false
+{"format":"legacy","now":1554112800,"zone":"UTC"}	03:10:20:05 at 30 fps + 50 frames	03:10:21:25	timecode:342655:30
+{"format":"legacy","now":1554112800,"zone":"UTC"}	00:10:20:50 @ 60 fps + 10 minutes	00:20:20:50	timecode:73250:60
+{"format":"legacy","now":1554112800,"zone":"UTC"}	00:30:10:00 @ 24 fps in frames	43,440 frames	frameCount:43440
+{"format":"legacy","now":1554112800,"zone":"UTC"}	43,440 frames @ 24 fps	00:30:10:00	timecode:43440:24
+{"format":"legacy","now":1554112800,"zone":"UTC"}	03:10:20:05 at 30 fps + 03:10:20:010	06:20:40:15	timecode:685215:30
+{"format":"legacy","now":1554112800,"zone":"UTC"}	03:10:20:05 at 12 fps - 00:20:35:00	02:49:45:05	timecode:122225:12
+{"format":"legacy","now":1554112800,"zone":"UTC"}	30 fps × 3 minutes	5,400 frames	frameCount:5400
+{"format":"legacy","now":1554112800,"zone":"UTC"}	15.6k frames / 24 fps	650 s	number:s:timecodeSeconds
+{"format":"legacy","now":1554112800,"zone":"UTC"}	00:00:00:35 at 30 fps	00:00:01:05	timecode:35:30
+{"format":"legacy","now":1554112800,"zone":"UTC"}	00:00:00:010 at 24 fps	00:00:00:10	timecode:10:24
+{"format":"legacy","now":1554112800,"zone":"UTC"}	00:00:59:59 at 60 fps + 2 frames	00:01:00:01	timecode:3601:60
+{"format":"legacy","now":1554112800,"zone":"UTC"}	00:00:00:5 at 1000 fps	00:00:00:005	timecode:5:1000
+{"format":"legacy","now":1554112800,"zone":"UTC"}	99:59:59:29 at 30 fps in frames	10,799,999 frames	frameCount:10799999
+{"format":"legacy","now":1554112800,"zone":"UTC"}	03:10:20:05 + 50 frames	nil	error:Missing frame rate
+{"format":"legacy","now":1554112800,"zone":"UTC"}	50 frames + 03:10:20:05	nil	error:Missing frame rate
+{"format":"legacy","now":1554112800,"zone":"UTC"}	03:10:20:05 in frames	nil	error:Missing frame rate
+{"format":"legacy","now":1554112800,"zone":"UTC"}	03:10:20:05 at 0 fps	nil	error:Invalid frame rate
+{"format":"legacy","now":1554112800,"zone":"UTC"}	03:10:20:05 at 1001 fps	nil	error:Invalid frame rate
+{"format":"legacy","now":1554112800,"zone":"UTC"}	03:10:20:05 at 24.5 fps	nil	error:Invalid frame rate
+{"format":"legacy","now":1554112800,"zone":"UTC"}	03:10:20:05 at 30 fps + 00:00:10:00 at 24 fps	nil	error:Conflicting frame rates
+{"format":"legacy","now":1554112800,"zone":"UTC"}	03:70:20:05 at 30 fps	nil	error:Invalid timecode
+{"format":"legacy","now":1554112800,"zone":"UTC"}	03:10:20 at 30 fps	nil	error:Invalid timecode
+{"format":"legacy","now":1554112800,"zone":"UTC"}	03:10:20:05:06 at 30 fps	nil	error:Invalid timecode
+{"format":"legacy","now":1554112800,"zone":"UTC"}	00:00:00:10 at 30 fps - 00:00:01:00	nil	error:Timecode cannot be negative
+{"format":"legacy","now":1554112800,"zone":"UTC"}	0 frames at 24 fps - 1 frames	nil	error:Timecode cannot be negative
+{"format":"legacy","now":1554112800,"zone":"UTC"}	9223372036854775807:00:00:00 at 30 fps	nil	error:Timecode overflow
+{"format":"legacy","now":1554112800,"zone":"UTC"}	999999999999999 frames × 9223372036854775807	nil	error:Missing frame rate
+{"format":"legacy","now":1554112800,"zone":"UTC"}	10 frames - 00:00:01:00 at 30 fps	nil	error:Invalid timecode operation
+{"format":"legacy","now":1554112800,"zone":"UTC"}	5 m/s to fps	16.4041994751 ft/s	number:ft/s:plain
+{"format":"legacy","now":1554112800,"zone":"UTC"}	5 fps	5 ft/s	number:ft/s:plain
+{"format":"legacy","now":1554112800,"zone":"UTC"}	3:30pm	3:30 pm	clock:15:30:0:false:0
+{"format":"legacy","now":1554112800,"zone":"UTC"}	2 hours 15 minutes	2 h 15 min	number:h:duration
+{"format":"legacy","now":1554112800,"zone":"UTC"}	the frame is ready	nil	nil
+{"format":"legacy","now":1554112800,"zone":"UTC"}	03:10:20:05 at 30 fps	03:10:20:05	timecode:342605:30
+{"format":"legacy","now":1554112800,"zone":"UTC"}	15.6k frames / 24 fps in minutes	650 s	number:s:timecodeSeconds
+{"format":"legacy","now":1554112800,"zone":"UTC"}	30 fps * 2 minutes	3,600 frames	frameCount:3600
+{"format":"legacy","now":1554112800,"zone":"UTC"}	50 frames at 24 fps	00:00:02:02	timecode:50:24
+{"format":"legacy","now":1554112800,"zone":"UTC"}	00:00:01:00 at 30 fps in seconds	1 s	number:s:timecodeSeconds
+{"format":"legacy","now":1554112800,"zone":"UTC"}	00:00:01:00 at 30 fps in minutes	0.0166666667 min	number:min:timecodeSeconds
+{"format":"legacy","now":1554112800,"zone":"UTC"}	00:00:01:00 at 30 fps in hours	0.0002777778 h	number:h:timecodeSeconds
+{"format":"legacy","now":1554112800,"zone":"UTC"}	00:00:01:00 at 30 fps in timecode	00:00:01:00	timecode:30:30
+{"format":"legacy","now":1554112800,"zone":"UTC"}	1,000 frames at 30 fps	00:00:33:10	timecode:1000:30
+{"format":"legacy","now":1554112800,"zone":"UTC"}	100 frames at 24 fps	00:00:04:04	timecode:100:24
+{"format":"legacy","now":1554112800,"zone":"UTC"}	24 fps	24 ft/s	number:ft/s:plain
+{"format":"legacy","now":1554112800,"zone":"UTC"}	03:10:20:05 @ 30fps	03:10:20:05	timecode:342605:30
+{"format":"legacy","now":1554112800,"zone":"UTC"}	03:10:20:05 at 30 fps in frames	342,605 frames	frameCount:342605
+{"format":"legacy","now":1554112800,"zone":"UTC"}	00:00:00:00 at 24 fps	00:00:00:00	timecode:0:24
+{"format":"legacy","now":1554112800,"zone":"UTC"}	5.5 minutes as timespan	5 min 30 s	number:s:timespan
+{"format":"legacy","now":1554112800,"zone":"UTC"}	4.54 hours as timespan	4 hours 32 minutes 24 seconds	number:s:timespan
+{"format":"legacy","now":1554112800,"zone":"UTC"}	72 days as timespan	10 weeks 2 days	number:s:timespan
+{"format":"legacy","now":1554112800,"zone":"UTC"}	3 hours 5 minutes 10 seconds	3 h 5 min 10 s	number:h:duration
+{"format":"legacy","now":1554112800,"zone":"UTC"}	3 hours 5 minutes 10 seconds in seconds	11,110 s	number:s:plain
+{"format":"legacy","now":1554112800,"zone":"UTC"}	3h 5m 10s in seconds	11,110 s	number:s:plain
+{"format":"legacy","now":1554112800,"zone":"UTC"}	3h 5m 10s	3 h 5 min 10 s	number:h:duration
+{"format":"legacy","now":1554112800,"zone":"UTC"}	1h45min	1 h 45 min	number:h:duration
+{"format":"legacy","now":1554112800,"zone":"UTC"}	2h 30m	2 h 30 min	number:h:duration
+{"format":"legacy","now":1554112800,"zone":"UTC"}	5m	5,000,000	number:-:plain
+{"format":"legacy","now":1554112800,"zone":"UTC"}	5 m	5 m	number:m:plain
+{"format":"legacy","now":1554112800,"zone":"UTC"}	10s	10	number:-:plain
+{"format":"legacy","now":1554112800,"zone":"UTC"}	3h 5m 10s as timespan	3 hours 5 minutes 10 seconds	number:s:timespan
+{"format":"legacy","now":1554112800,"zone":"UTC"}	120 minutes as timespan	2 hours	number:s:timespan
+{"format":"legacy","now":1554112800,"zone":"UTC"}	01:02:03 as timespan	1 hour 2 minutes 3 seconds	number:s:timespan
+{"format":"legacy","now":1554112800,"zone":"UTC"}	5 kg as timespan	nil	error:Invalid expression
+{"format":"legacy","now":1554112800,"zone":"UTC"}	-5.5 minutes as timespan	-5 min 30 s	number:s:timespan
+{"format":"legacy","now":1554112800,"zone":"UTC"}	0 s as timespan	0 s	number:s:timespan
+{"format":"legacy","now":1554112800,"zone":"UTC"}	1.5 yr as timespan	1 yr 6 mo	number:s:timespan
+{"format":"legacy","now":1554112800,"zone":"UTC"}	3 hours 5 minutes 10 seconds as timespan	3 hours 5 minutes 10 seconds	number:s:timespan
+{"format":"legacy","now":1554112800,"zone":"UTC"}	30 minutes as timespan	30 min	number:s:timespan
+{"format":"legacy","now":1554112800,"zone":"UTC"}	0.5 s as timespan	500 ms	number:s:timespan
+{"format":"legacy","now":1554112800,"zone":"UTC"}	59.9999 s as timespan	59 s 999.9 ms	number:s:timespan
+{"format":"legacy","now":1554112800,"zone":"UTC"}	3600 s as timespan	1 hour	number:s:timespan
+{"format":"legacy","now":1554112800,"zone":"UTC"}	1 ms as timespan	1 ms	number:s:timespan
+{"format":"legacy","now":1554112800,"zone":"UTC"}	-01:02:03 as timespan	nil	error:Invalid expression
+{"format":"legacy","now":1554112800,"zone":"UTC"}	2 days 3 hours as timespan	2 days 3 hours	number:s:timespan
+{"format":"legacy","now":1554112800,"zone":"UTC"}	1 year as timespan	1 yr	number:s:timespan
+{"format":"legacy","now":1554112800,"zone":"UTC"}	14 months as timespan	1 yr 2 mo	number:s:timespan
+{"format":"legacy","now":1554112800,"zone":"UTC","notation":"timespan"}	5.5 minutes as timespan	5 min 30 s	number:s:timespan
+{"format":"legacy","now":1554112800,"zone":"UTC","notation":"timespan"}	4.54 hours	4 hours 32 minutes 24 seconds	number:h:plain
+{"format":"legacy","now":1554112800,"zone":"UTC","notation":"timespan"}	3 hours 5 minutes	3 h 5 min	number:h:duration
+{"format":"legacy","now":1554112800,"zone":"UTC","notation":"timespan"}	72 days	10 weeks 2 days	number:day:plain
+{"format":"legacy","now":1554112800,"zone":"UTC","notation":"timespan"}	3h 5m 10s	3 h 5 min 10 s	number:h:duration
+{"format":"legacy","now":1554112800,"zone":"UTC","notation":"timespan"}	120 minutes	2 hours	number:min:plain
+{"format":"legacy","now":1554112800,"zone":"UTC","notation":"timespan"}	5	5	number:-:plain
+{"format":"legacy","now":1554112800,"zone":"UTC","notation":"timespan"}	3:30pm	3:30 pm	clock:15:30:0:false:0
+{"format":"legacy","now":1554112800,"zone":"UTC","notation":"timespan"}	3:30pm + 2 hours	5:30 pm	clock:17:30:0:false:0
+{"format":"legacy","now":1554112800,"zone":"UTC","notation":"timespan"}	01:02:03 + 01:09:54	02:11:57	laptime
+{"format":"legacy","now":1554112800,"zone":"UTC","notation":"timespan"}	time difference between London and Tokyo	8 h	number:s:duration
+{"format":"legacy","now":1554112800,"zone":"UTC","notation":"timespan"}	150 minutes	2 hours 30 minutes	number:min:plain
+{"format":"legacy","now":1554112800,"zone":"UTC","notation":"timespan"}	-90 minutes	-1 h 30 min	number:min:duration
+{"format":"legacy","now":1554112800,"zone":"UTC","notation":"timespan"}	0.25 minutes	15 s	number:min:plain
+{"format":"legacy","now":1736942400.0,"zone":"UTC"}	days until Christmas	344 days	number:days:plain
+{"format":"legacy","now":1736942400.0,"zone":"UTC"}	Easter 2027	Mar 28, 2027	date:2027-3-28:true
+{"format":"legacy","now":1736942400.0,"zone":"UTC"}	Easter	Apr 20	date:2025-4-20:false
+{"format":"legacy","now":1736942400.0,"zone":"UTC"}	Christmas	Dec 25	date:2025-12-25:false
+{"format":"legacy","now":1736942400.0,"zone":"UTC"}	christmas day	Dec 25	date:2025-12-25:false
+{"format":"legacy","now":1736942400.0,"zone":"UTC"}	Easter 2027 + 2 days	Mar 30, 2027	date:2027-3-30:true
+{"format":"legacy","now":1736942400.0,"zone":"UTC"}	Christmas + 5 days	Dec 30	date:2025-12-30:false
+{"format":"legacy","now":1736942400.0,"zone":"UTC"}	days until Easter	95 days	number:days:plain
+{"format":"legacy","now":1736942400.0,"zone":"UTC"}	DAYS UNTIL   christmas  day	344 days	number:days:plain
+{"format":"legacy","now":1736942400.0,"zone":"UTC"}	days until Festivus	nil	error:Unknown holiday
+{"format":"legacy","now":1736942400.0,"zone":"UTC"}	christmas plans	nil	nil
+{"format":"legacy","now":1736942400.0,"zone":"UTC"}	easter eggs are tasty	nil	nil
+{"format":"legacy","now":1736942400.0,"zone":"UTC"}	christmas in Paris	nil	nil
+{"format":"legacy","now":1736942400.0,"zone":"UTC"}	Easter = 5	5	variable
+{"format":"legacy","now":1736942400.0,"zone":"UTC"}	days to Christmas	344 days	number:days:plain
+{"format":"legacy","now":1736942400.0,"zone":"UTC"}	days till Christmas	344 days	number:days:plain
+{"format":"legacy","now":1736942400.0,"zone":"UTC"}	days before Christmas	344 days	number:days:plain
+{"format":"legacy","now":1736942400.0,"zone":"UTC"}	days until xmas	344 days	number:days:plain
+{"format":"legacy","now":1736942400.0,"zone":"UTC"}	days until Easter Sunday	95 days	number:days:plain
+{"format":"legacy","now":1736942400.0,"zone":"UTC"}	days until easter day	95 days	number:days:plain
+{"format":"legacy","now":1736942400.0,"zone":"UTC"}	March 12 + 3 weeks 2 days	Apr 4	date:2025-4-4:false
+{"format":"legacy","now":1736942400.0,"zone":"UTC"}	May 5 + 43 days	Jun 17	date:2025-6-17:false
+{"format":"legacy","now":1736942400.0,"zone":"UTC"}	March 12 + 1 month 2 days	Apr 14	date:2025-4-14:false
+{"format":"legacy","now":1736942400.0,"zone":"UTC"}	March 12 - 3 weeks 2 days	Feb 17	date:2025-2-17:false
+{"format":"legacy","now":1736942400.0,"zone":"UTC"}	February 28 2024 + 1 day	Feb 29, 2024	date:2024-2-29:true
+{"format":"legacy","now":1736942400.0,"zone":"UTC"}	February 29 2024 + 1 year	Feb 28, 2025	date:2025-2-28:true
+{"format":"legacy","now":1736942400.0,"zone":"UTC"}	January 31 + 1 month	Feb 28	date:2025-2-28:false
+{"format":"legacy","now":1736942400.0,"zone":"UTC"}	March 12 + 99999999 days	nil	error:Invalid expression
+{"format":"legacy","now":1736942400.0,"zone":"UTC"}	days until   	nil	nil
+{"format":"legacy","now":1736942400.0,"zone":"UTC"}	Easter 1500	nil	error:Invalid expression
+{"format":"legacy","now":1736942400.0,"zone":"UTC"}	Easter 5000	nil	error:Invalid expression
+{"format":"legacy","now":1736942400.0,"zone":"UTC"}	Easter 2025	Apr 20, 2025	date:2025-4-20:true
+{"format":"legacy","now":1736942400.0,"zone":"UTC"}	Easter 2026	Apr 5, 2026	date:2026-4-5:true
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	workdays in 3 weeks	15 workdays	number:workdays:plain
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	10 March to 17 March in workdays	5 workdays	number:workdays:plain
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	workdays from April 12 to June 15	44 workdays	number:workdays:plain
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	$500/workday × 4 weeks	$10,000.00	money:USD
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	work hours in June	160 h	number:h:plain
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	work hours between March 12 and March 25	72 h	number:h:plain
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	55h in work days	6.875 workdays	number:workdays:plain
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	December 24 + 2 workdays	Dec 29	date:2025-12-29:false
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	weekdays in 3 weeks	15 workdays	number:workdays:plain
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	business days from April 12 to June 15	44 workdays	number:workdays:plain
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	3 July to 7 July in workdays	1 workday	number:workdays:plain
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	$500/workday * 4 weeks	$10,000.00	money:USD
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	$500 / workday * 4 weeks	$10,000.00	money:USD
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	$500 per workday × 4 weeks	$10,000.00	money:USD
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	work hours from March 12 to March 25	72 h	number:h:plain
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	workdays between May 1 and June 3	22 workdays	number:workdays:plain
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	today + 10 workdays	Jan 30	date:2025-1-30:false
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	December 24 + 1 workdays	Dec 26	date:2025-12-26:false
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	December 24 + 5 workdays	Jan 2, 2026	date:2026-1-2:true
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	workdays in 2 days	1.4285714286 workdays	number:workdays:plain
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	workdays in -1 weeks	nil	error:Invalid workday range
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	weekday on December 24	24	number:-:plain
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	2 workdays	2	number:-:plain
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	May 5 + 2 weeks	May 19	date:2025-5-19:false
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	workdays in 3 weeks extra	nil	error:Invalid workday range
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	work hours in June 2025	160 h	number:h:plain
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	work hours in June 2026	168 h	number:h:plain
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	work hours in Zzz	nil	error:Invalid work hours range
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	work hours between March 25 and March 12	nil	error:Invalid date range
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	55h in workdays	6.875 workdays	number:workdays:plain
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	55h in weekdays	6.875 workdays	number:workdays:plain
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	3h 5m 10s in work days	0.3857638889 workdays	number:workdays:plain
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	1 day in work days	3 workdays	number:workdays:plain
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	120 min in workdays	0.25 workdays	number:workdays:plain
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	December 24 + 2.5 workdays	nil	error:Invalid workday count
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	December 24 + 0 workdays	Dec 24	date:2025-12-24:false
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	December 24 + 200000 workdays	nil	error:Invalid workday count
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	May 5 + 1 workday	May 6	date:2025-5-6:false
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	May 5 + 1 workdays	May 6	date:2025-5-6:false
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	2 workdays after May 5	nil	error:Invalid expression
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	workdays from April 12 to June 15 extra	nil	error:Invalid expression
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	workdays between April 12 and June 15	44 workdays	number:workdays:plain
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	$500/workday × 4	nil	error:Invalid work rate
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	$500/workday × 2 weeks	$5,000.00	money:USD
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	$abc/workday × 4 weeks	nil	error:Invalid work rate
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	$500/workday	nil	error:Invalid work rate
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	work hours in June 2025 extra	160 h	number:h:plain
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	work hours in	nil	nil
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	work hours between May 1 and May 3	8 h	number:h:plain
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	$500 per workdays × 2 weeks	$5,000.00	money:USD
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	$500/workday × 2 wks	$5,000.00	money:USD
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	$500/workday × 2 wk	$5,000.00	money:USD
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	€100/workday × 2 weeks	€1,000.00	money:EUR
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	100 USD/workday × 2 weeks	nil	error:Invalid expression
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US","notation":"timespan"}	work hours in June	6 days 16 hours	number:h:plain
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US","notation":"timespan"}	workdays from April 12 to June 15	44 workdays	number:workdays:plain
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US","notation":"timespan"}	$500/workday × 4 weeks	$10,000.00	money:USD
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"DE"}	3 July to 7 July in workdays	2 workdays	number:workdays:plain
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"DE"}	work hours in June	160 h	number:h:plain
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"ZZ"}	workdays from April 12 to June 15	nil	error:Unsupported holiday region: ZZ
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"ZZ"}	work hours in June	nil	error:Unsupported holiday region: ZZ
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"ZZ"}	December 24 + 2 workdays	nil	error:Unsupported holiday region: ZZ
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"ZZ"}	workdays in 3 weeks	15 workdays	number:workdays:plain
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US","hours":9}	work hours in June	180 h	number:h:plain
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US","hours":11}	55h in work days	5 workdays	number:workdays:plain
+{"format":"custom","locale":"en_US","decimal":".","grouping":",","displayGrouping":true,"compact":false,"legacy":false,"now":1736942400.0,"zone":"UTC","holidayRegion":"automatic"}	3 July to 7 July in workdays	1 workday	number:workdays:plain
+{"format":"west","now":1736942400.0,"zone":"UTC","holidayRegion":"automatic"}	3 July to 7 July in workdays	2 workdays	number:workdays:plain
+{"format":"legacy","now":4072161600.0,"zone":"UTC","holidayRegion":"US"}	workdays from April 12 to June 15	nil	error:No holiday calendar for US 2099
+{"format":"legacy","now":1700000000,"zone":"UTC"}	01:02:03 + 00:10:00	01:12:03	laptime
+{"format":"legacy","now":1700000000,"zone":"UTC"}	01:02:03 as elapsed	01:02:03	laptime
+{"format":"legacy","now":1700000000,"zone":"UTC"}	2 hours as elapsed	02:00:00	laptime
+{"format":"legacy","now":1700000000,"zone":"UTC"}	9:00 to 17:30	8 h 30 min	number:s:duration
+{"format":"legacy","now":1700000000,"zone":"UTC"}	14:30 - 9:15	nil	error:Clock values cannot be combined directly
+{"format":"legacy","now":1700000000,"zone":"UTC"}	24:00	nil	error:Invalid clock value
+{"format":"legacy","now":1700000000,"zone":"UTC"}	00:00	nil	error:Invalid expression
+{"format":"legacy","now":1700000000,"zone":"UTC"}	23:59 to 00:01	2 min	number:s:duration
+{"format":"legacy","now":1700000000,"zone":"UTC"}	0:00 to 1:00	1 h	number:s:duration
+{"format":"legacy","now":1700000000,"zone":"UTC"}	12am to 12pm	12 h	number:s:duration
+{"format":"legacy","now":1700000000,"zone":"UTC"}	12pm to 12am	12 h	number:s:duration
+{"format":"legacy","now":1700000000,"zone":"UTC"}	5pm to 4pm	23 h	number:s:duration
+{"format":"legacy","now":1700000000,"zone":"UTC"}	6:00 + 2 hours	8:00 am	clock:8:0:0:false:0
+{"format":"legacy","now":1700000000,"zone":"UTC"}	3:30 pm + 2 hours	5:30 pm	clock:17:30:0:false:0
+{"format":"legacy","now":1700000000,"zone":"UTC"}	3:30 p.m. + 1 hour	4:30 pm	clock:16:30:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	time in Tokyo	7:00 pm	clock:19:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	3pm London in Tokyo	11:00 pm	clock:23:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	difference between London and Tokyo	8 h	number:s:duration
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	3pm London in Tokyo + 1 hour	nil	error:Invalid expression
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	time in London	11:00 am	clock:11:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	time in Moscow	1:00 pm	clock:13:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	Tokyo time	7:00 pm	clock:19:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	London time	11:00 am	clock:11:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	Moscow time	1:00 pm	clock:13:0:0:false:0
+{"format":"legacy","now":1718445600.0,"zone":"Europe/Paris"}	3pm London in Tokyo	11:00 pm	clock:23:0:0:false:0
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	2024-05-01T10:30:00Z	nil	error:Invalid expression
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	2024-05-01T10:30:00Z to date	May 1, 2024 10:30:00 am	dateTime:2024-5-1:10:30:0:true:0:false
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	2024-05-01 to date	May 1, 2024 12:00 am	dateTime:2024-5-1:0:0:0:false:7200:false
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	2024-05-01	2,018	number:-:plain
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	1700000000 to date	Nov 14, 2023 11:13:20 pm	dateTime:2023-11-14:23:13:20:true:3600:false
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	2024-05-01T10:30:00Z as iso8601	2024-05-01T10:30:00Z	dateTime:2024-5-1:10:30:0:true:0:true
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	2024-05-01T10:30:00+03:00 to timestamp	1,714,548,600	timestamp
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	2024-05-01T10:30:00Z to timestamp	1,714,559,400	timestamp
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	current timestamp	1,554,112,800	timestamp
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	1700000000 to timestamp	1,700,000,000	number:-:plain
+{"format":"legacy","now":1554112800.0,"zone":"Europe/Paris"}	1700000000 to date	Nov 14, 2023 11:13:20 pm	dateTime:2023-11-14:23:13:20:true:3600:false
+{"format":"legacy","now":1554112800,"zone":"UTC"}	01:00:00:00 at 24 fps	01:00:00:00	timecode:86400:24
+{"format":"legacy","now":1554112800,"zone":"UTC"}	100 frames at 24 fps	00:00:04:04	timecode:100:24
+{"format":"legacy","now":1554112800,"zone":"UTC"}	01:00:00:00 at 24 fps + 1 frames	01:00:00:01	timecode:86401:24
+{"format":"legacy","now":1554112800,"zone":"UTC"}	01:00:00:00 at 24 fps in frames	86,400 frames	frameCount:86400
+{"format":"legacy","now":1554112800,"zone":"UTC"}	100 frames at 24 fps in frames	100 frames	frameCount:100
+{"format":"legacy","now":1554112800,"zone":"UTC"}	3h 5m 10s as timespan	3 hours 5 minutes 10 seconds	number:s:timespan
+{"format":"legacy","now":1554112800,"zone":"UTC"}	120 minutes as timespan	2 hours	number:s:timespan
+{"format":"legacy","now":1554112800,"zone":"UTC"}	01:02:03 as timespan	1 hour 2 minutes 3 seconds	number:s:timespan
+{"format":"legacy","now":1554112800,"zone":"UTC"}	3h 5m 10s	3 h 5 min 10 s	number:h:duration
+{"format":"legacy","now":1554112800,"zone":"UTC"}	120 minutes	120 min	number:min:plain
+{"format":"legacy","now":1554112800,"zone":"UTC"}	01:02:03	nil	error:Invalid expression
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	today + 10 workdays	Jan 30	date:2025-1-30:false
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	55h in work days	6.875 workdays	number:workdays:plain
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	55h in workdays	6.875 workdays	number:workdays:plain
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	workdays between May 1 and June 3	22 workdays	number:workdays:plain
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	$500/workday * 4 weeks	$10,000.00	money:USD
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	workdays in 3 weeks	15 workdays	number:workdays:plain
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	today + 1 workday	Jan 16	date:2025-1-16:false
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	today - 1 workday	Jan 14	date:2025-1-14:false
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	today + 10 workdays	Jan 30	date:2025-1-30:false
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	May 1 + 10 workdays	May 15	date:2025-5-15:false
+{"format":"legacy","now":1736942400.0,"zone":"UTC","holidayRegion":"US"}	May 1 - 10 workdays	Apr 17	date:2025-4-17:false

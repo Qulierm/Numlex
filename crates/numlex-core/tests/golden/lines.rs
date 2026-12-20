@@ -76,6 +76,16 @@ fn answer_text(answer: Option<Answer>) -> String {
             format!("date {}-{}-{} {show_year}", date.year, date.month, date.day)
         }
         Some(Answer::Boolean(b)) => b.to_string(),
+        Some(Answer::Clock { hour, minute, second, has_seconds, day_offset }) => {
+            format!("clock {hour}:{minute}:{second} {has_seconds} {day_offset}")
+        }
+        Some(Answer::Laptime { seconds }) => format!("laptime {}", shortest(seconds)),
+        Some(Answer::DateTime { year, month, day, hour, minute, second, has_seconds, utc_offset_seconds, iso }) => {
+            format!("datetime {year}-{month}-{day} {hour}:{minute}:{second} {has_seconds} {utc_offset_seconds} {iso}")
+        }
+        Some(Answer::Timestamp { seconds }) => format!("timestamp {}", shortest(seconds)),
+        Some(Answer::Timecode { frames, fps }) => format!("timecode {frames} {fps}"),
+        Some(Answer::FrameCount { frames }) => format!("frames {frames}"),
         Some(Answer::Error(message)) => format!("error {message}"),
     }
 }
@@ -115,6 +125,7 @@ impl Fixture {
                 _ => None,
             },
             decimal_places: 2,
+            temporal: None,
         };
         let mut after = before.clone();
         let mut text = vec![answer_text(line::evaluate(input, &mut after, &context))];

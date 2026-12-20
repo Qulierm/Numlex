@@ -176,6 +176,7 @@ pub struct Prepared<'a> {
     today: Date,
     local_units: Option<UnitSystem>,
     decimal_places: usize,
+    temporal: numlex_core::temporal::TemporalContext,
     /// The constants.
     pub names: Names,
     pub presentation: Presentation,
@@ -195,6 +196,7 @@ impl Prepared<'_> {
             random,
             local_units: self.local_units,
             decimal_places: self.decimal_places,
+            temporal: Some(&self.temporal),
         }
     }
 }
@@ -202,18 +204,22 @@ impl Prepared<'_> {
 impl Environment {
     pub fn prepare<'a>(&self, rates: &'a Rates) -> Prepared<'a> {
         let (year, month, day) = self.today;
+        let today = Date::new(year, month, day);
+        let format = self.format();
+        let temporal = numlex_core::temporal::TemporalContext::default_from(today, &format);
         let presentation = self.presentation.read();
         let mut prepared = Prepared {
-            format: self.format(),
+            format,
             units: UnitContext::default(),
             rates,
-            today: Date::new(year, month, day),
+            today,
             local_units: self.local_units.map(|system| match system {
                 System::Metric => UnitSystem::Metric,
                 System::Us => UnitSystem::Us,
                 System::Uk => UnitSystem::Uk,
             }),
             decimal_places: self.decimal_places,
+            temporal,
             names: Names::default(),
             is_presented: presentation != Presentation::default(),
             presentation,

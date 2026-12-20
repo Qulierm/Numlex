@@ -38,6 +38,10 @@ pub struct Context<'a> {
     pub local_units: Option<UnitSystem>,
     /// How many decimals token displays use. Answers keep full precision.
     pub decimal_places: usize,
+    /// The temporal context: captured instant, local zone, clock style,
+    /// preferences. `None` derives a deterministic context from `today`
+    /// at 12:00 UTC and the number format.
+    pub temporal: Option<&'a crate::temporal::TemporalContext>,
 }
 
 /// `None` for prose. An assignment adds its name to `names`.
@@ -96,8 +100,13 @@ pub fn evaluate(line: &str, names: &mut Names, context: &Context) -> Option<Answ
 
 /// The lanes that own a whole line and never an assignment.
 fn phrase(line: &str, names: &Names, context: &Context) -> Option<Answer> {
-    phrases::statistic(line, names, context)
-        .or_else(|| integer::evaluate(line, names, context.format))
+    if let Some(answer) = phrases::statistic(line, names, context) {
+        return Some(answer);
+    }
+    if let Some(answer) = crate::temporal::evaluate(line, context) {
+        return Some(answer);
+    }
+    integer::evaluate(line, names, context.format)
         .or_else(|| phrases::pixels(line, context))
         .or_else(|| phrases::cooking(line, context))
         .or_else(|| phrases::rate(line, context))
