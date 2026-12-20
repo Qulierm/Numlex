@@ -6,7 +6,7 @@ import {
   historyKeymap,
   standardKeymap,
 } from "@codemirror/commands";
-import { EditorState, type Extension, Prec, RangeSetBuilder, StateEffect, StateField } from "@codemirror/state";
+import { type ChangeSet, EditorState, type Extension, Prec, RangeSetBuilder, StateEffect, StateField } from "@codemirror/state";
 import {
   Decoration,
   type DecorationSet,
@@ -30,6 +30,7 @@ interface Shown {
   decorations: DecorationSet;
 }
 
+const FORMAT = "input.type.format";
 const setView = StateEffect.define<View>();
 
 class LinkWidget extends WidgetType {
@@ -110,8 +111,8 @@ class AnswerMarker extends GutterMarker {
     this.elementClass = row.isDivider ? "divider-row" : row.isTotal ? "total-row" : "";
   }
   override eq(other: AnswerMarker) {
-    return JSON.stringify([this.row.text, this.row.note, this.elementClass])
-      === JSON.stringify([other.row.text, other.row.note, other.elementClass]);
+    return JSON.stringify([this.row.text, this.row.short, this.row.note, this.elementClass])
+      === JSON.stringify([other.row.text, other.row.short, other.row.note, other.elementClass]);
   }
   override toDOM() {
     const answer = document.createElement("div");
@@ -119,6 +120,7 @@ class AnswerMarker extends GutterMarker {
     answer.className = this.row.note ? "answer note" : "answer";
     answer.textContent = text;
     if (text) answer.title = this.row.copy ?? text;
+    if (this.row.short) Object.assign(answer.dataset, { full: text, short: this.row.short });
     return answer;
   }
 }
@@ -170,7 +172,8 @@ function continuesCalculation(state: EditorState, text: string, caret: number): 
 }
 
 /** An operator on an empty line continues from the answer above. */
-const continueFromAnswer = EditorView.inputHandler.of((view, from, to, text) => {
+const continueFromAnswer = (isOn: () => boolean) => EditorView.inputHandler.of((view, from, to, text) => {
+  if (!isOn()) return false;
   const { state } = view;
   const line = state.doc.lineAt(from);
   if (!/^[+\-*/×÷−]$/.test(text) || from !== to || line.text.trim() || view.composing) return false;
@@ -206,6 +209,10 @@ const clipboard = [
 export interface Callbacks {
   edited(): void;
   moved(): void;
+  /** Whether an operator on an empty line takes the answer above. */
+  continuesAnswers(): boolean;
+  /** Converts pasted text; nothing when it goes in as it is. */
+  converted(text: string): Promise<string> | undefined;
   answerMenu(line: number, event: MouseEvent): void;
 }
 
@@ -215,6 +222,9 @@ export class Editor {
   /** Every sheet keeps its undo history and caret while the app runs. */
   readonly #states = new Map<string, EditorState>();
   #sheet = "";
+  /** IDs of the lines typed since they were last formatted. */
+  #typed = new Set<string>();
+  #fitting = 0;
   #extensions: Extension;
 
   constructor(parent: HTMLElement, callbacks: Callbacks) {
@@ -255,7 +265,8 @@ export class Editor {
     });
     return [
       identityHistory,
-      history(),
+      // Undo takes back what was typed together with its formatting.
+      history({ joinToEvent: (tr, isAdjacent) => isAdjacent || tr.isUserEvent(FORMAT) }),
       shown,
       lineNumbers(),
       highlightActiveLineGutter(),
@@ -264,10 +275,17 @@ export class Editor {
       EditorView.lineWrapping,
       EditorView.contentAttributes.of({ spellcheck: "false", autocorrect: "off", autocapitalize: "off" }),
       placeholder(t("placeholder")),
-      Prec.high(continueFromAnswer),
+      Prec.high(continueFromAnswer(() => this.#callbacks.continuesAnswers())),
+      EditorView.domEventHandlers({ paste: (event, view) => this.#paste(event, view) }),
       clipboard,
       keymap.of([...standardKeymap, ...historyKeymap]),
       EditorView.updateListener.of((update) => {
+        for (const tr of update.transactions) {
+          const isTyped = tr.docChanged && tr.isUserEvent("input") && !tr.isUserEvent(FORMAT);
+          if (isTyped && !tr.isUserEvent("input.link")) this.#noteTyped(tr.state, tr.changes);
+        }
+        const isAnswered = update.transactions.some((tr) => tr.effects.some((effect) => effect.is(setView)));
+        if (isAnswered || update.viewportChanged || update.geometryChanged) this.#fitAnswers();
         if (update.docChanged) this.#callbacks.edited();
         else if (update.selectionSet) this.#callbacks.moved();
       }),
@@ -277,6 +295,7 @@ export class Editor {
   show(sheet: Sheet) {
     if (this.#sheet) this.#states.set(this.#sheet, this.view.state);
     this.#sheet = sheet.id;
+    this.#typed.clear();
     const state = this.#states.get(sheet.id);
     this.view.setState(state ?? this.#create(sheet));
     this.#callbacks.edited();
@@ -312,8 +331,63 @@ export class Editor {
     return this.view.state.field(identity);
   }
 
-  answer(view: View) {
+  /** Answers that are cut off lose decimals instead. */
+  #fitAnswers() {
+    cancelAnimationFrame(this.#fitting);
+    this.#fitting = requestAnimationFrame(() => {
+      const answers = [...this.view.dom.querySelectorAll<HTMLElement>(".answer[data-short]")];
+      for (const answer of answers) answer.textContent = answer.dataset.full!;
+      const cut = answers.filter((answer) => answer.scrollWidth > answer.clientWidth);
+      for (const answer of cut) answer.textContent = answer.dataset.short!;
+    });
+  }
+
+  /** The font or the width of the answers changed. */
+  restyled() {
+    this.view.requestMeasure();
+    // The caret is only placed again when the selection is set.
+    const { selection } = this.view.state;
+    requestAnimationFrame(() => {
+      if (this.view.state.selection === selection) this.view.dispatch({ selection });
+    });
+    this.#fitAnswers();
+  }
+
+  #noteTyped(state: EditorState, changes: ChangeSet) {
+    changes.iterChangedRanges((_fromA, _toA, from, to) => {
+      const last = state.doc.lineAt(to).number;
+      for (let n = state.doc.lineAt(from).number; n <= last; n++) this.#typed.add(lineId(state, n));
+    });
+  }
+
+  /** The lines to format, counted from 0. */
+  get typedLines(): number[] {
+    const { state } = this.view;
+    if (this.#typed.size === 0 || this.view.composing) return [];
+    const { head } = state.selection.main;
+    const line = state.doc.lineAt(head);
+    // A space at the caret is the start of the next word.
+    const waiting = /\s$/.test(line.text.slice(0, head - line.from)) ? line.number - 1 : -1;
+    return this.identity.lineIds.flatMap((id, i) => (this.#typed.has(id) && i !== waiting ? [i] : []));
+  }
+
+  /** Shows the answers to the current text, `typed` being the lines formatted with it. */
+  answer(view: View, typed: number[]) {
     this.view.dispatch({ effects: setView.of(view) });
+    if (this.view.composing) return;
+    for (const line of typed) this.#typed.delete(this.identity.lineIds[line] ?? "");
+    if (view.edits.length > 0) this.view.dispatch({ changes: view.edits, userEvent: FORMAT });
+  }
+
+  #paste(event: ClipboardEvent, view: EditorView): boolean {
+    const text = event.clipboardData?.getData("text/plain").replaceAll(MARKER, "");
+    const converted = text && this.#callbacks.converted(text);
+    if (!converted) return false;
+    event.preventDefault();
+    void converted.catch(() => text).then((result) => {
+      view.dispatch(view.state.replaceSelection(result), { userEvent: "input.paste", scrollIntoView: true });
+    });
+    return true;
   }
 
   deleteLine(line: number) {

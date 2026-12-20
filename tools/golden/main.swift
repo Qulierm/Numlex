@@ -53,7 +53,7 @@ for _ in 0..<400 {
     let unit = Double(next() >> 11) / Double(1 << 53)
     values.append((unit - 0.5) * pow(10, Double(Int(next() % 40)) - 15))
 }
-if mode == "units" { recordUnits(corpus) } else if mode == "lines" { recordLines(corpus) } else if mode == "sheets" { recordSheets(CommandLine.arguments[1]) } else if mode == "view" { recordView(CommandLine.arguments[1]) } else {
+if mode == "typing" { recordTyping(corpus) } else if mode == "notations" { recordNotations(values) } else if mode == "units" { recordUnits(corpus) } else if mode == "lines" { recordLines(corpus) } else if mode == "sheets" { recordSheets(CommandLine.arguments[1]) } else if mode == "view" { recordView(CommandLine.arguments[1]) } else {
 for v in values {
     for (name, ctx) in contexts { for p in [0, 2, 7, 10] {
         row("display\(p)", name, "\(v)") { formatDisplayValue(v, decimalPlaces: p, context: ctx) }

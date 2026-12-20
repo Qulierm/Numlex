@@ -3,7 +3,7 @@
 import tables from "./strings.json";
 
 export type Language = keyof typeof tables;
-type Key = Exclude<keyof typeof tables.en, "lines">;
+export type Key = Exclude<keyof typeof tables.en, "lines">;
 
 export const languages: Record<Language, string> = {
   en: "English",

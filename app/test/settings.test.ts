@@ -1,0 +1,44 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { defaultSettings, readSettings } from "../src/settings.ts";
+import tables from "../src/strings.json" with { type: "json" };
+
+test("missing and unusable settings get their defaults", () => {
+  assert.deepEqual(readSettings(null), defaultSettings);
+  const settings = readSettings({
+    fontSize: 900,
+    decimalPlaces: "two",
+    region: "moon",
+    notation: "fraction",
+    maxDenominator: 7,
+    sidebar: false,
+    colors: { numbers: "#ff0000", units: "red", unknown: "green" },
+    constants: [{ name: "rent", value: "900" }, { name: "", value: "" }, null, { name: 5 }],
+    units: "rope",
+  });
+  assert.deepEqual(settings, {
+    ...defaultSettings,
+    fontSize: 32,
+    notation: "fraction",
+    sidebar: false,
+    colors: { numbers: "#ff0000" },
+    constants: [{ name: "rent", value: "900" }],
+  });
+});
+
+test("settings come back as they were saved", () => {
+  const changed = { ...defaultSettings, surface: "sand", colors: { labels: "green" }, pattern: "0.0" };
+  assert.deepEqual(readSettings(JSON.parse(JSON.stringify(changed))), changed);
+});
+
+test("every language has every text", () => {
+  const keys = Object.keys(tables.en).sort();
+  for (const [language, table] of Object.entries(tables)) {
+    assert.deepEqual(Object.keys(table).sort(), keys, language);
+    const placeholders = (text: unknown) => String(text).match(/\{\w+\}/g) ?? [];
+    for (const key of keys.filter((key) => key !== "lines")) {
+      const [own, english] = [table, tables.en].map((t) => placeholders((t as Record<string, unknown>)[key]));
+      assert.deepEqual(own, english, `${language}: ${key}`);
+    }
+  }
+});

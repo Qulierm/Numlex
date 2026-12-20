@@ -176,6 +176,26 @@ pub fn scientific(value: f64) -> String {
     format!("{sign}{}e{exponent:+}", trim_zeros(&text))
 }
 
+/// The digits in front of an exponent and the exponent. `whole` says how many
+/// of them stand before the point.
+pub(crate) fn mantissa(magnitude: f64, places: usize, whole: impl Fn(i32) -> usize) -> (String, i32) {
+    let parse = |text: &str| text.split_once('e').map_or((String::new(), 0), |(digits, exponent)| {
+        (digits.replace('.', ""), exponent.parse().unwrap_or(0))
+    });
+    let (_, exact) = parse(&format!("{magnitude:e}"));
+    let (mut digits, exponent) = parse(&format!("{magnitude:.*e}", whole(exact) + places - 1));
+    let whole = whole(exponent);
+    if exponent != exact {
+        // Rounded up to a power of ten, which can move the point.
+        digits = format!("{:0<1$}", 1, whole + places);
+    }
+    if places > 0 {
+        digits.insert(whole, '.');
+    }
+    let shift = if magnitude == 0.0 { 0 } else { exponent - (whole as i32 - 1) };
+    (digits, shift)
+}
+
 /// Removes binary noise by keeping 15 significant digits. The number of
 /// decimals the user wants to see plays no part: a value rounded for display
 /// would feed the next line (`10/3` shown as 3.33, times 3 = 9.99).

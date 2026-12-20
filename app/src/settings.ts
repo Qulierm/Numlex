@@ -1,58 +1,154 @@
-import type { Environment } from "./backend.ts";
-import { el, icon } from "./dom.ts";
-import { languages, t } from "./strings.ts";
+// What the user can change. The dialog for it is in `preferences.ts`.
 
-export interface Settings {
-  language: string;
-  appearance: "auto" | "light" | "dark";
-  region: "standard" | "system" | "westernEurope" | "easternEurope";
-  decimalPlaces: number;
-  showThousands: boolean;
-  compact: boolean;
-  fontSize: number;
-  lineNumbers: boolean;
-  showTotal: boolean;
-  answersWidth: number;
-  sidebar: boolean;
+import type { Environment } from "./backend.ts";
+
+export interface NamedRow {
+  name: string;
+  value: string;
 }
 
-const defaults: Settings = {
+export const roles = [
+  "numbers", "operators", "variables", "units", "specifiers", "headings", "comments", "labels",
+] as const;
+export type Role = (typeof roles)[number];
+
+/** The colors of the Swift app; each has a light and a dark version. */
+export const presets = ["standardText", "cyan", "green", "pinkPurple", "blue", "moneyPurple"] as const;
+
+const choices = {
+  appearance: ["auto", "light", "dark"],
+  launch: ["last", "new"],
+  newSheetStart: ["line", "heading"],
+  sort: ["edited", "created", "name"],
+  statistic: ["sum", "average", "count", "median"],
+  region: ["system", "standard", "northAmerica", "westernEurope", "easternEurope"],
+  notation: ["automatic", "decimal", "scientific", "engineering", "fraction", "timespan", "custom"],
+  negative: ["minus", "parentheses", "trailingMinus"],
+  currency: ["before", "beforeSpaced", "after", "afterSpaced"],
+  localUnits: ["off", "metric", "us", "uk"],
+  fontDesign: ["system", "rounded", "serif", "mono"],
+  alignment: ["left", "right"],
+  surface: ["neutral", "sand", "slate", "sage", "blush"],
+} as const;
+type Choices = typeof choices;
+export type Choice = keyof Choices;
+
+const numbers = {
+  decimalPlaces: [0, 10],
+  fontSize: [12, 32],
+  fontWeight: [100, 900],
+  answersWidth: [140, 400],
+} as const;
+export type Amount = keyof typeof numbers;
+
+export const denominators = [8, 16, 32, 64, 1000];
+
+const defaults = {
   language: "auto",
   appearance: "auto",
+  launch: "last",
+  newSheetStart: "line",
+  sort: "edited",
+  sidebar: true,
+  hideSidebarButton: false,
+  lineNumbers: true,
+
+  showTotal: true,
+  statistic: "sum",
+  reserveTotal: true,
+  totalLinked: true,
+  totalVariables: true,
+
+  padOperators: true,
+  replaceAsterisk: true,
+  replaceBacktick: false,
+  quickOperators: true,
+  groupNumbers: true,
+  continueAnswer: true,
+
   region: "system",
   decimalPlaces: 10,
   showThousands: true,
   compact: false,
+  notation: "automatic",
+  maxDenominator: 16,
+  pattern: "#,##0.00",
+  negative: "minus",
+  currency: "before",
+  convertOnPaste: false,
+  localUnits: "off",
+
+  fontDesign: "system",
+  /** An installed family, or empty for `fontDesign`. */
+  fontFamily: "",
+  fontWeight: 400,
+  fontItalic: false,
   fontSize: 20,
-  lineNumbers: true,
-  showTotal: true,
   answersWidth: 200,
-  sidebar: true,
+  alignment: "left",
+  surface: "neutral",
+  /** A preset or `#rrggbb` for every role that is not the default. */
+  colors: {} as Partial<Record<Role, string>>,
+
+  constants: [] as NamedRow[],
+  units: [] as NamedRow[],
 };
 
-export const MIN_ANSWERS = 140;
-export const MAX_ANSWERS = 400;
-const MIN_TEXT = 14;
-const MAX_TEXT = 30;
+type Widened<K, T> = K extends Choice ? Choices[K][number] : T extends string ? string : T;
+export type Settings = { [K in keyof typeof defaults]: Widened<K, (typeof defaults)[K]> };
+type KeysOf<T> = { [K in keyof Settings]: Settings[K] extends T ? K : never }[keyof Settings];
+export type Switch = KeysOf<boolean>;
 
-const within = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
+export const defaultSettings = defaults as Settings;
+export const defaultColors: Record<Role, string> = {
+  numbers: "cyan",
+  operators: "standardText",
+  variables: "green",
+  units: "pinkPurple",
+  specifiers: "standardText",
+  headings: "standardText",
+  comments: "blue",
+  labels: "standardText",
+};
+
+export const limits = (key: Amount) => numbers[key];
+export const options = <K extends Choice>(key: K): Choices[K] => choices[key];
+
+export const within = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
+
+const isColor = (value: unknown) =>
+  typeof value === "string" && ((presets as readonly string[]).includes(value) || /^#[0-9a-f]{6}$/i.test(value));
+
+function readRows(saved: unknown): NamedRow[] {
+  if (!Array.isArray(saved)) return [];
+  const text = (value: unknown) => (typeof value === "string" ? value : "");
+  return saved
+    .map((row) => ({ name: text(row?.name), value: text(row?.value) }))
+    .filter((row) => row.name || row.value);
+}
 
 /** Saved settings, with the defaults for whatever is missing or unusable. */
 export function readSettings(saved: unknown): Settings {
-  const settings = { ...defaults };
-  if (saved && typeof saved === "object") {
-    for (const key of Object.keys(defaults) as (keyof Settings)[]) {
-      const value = (saved as Record<string, unknown>)[key];
-      if (typeof value === typeof defaults[key]) Object.assign(settings, { [key]: value });
-    }
+  const stored = (saved && typeof saved === "object" ? saved : {}) as Record<string, unknown>;
+  const settings: Record<string, unknown> = { ...defaults };
+  for (const [key, value] of Object.entries(defaults)) {
+    if (typeof stored[key] === typeof value) settings[key] = stored[key];
   }
-  const known = { appearance: ["auto", "light", "dark"], region: Object.keys(regions()) };
-  if (!known.appearance.includes(settings.appearance)) settings.appearance = defaults.appearance;
-  if (!known.region.includes(settings.region)) settings.region = defaults.region;
-  settings.decimalPlaces = within(Math.round(settings.decimalPlaces), 0, 10);
-  settings.fontSize = within(Math.round(settings.fontSize), MIN_TEXT, MAX_TEXT);
-  settings.answersWidth = within(settings.answersWidth, MIN_ANSWERS, MAX_ANSWERS);
-  return settings;
+  for (const [key, known] of Object.entries(choices)) {
+    if (!(known as readonly unknown[]).includes(settings[key])) settings[key] = defaults[key as Choice];
+  }
+  for (const [key, [low, high]] of Object.entries(numbers)) {
+    const value = Math.round(settings[key] as number);
+    settings[key] = Number.isFinite(value) ? within(value, low, high) : defaults[key as Amount];
+  }
+  if (!denominators.includes(settings.maxDenominator as number)) settings.maxDenominator = defaults.maxDenominator;
+  const colors = (settings.colors ?? {}) as Record<string, unknown>;
+  settings.colors = Object.fromEntries(
+    roles.filter((role) => isColor(colors[role])).map((role) => [role, colors[role]]),
+  );
+  settings.constants = readRows(stored.constants);
+  settings.units = readRows(stored.units);
+  return settings as Settings;
 }
 
 function separator(type: "decimal" | "group"): string {
@@ -60,8 +156,11 @@ function separator(type: "decimal" | "group"): string {
   return parts.find((part) => part.type === type)?.value ?? (type === "decimal" ? "." : ",");
 }
 
+/** The settings the engine needs. */
 export function environment(settings: Settings): Environment {
   const now = new Date();
+  const { notation, pattern, maxDenominator, negative, currency, localUnits } = settings;
+  const { padOperators, replaceAsterisk, replaceBacktick, quickOperators, groupNumbers } = settings;
   return {
     today: [now.getFullYear(), now.getMonth() + 1, now.getDate()],
     decimalSeparator: separator("decimal"),
@@ -70,108 +169,49 @@ export function environment(settings: Settings): Environment {
     decimalPlaces: settings.decimalPlaces,
     showThousands: settings.showThousands,
     compact: settings.compact,
+    presentation: { notation, pattern, maxDenominator, negative, currency },
+    localUnits: localUnits === "off" ? null : localUnits,
+    typing: { padOperators, replaceAsterisk, replaceBacktick, quickOperators, groupNumbers },
+    total: {
+      statistic: settings.statistic,
+      includeLinked: settings.totalLinked,
+      includeVariables: settings.totalVariables,
+    },
+    constants: settings.constants,
+    units: settings.units.map(({ name, value }) => ({ name, definition: value })),
   };
 }
 
-const regions = (): Record<Settings["region"], string> => ({
-  standard: "1,234.56",
-  westernEurope: "1.234,56",
-  easternEurope: "1 234,56",
-  system: t("appearanceAuto"),
-});
+const designs: Record<Settings["fontDesign"], string> = {
+  system: 'system-ui, "Segoe UI", sans-serif',
+  rounded: 'ui-rounded, "SF Pro Rounded", system-ui, sans-serif',
+  serif: 'ui-serif, Georgia, "Times New Roman", serif',
+  mono: 'ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace',
+};
 
-export function openSettings(settings: Settings, changed: (settings: Settings) => void) {
-  const set = (change: Partial<Settings>) => {
-    settings = { ...settings, ...change };
-    changed(settings);
-    // Drawn again, so the dialog speaks a new language at once.
-    const controls = () => [...dialog.querySelectorAll<HTMLElement>("input, button")];
-    const at = controls().indexOf(document.activeElement as HTMLElement);
-    fill();
-    controls()[at]?.focus();
+/** Everything that only changes how the window looks. */
+export function applyLook(root: HTMLElement, settings: Settings, isDark: boolean) {
+  const { fontDesign, fontFamily, fontWeight, fontItalic, fontSize } = settings;
+  const family = fontFamily ? `${JSON.stringify(fontFamily)}, ${designs[fontDesign]}` : designs[fontDesign];
+  const style: Record<string, string> = {
+    "--font-family": family,
+    "--font-weight": String(fontFamily ? fontWeight : 400),
+    "--font-style": fontFamily && fontItalic ? "italic" : "normal",
+    "--font-size": `${fontSize}px`,
+    "--answers": `${settings.answersWidth}px`,
+    "--align": settings.alignment,
   };
-
-  /** A row of keys of which one is pressed. */
-  const keys = (title: string, key: "appearance" | "region" | "language", options: [string, string, HTMLElement?][]) =>
-    el("fieldset", { class: `choice ${key}` },
-      el("legend", {}, title),
-      el("div", { class: "keys" }, ...options.map(([value, name, picture]) => {
-        const radio = el("input", { type: "radio", name: key, value, onchange: () => set({ [key]: value }) });
-        radio.checked = settings[key] === value;
-        return el("label", { class: "key" }, radio, picture, name);
-      })),
-    );
-
-  const stepper = (title: string, key: "decimalPlaces" | "fontSize", low: number, high: number) => {
-    const value = settings[key];
-    const step = (name: "minus" | "plus", by: number) =>
-      el("button", {
-        class: "key",
-        "aria-label": `${title}: ${value + by}`,
-        // Not `disabled`, which would take the focus away at the end.
-        "aria-disabled": value + by < low || value + by > high ? "true" : undefined,
-        onclick: () => set({ [key]: within(value + by, low, high) }),
-      }, icon(name));
-    return el("div", { class: "row" },
-      el("span", {}, title),
-      el("div", { class: "stepper", role: "group", "aria-label": title },
-        step("minus", -1), el("output", {}, String(value)), step("plus", 1)),
-    );
-  };
-
-  const toggle = (title: string, key: "showThousands" | "compact" | "lineNumbers" | "showTotal") => {
-    const box = el("input", { type: "checkbox", role: "switch", onchange: () => set({ [key]: box.checked }) });
-    box.checked = settings[key];
-    return el("label", { class: "row" }, el("span", {}, title), box);
-  };
-
-  const dialog = el("dialog", { class: "settings" });
-  const fill = () => {
-    dialog.setAttribute("aria-label", t("settings"));
-    const auto = t("appearanceAuto");
-    dialog.replaceChildren(
-      el("header", {},
-        el("h2", {}, t("settings")),
-        el("button", { class: "tool", "aria-label": t("close"), title: t("close"), onclick: () => dialog.close() },
-          icon("close")),
-      ),
-      el("section", {},
-        keys(t("appearance"), "appearance", [
-          ["auto", auto, icon("auto")],
-          ["light", t("appearanceLight"), icon("light")],
-          ["dark", t("appearanceDark"), icon("dark")],
-        ]),
-        stepper(t("fontSize"), "fontSize", MIN_TEXT, MAX_TEXT),
-        toggle(t("lineNumbers"), "lineNumbers"),
-        toggle(t("showTotalBar"), "showTotal"),
-      ),
-      el("section", {},
-        keys(t("region"), "region", Object.entries(regions())),
-        stepper(t("rounding"), "decimalPlaces", 0, 10),
-        toggle(t("grouping"), "showThousands"),
-        toggle(t("compact"), "compact"),
-      ),
-      el("section", {},
-        keys(t("language"), "language", [["auto", auto], ...Object.entries(languages)]),
-      ),
-    );
-  };
-  fill();
-  dialog.addEventListener("click", (event) => {
-    if (event.target === dialog) dialog.close();
-  });
-  dialog.addEventListener("close", () => dialog.remove());
-  document.body.append(dialog);
-  dialog.showModal();
+  for (const role of roles) style[`--${role}`] = colorOf(settings.colors[role] ?? defaultColors[role]);
+  // Currencies and tags are units of a kind.
+  style["--money"] = settings.colors.units ? style["--units"]! : colorOf("moneyPurple");
+  style["--tag"] = style["--units"]!;
+  for (const [name, value] of Object.entries(style)) root.style.setProperty(name, value);
+  root.dataset.theme = isDark ? "dark" : "light";
+  root.dataset.surface = settings.surface;
+  root.classList.toggle("no-sidebar", !settings.sidebar);
+  root.classList.toggle("no-sidebar-button", settings.hideSidebarButton);
+  root.classList.toggle("no-line-numbers", !settings.lineNumbers);
+  root.classList.toggle("total-reserved", settings.showTotal && settings.reserveTotal);
 }
 
-export function showMessage(title: string, text: string) {
-  const dialog = el("dialog", { class: "message", "aria-label": title },
-    el("h2", {}, title),
-    el("p", {}, text),
-    el("footer", {}, el("button", { class: "key primary", onclick: () => dialog.close() }, t("ok"))),
-  );
-  dialog.addEventListener("close", () => dialog.remove());
-  document.body.append(dialog);
-  dialog.showModal();
-}
+export const colorOf = (color: string) => (color.startsWith("#") ? color : `var(--preset-${color})`);

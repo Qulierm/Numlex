@@ -1,56 +1,41 @@
 //! A sheet as the window draws it.
 
+use crate::environment::{Environment, Statistic};
 use crate::store::Sheet;
 use numlex_core::answer::Answer;
-use numlex_core::dates::Date;
 use numlex_core::display;
 use numlex_core::highlight::{self, Role};
-use numlex_core::line::Context;
-use numlex_core::names::Names;
 use numlex_core::random::{RandomContext, RandomSampleStore};
 use numlex_core::rates::Rates;
 use numlex_core::reference::{self, AnswerReference, TokenState};
-use numlex_core::region::{NumberFormat, NumberRegion, RegionalPreferences};
-use numlex_core::sheet::{LineResult, SheetLineMetadata};
-use numlex_core::units::UnitContext;
+use numlex_core::sheet::{LineResult, SheetLine, SheetLineMetadata};
+use numlex_core::statistics;
+use numlex_core::typing::{self, Edit};
 use numlex_core::REFERENCE;
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use std::rc::Rc;
-
-/// What the numbers look like, and what only the window knows: the local date
-/// and the separators of the system.
-#[derive(Debug, Clone, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Environment {
-    /// Year, month, day.
-    pub today: (i64, i64, i64),
-    pub decimal_separator: String,
-    pub grouping_separator: String,
-    pub region: Region,
-    pub decimal_places: usize,
-    pub show_thousands: bool,
-    pub compact: bool,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub enum Region {
-    /// `1,234.5`, as in sheets made before regions existed.
-    Standard,
-    System,
-    NorthAmerica,
-    WesternEurope,
-    EasternEurope,
-}
 
 #[derive(Debug, Default, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct View {
     pub rows: Vec<Row>,
     pub links: Vec<Shown>,
-    pub sum: Option<String>,
+    /// The statistic under the answers.
+    pub total: Option<String>,
+    /// With fewer decimals, where there is no room for all.
+    pub short_total: Option<String>,
     /// The first calculation, as a name for a sheet without one.
     pub title: Option<String>,
+    /// Changes that format the lines just typed.
+    pub edits: Vec<Change>,
+}
+
+/// Positions count UTF-16 units of the text as it was sent.
+#[derive(Debug, PartialEq, Serialize)]
+pub struct Change {
+    pub from: usize,
+    pub to: usize,
+    pub insert: String,
 }
 
 #[derive(Debug, Default, PartialEq, Serialize)]
@@ -61,6 +46,9 @@ pub struct Row {
     /// The answer in full where the row shows it shortened.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub copy: Option<String>,
+    /// The same with fewer decimals, where there is no room for all.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub short: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub note: Option<Note>,
     pub is_total: bool,
@@ -91,25 +79,19 @@ pub struct Shown {
     pub line: usize,
 }
 
+/// Answers the sheet and formats its `typed` lines, counted from 0.
 pub fn view(
     sheet: &Sheet,
+    typed: &[usize],
     environment: &Environment,
     rates: &Rates,
     samples: &Rc<RandomSampleStore>,
 ) -> View {
-    let format = environment.format();
-    let units = UnitContext::default();
+    let prepared = environment.prepare(rates);
     let random = RandomContext::new(Some(&sheet.id), samples.clone());
-    let (year, month, day) = environment.today;
-    let context = Context {
-        format: &format,
-        units: &units,
-        rates,
-        today: Date::new(year, month, day),
-        random: Some(&random),
-        local_units: None,
-        decimal_places: environment.decimal_places,
-    };
+    let context = prepared.context(Some(&random));
+    let (names, presentation, places) = (&prepared.names, &prepared.presentation, environment.decimal_places);
+    let format = context.format;
     let references: Vec<AnswerReference> = sheet
         .links
         .iter()
@@ -123,21 +105,25 @@ pub fn view(
         &sheet.content,
         &sheet.line_ids,
         &references,
-        &mut Names::default(),
+        &mut names.clone(),
         &context,
     );
-    let spans = highlight::spans(&sheet.content, &mut Names::default(), &context);
-    let places = environment.decimal_places;
+    let spans = highlight::spans(&sheet.content, &mut names.clone(), &context);
 
     let rows: Vec<Row> = resolved
         .lines
         .iter()
         .zip(spans)
         .map(|(line, spans)| {
-            let text = display::row(&line.result, places, &format);
-            let copy = display::full(&line.result, places, &format).filter(|copy| Some(copy) != text.as_ref());
+            let text = presentation.row(&line.result, places, format);
+            let copy = presentation.full(&line.result, places, format).filter(|copy| Some(copy) != text.as_ref());
+            let short = value(&line.result)
+                .filter(|value| keeps_digits(*value))
+                .and_then(|_| presentation.row(&line.result, places.min(SHORT_PLACES), format))
+                .filter(|short| Some(short) != text.as_ref());
             Row {
                 copy,
+                short,
                 note: note(&line.result),
                 is_total: line.is_total,
                 is_divider: line.metadata == SheetLineMetadata::Divider,
@@ -149,18 +135,27 @@ pub fn view(
         })
         .collect();
 
+    // The engine writes linked answers in the automatic notation.
+    let presented = |location: usize| {
+        let link = sheet.links.iter().find(|l| l.location == location)?;
+        let source = sheet.line_ids.iter().position(|id| *id == link.source)?;
+        presentation.full(&resolved.lines.get(source)?.result, places, format)
+    };
     let label = |location: usize| sheet.links.iter().find(|l| l.location == location).map_or(0, |l| l.label_line);
     let links: Vec<Shown> = resolved
         .tokens
-        .into_iter()
+        .iter()
         .map(|token| {
             let location = token.location;
-            let (text, line) = match token.state {
+            let (text, line) = match &token.state {
                 TokenState::Active { display, .. }
                 | TokenState::ActiveKinded { display, .. }
                 | TokenState::ActiveBool { display, .. }
-                | TokenState::ActiveInteger { display, .. } => (Some(display), label(location)),
-                TokenState::Broken { line } => (None, line),
+                | TokenState::ActiveInteger { display, .. } => {
+                    let text = if prepared.is_presented { presented(location) } else { None };
+                    (Some(text.unwrap_or_else(|| display.clone())), label(location))
+                }
+                TokenState::Broken { line } => (None, *line),
             };
             Shown { location, text, line }
         })
@@ -174,12 +169,59 @@ pub fn view(
             )
         )
     });
+    let total = statistic(sheet, &resolved.lines, environment);
+    let total = |places: usize| match total {
+        Some(Value::Count(count)) => Some(count.to_string()),
+        Some(Value::Amount(amount)) => {
+            let places = if keeps_digits(amount) { places } else { environment.decimal_places };
+            Some(presentation.number(amount, places, format))
+        }
+        None => None,
+    };
     View {
         rows,
-        sum: display::sum(&resolved.lines)
-            .map(|sum| numlex_core::format::display_value(sum, places, &format)),
+        total: total(places),
+        short_total: total(places.min(SHORT_PLACES)),
+        edits: typing::format_lines(
+            &sheet.content,
+            typed,
+            &environment.typing.into(),
+            &mut names.clone(),
+            &context,
+        )
+        .into_iter()
+        .map(|Edit { from, to, insert }| Change { from, to, insert })
+        .collect(),
         title: calculation.map(|index| title(&sheet.content, index, &links)),
         links,
+    }
+}
+
+enum Value {
+    Count(usize),
+    Amount(f64),
+}
+
+fn statistic(sheet: &Sheet, lines: &[SheetLine], environment: &Environment) -> Option<Value> {
+    let options = &environment.total;
+    let amounts: Vec<f64> = lines
+        .iter()
+        .zip(&sheet.line_ids)
+        .filter(|(line, id)| {
+            let is_variable = matches!(
+                line.result,
+                LineResult::Answer(Answer::Variable { .. } | Answer::IntegerVariable { .. })
+            );
+            let is_linked = || sheet.links.iter().any(|link| link.source == **id);
+            (options.include_variables || !is_variable) && (options.include_linked || !is_linked())
+        })
+        .filter_map(|(line, _)| display::amount(line))
+        .collect();
+    match options.statistic {
+        Statistic::Count => (!amounts.is_empty()).then_some(Value::Count(amounts.len())),
+        Statistic::Sum => display::sum(&amounts).map(Value::Amount),
+        Statistic::Average => statistics::average(&amounts).map(Value::Amount),
+        Statistic::Median => statistics::median(&amounts).map(Value::Amount),
     }
 }
 
@@ -193,14 +235,25 @@ fn note(result: &LineResult) -> Option<Note> {
     }
 }
 
-fn is_amount(result: &LineResult) -> bool {
+const SHORT_PLACES: usize = 2;
+
+/// `0.0000123` would lose all its digits.
+fn keeps_digits(value: f64) -> bool {
+    value.abs() >= 1.0
+}
+
+fn value(result: &LineResult) -> Option<f64> {
     match result {
         LineResult::Answer(
             Answer::Number { value, .. } | Answer::Variable { value, .. } | Answer::Money { value, .. },
-        ) => value.is_finite(),
-        LineResult::Answer(Answer::Integer { .. } | Answer::IntegerVariable { .. }) => true,
-        _ => false,
+        ) => Some(*value),
+        _ => None,
     }
+}
+
+fn is_amount(result: &LineResult) -> bool {
+    value(result).is_some_and(f64::is_finite)
+        || matches!(result, LineResult::Answer(Answer::Integer { .. } | Answer::IntegerVariable { .. }))
 }
 
 fn is_linkable(result: &LineResult) -> bool {
@@ -240,29 +293,5 @@ fn role(role: Role) -> &'static str {
         Role::TagMarker => "tag-marker",
         Role::Tag => "tag",
         Role::Divider => "divider",
-    }
-}
-
-impl Environment {
-    fn format(&self) -> NumberFormat {
-        let region = match self.region {
-            Region::Standard => return NumberFormat {
-                display_grouping: self.show_thousands,
-                compact_notation: self.compact,
-                ..NumberFormat::legacy()
-            },
-            Region::System => NumberRegion::System,
-            Region::NorthAmerica => NumberRegion::NorthAmerica,
-            Region::WesternEurope => NumberRegion::WesternEurope,
-            Region::EasternEurope => NumberRegion::EasternEurope,
-        };
-        let preferences = RegionalPreferences {
-            region,
-            convert_foreign_on_paste: false,
-            show_thousands_separator: self.show_thousands,
-            use_compact_notation: self.compact,
-        };
-        let system = (self.decimal_separator.as_str(), self.grouping_separator.as_str());
-        NumberFormat::resolve(Some(&preferences), system)
     }
 }

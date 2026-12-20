@@ -6,6 +6,7 @@
 pub mod aggregate;
 pub mod answer;
 pub mod budget;
+pub mod constants;
 pub mod convert;
 pub mod currency;
 pub mod dates;
@@ -25,8 +26,11 @@ pub mod names;
 pub mod normalize;
 pub mod number;
 pub mod parser;
+pub mod paste;
+pub mod pattern;
 pub mod percent;
 pub mod phrases;
+pub mod presentation;
 pub mod random;
 pub mod rates;
 pub mod reference;
@@ -35,6 +39,7 @@ pub mod sheet;
 pub mod statistics;
 pub mod text;
 pub mod tokenizer;
+pub mod typing;
 pub mod units;
 
 /// Stands in the text for a link to another line's answer.

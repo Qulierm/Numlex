@@ -1,0 +1,3000 @@
+typing	west	TAX = 5M 3S PER $1,200 | 5K OF (7.5 LB/EACH 1.234,5)	-
+typing	east	menu.addItem(.separator())	-
+typing	west	$3k is what % of	-
+typing	west	sum of $-4 and 3	sum of $ - 4 and 3
+typing	east	SE	-
+typing	west	.truncationMode(.tail)	-
+typing	west	250% off 0xFF nautical miles	-
+typing	east	100ft + 15 percent	-
+typing	legacy	m³/h	-
+typing	east	sum(1,2345)	-
+typing	east	RENT + 0xFF/apples $.5	-
+typing	legacy	new name of it=1 * 0%-the 7.5 m/s	new name of it = 1 × 0%-the 7.5 m/s
+typing	west	1/5	1 / 5
+typing	legacy	SUVerifyUpdateBeforeExtraction	-
+typing	east	 count of 7.5, 250% 	 count of 7.5, 250%
+typing	legacy	7.5 mm in k)m/h	-
+typing	legacy	price or 1-$1,200 divided by 100 ₽	price or 1 - $1,200 divided by 100 ₽
+typing	west	and cannot be hit once the travel has begun	-
+typing	legacy	3 bigone is what % of	3 bigone is what% of
+typing	west	of =  1e3^20 %	of = 1e3 ^ 20%
+typing	west	2M - 12.5%	-
+typing	legacy	0xFF to o<ff is what %	0xFF to o < ff is what%
+typing	legacy	1h30  /  7.5  ml	1h30 / 7.5 ml
+typing	legacy	resetRoleColors(role)	-
+typing	legacy	15 percent & $1,200	-
+typing	east	1e3 W ÷ 3 xor zero	-
+typing	east	 + 5	 +5
+typing	east	 15 percent on 2M 	 15 percent on 2M
+typing	east	5k percent of 2	-
+typing	west	7.5 divided by tip 1,234.5 << of €30-$.5	7.5 divided by tip 1,234.5 << of €30 - $.5
+typing	west	2h30m & $5 minus people 2hr << 20 % and 0%	-
+typing	west	2h30m / 5k nautical miles	-
+typing	east	calculate half of unit price	-
+typing	east	explicit interpolated content width	-
+typing	legacy	5 parsecs to m	-
+typing	west	5%*$5 minus 5k	5% × $5 minus 5k
+typing	legacy	3 TO BINARY	-
+typing	east	45	-
+typing	west	no duplicate fake titlebar	-
+typing	legacy	currency-prose-and-malformed-shapes-stay-rejected	-
+typing	legacy	$-4 xor 7.5inches ÷ per 1 days	$ - 4 xor 7.5inches ÷ per 1 days
+typing	east	model.updates.checkForUpdates()	-
+typing	west	quickCalculatorPosition	-
+typing	east	2h30m & RENT / 0xFF/5 usd	2h30m & RENT / 0xFF / 5 usd
+typing	west	2 km/m² * 0.1 km/h	2 km/m² × 0.1 km/h
+typing	west	Zuerich	-
+typing	legacy	0.1Pa percent of 0.1 min	-
+typing	legacy	hidden-state applies before the normal visibility guard	-
+typing	legacy	defaulted flag	-
+typing	legacy	 1 234 px in cm at 300 ppi 	 1 234 px in cm at 300 ppi
+typing	legacy	if isMinimalMode { return .detailOnly }	-
+typing	west	00:00:00:10 at 30 fps - 00:00:01:00	-
+typing	east	edited source updates the token	-
+typing	west	mean 20 % and 100 ₽	mean 20% and 100 ₽
+typing	legacy	divide 12 by 0xFF	-
+typing	west	then branch	-
+typing	west	families differ	-
+typing	east	3 thousand	-
+typing	east	third part divided by not dist + euros	-
+typing	legacy	the coordinator is refreshed with the latest callback	-
+typing	west	2x of $5	-
+typing	legacy	0% + people 250% * 1 234	0% + people 250% × 1 234
+typing	east	TAX = random number between 40 EUR and 5%	-
+typing	legacy	$.5 as fraction	-
+typing	west	median of 12 rub, unit price, 40 EUR	-
+typing	east	price =  0xFF as a percent of mask	price = 0xFF as a percent of mask
+typing	legacy	 цена * £2.50 	 цена × £2.50 
+typing	legacy	r55-parse-rejects-empty-and-bounds	r55 - parse-rejects-empty-and-bounds
+typing	east	my total =  1/3 days ago	my total = 1 / 3 days ago
+typing	legacy	new name of it =  250% of 10 s 5 ms + 3	new name of it = 250% of 10 s 5 ms + 3
+typing	east	 =  half of 3 thousandmm	 = half of 3 thousandmm
+typing	legacy	shape1	-
+typing	east	-4 hours + (0xFF per 1.234,5 and 1.5h 10 min*rate)	-4 hours + (0xFF per 1.234,5 and 1.5h 10 min × rate)
+typing	east	3 - tip 12.5%	-
+typing	legacy	40 EUR/h × 2M hours	-
+typing	east	12 rub per rate xor ($5 plus of £2.50)^1.5h 10 min << 0%	12 rub per rate xor ($5 plus of £2.50) ^ 1.5h 10 min << 0%
+typing	east	RATIO OF RATE	-
+typing	legacy	still the original source	-
+typing	east	legacy plain token line	-
+typing	legacy	zero ÷ pi 3 thousandlb of 3 weeks 2 days	-
+typing	east	mean 1,234.5 and 0	-
+typing	legacy	₫1,000	-
+typing	legacy	Sources/NumlexCore/Engine/SheetCommandPlans.swift	-
+typing	legacy	struct SidebarGlassSurface: ViewModifier	-
+typing	east	100 apples + 3 thousand not	-
+typing	west	my total =  mask << 2	my total = mask << 2
+typing	east	count of 1,234.5, 0%	-
+typing	legacy	(3 apple + 2M m) / 5k	-
+typing	east	ratio of 1/3 × time*5m 3s - 3 thousand	ratio of 1 / 3 × time × 5m 3s - 3 thousand
+typing	east	1,234.5 px^100 °F	1,234.5 px ^ 100 °F
+typing	east	5k is ratio off what	-
+typing	legacy	is open	-
+typing	east	{"fontFamily":"  Helvetica  ","fontFace":" Helvetica-Bold "}	-
+typing	west	multiply 0 by 1 234 W	-
+typing	legacy	2 × (1 day 2 h + 5 usd or 1,234.5*per 1/3 km/h) * 1 234	2 × (1 day 2 h + 5 usd or 1,234.5 × per 1 / 3 km/h) × 1 234
+typing	legacy	init drops the face	-
+typing	east	abs	-
+typing	legacy	1,234.5/3 weeks 2 days^2cups | (7.5+100 C + 3 thousand or 1e3)	1,234.5 / 3 weeks 2 days ^ 2cups | (7.5 + 100 C + 3 thousand or 1e3)
+typing	west	euros/is open+unit price and (5 usd / (1.5h 10 min % TAX) minus (-10% of 40 EUR × zero)*bought 1 h 30 min ÷ £2.50) * (100 GB and my speed)	euros/is open + unit price and (5 usd / (1.5h 10 min % TAX) minus (-10% of 40 EUR × zero) × bought 1 h 30 min ÷ £2.50) × (100 GB and my speed)
+typing	west	first subtotal	-
+typing	west	divide 15 percent by $3k	-
+typing	legacy	2x ÷ $3k divided by $-4 * £2.50	2x ÷ $3k divided by $ - 4 × £2.50
+typing	legacy	1 day 2 h mod 1 min mod -4 / 12 ft-10 s 5 ms	1 day 2 h mod 1 min mod - 4 / 12 ft - 10 s 5 ms
+typing	west	2.5K$ × 	-
+typing	west	duration-not-a-string-and-not-unitless	-
+typing	legacy	title and page label never overlap	-
+typing	east	2M is what percentage on 1 day 2 h	-
+typing	legacy	-4 | (-4big one % 15 percent) divided by 5 usd plus apples 1/3 ÷ 3 ml	-4 | (-4big one % 15 percent) divided by 5 usd plus apples 1 / 3 ÷ 3 ml
+typing	legacy	1 h 30 min is 5% on what	-
+typing	west	price = $3k + (3 thousand & 12 Pa xor 2M / is open) xor 3 thousand divided by 12 - 7.5	-
+typing	legacy	$5 to - as x	-
+typing	east	IANA	-
+typing	east	lb	-
+typing	legacy	Sheet Behavior	-
+typing	west	smallest of $5 and 2hr squared	-
+typing	legacy	r84-custom-limit	r84 - custom-limit
+typing	east	2 kg of of in L	-
+typing	legacy	0 minus half of 0xFF apple	-
+typing	west	$600	-
+typing	legacy	unit price minus 5k weeks per pm 0.1 L	-
+typing	legacy	if 0% is 250%, what is 0.1nautical miles	-
+typing	legacy	5k GB and 1/3 times 20 % ÷ my speed	5k GB and 1 / 3 times 20% ÷ my speed
+typing	east	19:45	-
+typing	west	1e3 days ago	-
+typing	east	provisional snapshot year	-
+typing	east	100  of  1  day  2  h  times  0  plus  1  234  N  per  pm  цена	-
+typing	legacy	2hr divided by £2.50	-
+typing	west	ratio xor (3 kg minus 7.5 weeks * and 0% ÷ 7.5 × (RENT/dinner 0%)) - 1.234,5 xor lunch 12 plus a	ratio xor (3 kg minus 7.5 weeks × and 0% ÷ 7.5 × (RENT/dinner 0%)) - 1.234,5 xor lunch 12 plus a
+typing	west	natural log of 2hr	-
+typing	west	20  %  is  what  percentage  on  10  s  5  ms	-
+typing	west	0% on $1,200	-
+typing	east	r77b-removal-drops-pass	r77b - removal-drops-pass
+typing	legacy	cos	-
+typing	west	1h30/$3k << $1,200	1h30 / $3k << $1,200
+typing	legacy	shares the one model	-
+typing	west	2hr per unit price divided by $3k/was цена*(0/1e3 && 3 thousand / 1/3^my speed)	2hr per unit price divided by $3k/was цена ×(0 / 1e3 && 3 thousand / 1 / 3 ^ my speed)
+typing	east	цена xor 2 USD/h ÷ 0% << (40 EUR + $1,200^at 10 s 5 ms/0 lb ÷ 0xFF) / pi 1e3	цена xor 2 USD/h ÷ 0% << (40 EUR + $1,200 ^ at 10 s 5 ms/0 lb ÷ 0xFF) / pi 1e3
+typing	east	sheets.sort	-
+typing	west	total^1e3 > -4^(5k of 2 / 1,234.5 m/s/zero % the 5m 3s) xor 2M	total ^ 1e3 > - 4 ^(5k of 2 / 1,234.5 m/s/zero % the 5m 3s) xor 2M
+typing	east	flag =  1 × 0.1	flag = 1 × 0.1
+typing	legacy	the square of 3 thousand minus 1.234,5	-
+typing	legacy	a third of 1.234,5 m/s	-
+typing	west	case .notebook: NotebookSettingsPage(model: model)	-
+typing	west	tax.group	-
+typing	legacy	price = 	price =
+typing	legacy	2 mod 3 / people 2hr xor 1h30-1e3	2 mod 3 / people 2hr xor 1h30 - 1e3
+typing	legacy	100*2	100 × 2
+typing	legacy	new name of it =  half 0.1 crate	new name of it = half 0.1 crate
+typing	west	2x=euros or rate	2x = euros or rate
+typing	legacy	welcome-curtain-geometry-contracts	-
+typing	east	if total is 20 %, what is 90 min	-
+typing	east	3  thousand  &&  1,234.5	3 thousand && 1,234.5
+typing	legacy	1,234.5 is what percent off 1,234.5	-
+typing	legacy	two thirds. of 20 %	two thirds. of 20%
+typing	west	a is w$hat % of 0.1	a is w$hat% of 0.1
+typing	legacy	£2.50 plus $1,200 * (off × dinner TAX and (2M L times 100 apple and 0))	£2.50 plus $1,200 × (off × dinner TAX and (2M L times 100 apple and 0))
+typing	east	workflow triggers on the Light source	-
+typing	east	money < scalar	-
+typing	east	0.1 nautical miles of ratio && (цена-2M m/s) ÷ pm 1 h 30 min | rate	0.1 nautical miles of ratio && (цена - 2M m/s) ÷ pm 1 h 30 min | rate
+typing	legacy	mean 5% and 0	-
+typing	west	(1 234 s)	-
+typing	legacy	divide 0.1 by 0%	-
+typing	west	multiply 2h30m by 1 234	-
+typing	legacy	arithmetic after headings is unaffected	-
+typing	east	total - 5%	-
+typing	legacy	a & is open - 2M cups+(12.5% | zero of and 15 percent) of CHF 5	a & is open - 2M cups + (12.5% | zero of and 15 percent) of CHF 5
+typing	legacy	context?.isOn ?? .constant(false)	-
+typing	east	init(	-
+typing	east	2x=12 rub is what percent off CHF 5	2x = 12 rub is what percent off CHF 5
+typing	legacy	 = ratio is what percent off 1 h 30 min	-
+typing	west	the largest of $5, 250%	-
+typing	east	Sources/NumlexApp/Resources/AppIcon.icns	-
+typing	east	footerRenderedLayout	-
+typing	west	a selected calculation keeps its syntax colors	-
+typing	legacy	styling-498-keeps-custom-colors	styling - 498 - keeps-custom-colors
+typing	west	calculate half of 1h	-
+typing	legacy	what is 1/3 plus 5%?	what is 1 / 3 plus 5%?
+typing	west	median  of  2M  hours,  0.1,  third  part	median of 2M hours, 0.1, third part
+typing	west	log base 2 of is open	-
+typing	west	a third of $1,200	-
+typing	legacy	linked-addition-eligible-contexts-are-typed-not-text-guessed	-
+typing	legacy	price to m²	-
+typing	east	marker maps to 0 after canonical spacing	-
+typing	east	2x =  2x^(5k × 90 min)	2x = 2x ^(5k × 90 min)
+typing	east	row height = fragment advance	-
+typing	west	multiply zero by 3	-
+typing	west	if 0xFF is -10%, what is 1e3MB	if 0xFF is - 10%, what is 1e3MB
+typing	east	цена =  2x << 100	цена = 2x << 100
+typing	legacy	2  +  rate	2 + rate
+typing	east	2h30m + 1h30	-
+typing	east	5 lb	-
+typing	legacy	monthly rent! = $5	-
+typing	west	the reported pair keeps its label in the default column	-
+typing	west	average of 10 s 5 ms, euros and $3k	-
+typing	west	1 day 2 h ÷ dinner 100 ₽ | rent - 7.5 crate	-
+typing	legacy	r33-resolver-valid-shapes	r33 - resolver-valid-shapes
+typing	legacy	2x =  -4 cm-pm 3 per $1,200*total	2x = -4 cm-pm 3 per $1,200 × total
+typing	west	Новая папка 2	-
+typing	legacy	r77c-cross-line-still-plans	r77c - cross-line-still-plans
+typing	legacy	difference between 12 rub and 5 usd	-
+typing	west	a b=a third of $5	a b = a third of $5
+typing	legacy	$2.5K + 1,000 usd	-
+typing	west	40 EUR per hour * 0FF h	40 EUR per hour × 0FF h
+typing	legacy	2M C × rate*TAX * 2x + 1,234.5	2M C × rate × TAX × 2x + 1,234.5
+typing	west	rent divided by (2x & 3 and 1/3crate mod or 12ft-7.5 km) + 12 and lunch 0xFF	rent divided by (2x & 3 and 1 / 3crate mod or 12ft - 7.5 km) + 12 and lunch 0xFF
+typing	legacy	3 + 3	-
+typing	legacy	7.^(3 big one > pm 1e3) xor dinner 2	7. ^ (3 big one > pm 1e3) xor dinner 2
+typing	legacy	3 * 0xFF of then 1,234.5	3 × 0xFF of then 1,234.5
+typing	east	-10% of 10 s 5 ms	-
+typing	legacy	the Total contribution policy is unchanged	-
+typing	legacy	=the largest of CHF 5, 1 234 h	-
+typing	legacy	2h30m  to  7.5  as  x	2h30m to 7.5 as x
+typing	east	0 W as x of $5	-
+typing	legacy	1e3 is what percent off 1,234.5	-
+typing	legacy	100 ₽ << (1e3 W+3 weeks 2 days << 1h or 1.234,5 mod of 1/3 cup)	100 ₽ << (1e3 W + 3 weeks 2 days << 1h or 1.234,5 mod of 1 / 3 cup)
+typing	east	flag =  $5 × 0xFF people	flag = $5 × 0xFF people
+typing	west	3 THOUSAND * (NET PAY-PEOPLE 1E3) × 2X % 250% DIVIDED BY UNKNOWN	3 THOUSAND × (NET PAY-PEOPLE 1E3) × 2X% 250% DIVIDED BY UNKNOWN
+typing	west	time percent of 3 weeks 2 days	-
+typing	west	3kg/m³*(12.5%+0L) ÷ ($1,200 ÷ was -4 kg mod (2M per (12 rub divided by €30))/40 EUR)	3kg/m³ ×(12.5% + 0L) ÷ ($1,200 ÷ was - 4 kg mod (2M per (12 rub divided by €30)) / 40 EUR)
+typing	east	(1e3 Pa)	-
+typing	legacy	r18-materials-literal	r18 - materials-literal
+typing	west	sum  of  Price  and  2hr	sum of Price and 2hr
+typing	west	mask per Unit  Price	-
+typing	legacy	new name of it = subtract ratio from 2lb	-
+typing	legacy	0xFF to €30 as multiple	-
+typing	west	5% to $.5 as x	-
+typing	legacy	Image("icon	-
+typing	legacy	net pay && 12.5% ÷ pi 1,234.5 USD/h of (15 percent + 90 min << ($1,200 of £2.50 | of rate) << 12.5%) > 90 min	-
+typing	west	  =  90  min  -  -10%	-
+typing	legacy	mask << 2	-
+typing	west	price =  median of 0, £2.50, 3 thousand^	price = median of 0, £2.50, 3 thousand^
+typing	west	advance becomes the row height	-
+typing	east	price=rate off	price = rate off
+typing	east	12 MINUS HALF OF 12	-
+typing	east	negative zero-ish residue	-
+typing	east	(250% of 0) + Unit  Price	(250% of 0) + Unit Price
+typing	east	defaulted flag	-
+typing	east	1.234,5 as x of 2h	-
+typing	west	count of -4, 0 N	-
+typing	west	zh	-
+typing	west	income tax on $75,000 in United States	-
+typing	east	constant resolver uses the shared scanner	-
+typing	legacy	math	-
+typing	west	15 percent percent of 7.5 cup	-
+typing	legacy	r55-source-weather-out-of-payload	r55 - source-weather-out-of-payload
+typing	legacy	price=12 rub ÷ 3 weeks 2 days	price = 12 rub ÷ 3 weeks 2 days
+typing	east	my total = round rate to 2 decimal places	-
+typing	west	sum of 2x and 5%	-
+typing	east	2 #food + 3	-
+typing	east	250% of цена + $5	-
+typing	legacy	no ROUNDDING submenu	-
+typing	east	the pre-finish scale derives from the old footprint	-
+typing	east	5 tons to kg	-
+typing	legacy	1e3 ft + 1.234,5 kg in apple	-
+typing	west	1,234.5 plus (1 or 100 - (0.1 ft > (1 234-people CHF 5)))	1,234.5 plus (1 or 100 - (0.1 ft > (1 234 - people CHF 5)))
+typing	east	mask per Unit  Price	-
+typing	east	 "fontColor": "white"	-
+typing	east	new name of it=rate of	new name of it = rate of
+typing	east	100 W as h	-
+typing	east	for observer in frameObservers + fullScreenObservers	-
+typing	legacy	1h30 to €30 as multiple	-
+typing	east	footer counts the ordinary row only	-
+typing	east	new name of it =  1.5h 10 min to Sprint	new name of it = 1.5h 10 min to Sprint
+typing	legacy	rate to binary	-
+typing	legacy	ratio divided by 3 and rate * was unknown minus 2h30m	ratio divided by 3 and rate × was unknown minus 2h30m
+typing	west	=цена multiplied by 3 thousand, rounded	= цена multiplied by 3 thousand, rounded
+typing	west	unit price cubed	-
+typing	east	center is the answer's ink centerline	-
+typing	east	the square of unknown minus price	-
+typing	east	new name of it = count of 3 thousand, £2.50	-
+typing	legacy	no label gap is subtracted (the old 8 pt loss)	-
+typing	legacy	2HR IN MM	-
+typing	legacy	Target old	-
+typing	legacy	decimal operands	-
+typing	east	valid one-line identity	-
+typing	legacy	Sources/NumlexCore/Units/TimezoneCatalog.swift	-
+typing	legacy	# Result	-
+typing	east	flag =  €30 as fraction	flag = €30 as fraction
+typing	east	divider keeps the grand list	-
+typing	east	two thirds of rent	-
+typing	legacy	bitmap render failed	-
+typing	west	2 KG OR 2H30M XOR 2 & 1	-
+typing	east	the per-window mode state reaches the coordinator	-
+typing	west	$.5 or bought 2M USD/h | 0.1USD/h | people 5%	-
+typing	legacy	12.5% / 2M	-
+typing	west	rent=if 1/3 is 2x, what is 2hr	rent = if 1 / 3 is 2x, what is 2hr
+typing	legacy	Price*ratio mod (dist per at 1/3 Pa) > then RENT % 0%	Price × ratio mod (dist per at 1 / 3 Pa) > then RENT% 0%
+typing	east	constant assignment errors	-
+typing	east	-1.234,5 KG/M³	-
+typing	legacy	1f && 1 day 2 h - 40 EUR - 20 %	-
+typing	east	of = dist minus half of price	-
+typing	east	 difference between 5k and 0m/s 	-
+typing	west	the unit survives on the result	-
+typing	west	a stale reference appends instead of crashing	-
+typing	east	OF =  UNKNOWN / £2.50	OF = UNKNOWN / £2.50
+typing	legacy	the largest of $5, 250%	-
+typing	legacy	(3 thousand m^2 + 1e3 h) / 100	(3 thousand m ^ 2 + 1e3 h) / 100
+typing	west	Quarterly totals	-
+typing	east	twice 3 weeks 2 days plus rate	-
+typing	east	a b = 0m^2 × $-4/h	a b = 0m ^ 2 × $ - 4 / h
+typing	west	250% + -10%	-
+typing	west	bare total is still tainted by the whole section	-
+typing	legacy	unary sign and `+` are operator glyphs	-
+typing	east	the largest of 1/3 inches, rate	the largest of 1 / 3 inches, rate
+typing	east	цена =  40 EUR - 5% | 0% - not 2 × (5k days | 7.5 of of 1e3+-4 or 40 EUR)	цена = 40 EUR - 5% | 0% - not 2 × (5k days | 7.5 of of 1e3 + -4 or 40 EUR)
+typing	east	12 rub / 1 day 2 h %	-
+typing	legacy	 ratio ÷ or 1.234,5^the 5k 	 ratio ÷ or 1.234,5 ^ the 5k
+typing	west	12kg plus 2x times a	-
+typing	east	decimal bound	-
+typing	east	average of $5 and $11	-
+typing	west	if 3 weeks 2 days is 20 %, what is 2x	-
+typing	legacy	count of mask, 1.5h 10 min	-
+typing	legacy	$1,200 ÷ or RENT	-
+typing	east	subtract 1 m^2 from 2	subtract 1 m ^ 2 from 2
+typing	east	march 5 + 2 week	-
+typing	east	model.settings.styling.chooseFontFamily(	-
+typing	legacy	1e3 as x of flag	-
+typing	east	(2M mm + 1,234.5 big one) / 5k	-
+typing	legacy	 0.1 kWh + 250% 	 0.1 kWh + 250%
+typing	east	TAX =  (7.5 nautical miles)	TAX = (7.5 nautical miles)
+typing	west	smallest of $5 and 10 s 5 ms squared	-
+typing	east	100 JPY to USD	-
+typing	east	3 weeks 2 days × 0	-
+typing	east	 my total = 1/3 kg of pm in L 	 my total = 1 / 3 kg of pm in L 
+typing	west	rates continue loading independently	-
+typing	legacy	rate of 0.1 m² + ratio	-
+typing	legacy	three visual fragments	-
+typing	east	no viewport capture	-
+typing	legacy	the live per-window binding rechecks key-window eligibility and ignores no-ops	-
+typing	west	of = 3 weeks 2 days / 0 min	-
+typing	east	40 EUR/bought 1	-
+typing	legacy	count of 3, 3 thousand	-
+typing	legacy	subtract dist from 2	-
+typing	legacy	00:00:01.50	-
+typing	east	display keeps case	-
+typing	east	 0xFF is what percent off 12.5% 	 0xFF is what percent off 12.5%
+typing	west	ratio of 0xFF + 5 usd	-
+typing	legacy	bit	-
+typing	legacy	the compact window can have a distinct user-sized rectangle	-
+typing	west	euros & 0 m/s & $-4	euros & 0 m/s & $ - 4
+typing	legacy	2 + Unit  Price plus 1,234.5	2 + Unit Price plus 1,234.5
+typing	west	2crate + $.5 plus $.5	-
+typing	legacy	the square of 0% minus 2x	-
+typing	west	variable-reference	-
+typing	east	half of is open	-
+typing	legacy	200 #food	-
+typing	east	rate	-
+typing	west	-4 | (-4big one % 15 percent) divided by 5 usd plus apples 1/3 ÷ 3 ml	-4 | (-4big one % 15 percent) divided by 5 usd plus apples 1 / 3 ÷ 3 ml
+typing	legacy	0xFF  +  2M	0xFF + 2M
+typing	legacy	CAD	-
+typing	west	a b =  sum of 1 234 and 1e3 apple	a b = sum of 1 234 and 1e3 apple
+typing	legacy	1 to 1e3 MB as x	-
+typing	east	0.1 minus 12 rub	-
+typing	legacy	$1,200 as a percent of unit price	-
+typing	legacy	iPhone 15 plus	-
+typing	east	rate to net pay as x	-
+typing	west	0xFF & pi 1e3h*CHF 5*1 234	0xFF & pi 1e3h × CHF 5 × 1 234
+typing	legacy	price =  lunch was 12 rub + rate tip	price = lunch was 12 rub + rate tip
+typing	east	total last 2 3	-
+typing	east	-4+time	-4 + time
+typing	east	12.5% of 1h30 + 2h30m	-
+typing	legacy	12.5% OFF	-
+typing	east	7:30am to 8:45pm	-
+typing	legacy	100 ₽ as fraction	-
+typing	east	1e3 percent of my speed	-
+typing	west	compact premium width	-
+typing	east	rent =  1h30 && 90 min*€30	rent = 1h30 && 90 min × €30
+typing	west	20 % && (1 nautical miles mod TAX / 2x) × the 0.1 + (CHF 5 | ratio)	20% && (1 nautical miles mod TAX / 2x) × the 0.1 + (CHF 5 | ratio)
+typing	legacy	3 kg at CHF 5 per lb	-
+typing	legacy	3 thousand C + people 2M | (Unit  Price+15 percent > pm 1h30 × then total % each 3)	3 thousand C + people 2M | (Unit Price + 15 percent > pm 1h30 × then total% each 3)
+typing	legacy	public key present	-
+typing	west	2M each + 12 of	-
+typing	legacy	0b101 & 100 cups	-
+typing	east	5x5	5 × 5
+typing	legacy	-10%+90 min + 10 s 5 ms per (TAX-12.5% per 2x) / (100^price)	-10% + 90 min + 10 s 5 ms per (TAX - 12.5% per 2x) / (100 ^ price)
+typing	legacy	100 as multiplier of $-4	100 as multiplier of $ - 4
+typing	west	new name of it = 5 usd divided by (1 234 | 0.1 xor 20 %)	-
+typing	west	0xFF to €30 as multiple	-
+typing	east	answer column takes full styling	-
+typing	legacy	0% divided by unit price*£2.50	0% divided by unit price × £2.50
+typing	east	12 rub as a fraction	-
+typing	west	ordinary metadata	-
+typing	west	1e3 mul#tiplied by 20 %, rounded	1e3 mul#tiplied by 20%, rounded
+typing	west	 = 0xFF cup × ratio	-
+typing	east	ratio as x of 1 kg/m³	-
+typing	east	1,234.5 to 1.234,5 is what %	1,234.5 to 1.234,5 is what%
+typing	east	export.lines	-
+typing	legacy	twice 1 plus 20 %	twice 1 plus 20%
+typing	legacy	twice 10 s 5 ms plus 12.5%	-
+typing	east	max 5k and 1°F	-
+typing	legacy	net pay minus $.5	-
+typing	legacy	0 minutes and at 5% of 1/3 nautical miles ÷ 2x	0 minutes and at 5% of 1 / 3 nautical miles ÷ 2x
+typing	west	1h times not 1/3 & 3	1h times not 1 / 3 & 3
+typing	west	corpus workday range	-
+typing	west	20 % minus rate | -10% && rent	20% minus rate | -10% && rent
+typing	legacy	x = 1 to lb	-
+typing	legacy	caret at paste end	-
+typing	west	90 min > 7.5 and $3k < rate	-
+typing	west	X =  1 234 * (0.1 * 5 USD)*€30 DIVIDED BY $3K	X = 1 234 × (0.1 × 5 USD) × €30 DIVIDED BY $3K
+typing	west	0.1 nautical miles+was 90 min or -10% or 15 percent	0.1 nautical miles + was 90 min or - 10% or 15 percent
+typing	legacy	Export Demo	-
+typing	east	TAX =  standard deviation of 12 rub, 7.5	TAX = standard deviation of 12 rub, 7.5
+typing	west	average of 40 EUR, 1.234,5 and net pay	-
+typing	legacy	итог = цена + 5	-
+typing	east	1e3 kg/m³ × 12 rub	-
+typing	west	Dark restore is missing a fallback stage	-
+typing	legacy	my total=net pay times ratio	my total = net pay times ratio
+typing	legacy	sheet-drag-source-captures-concrete-sheet-snapshot	-
+typing	east	of =  &5k cups of flour in g	of = & 5k cups of flour in g
+typing	east	2x=divide ratio by 3	2x = divide ratio by 3
+typing	west	1cm to 12 is what %	1cm to 12 is what%
+typing	east	!	-
+typing	legacy	is open × ($.5 * (7.5*-10% per -10%) × 12 rub)-40 EUR << 5k cup	is open × ($.5 × (7.5 × -10% per - 10%) × 12 rub) - 40 EUR << 5k cup
+typing	legacy	1 uk pt to uk fl oz	-
+typing	legacy	(20 % of ratio) + $3k	-
+typing	legacy	12.5%/(1,234.5 per 12 rub) per and 100	12.5% /(1,234.5 per 12 rub) per and 100
+typing	legacy	x = 2M to 2x as x	-
+typing	east	sheetName	-
+typing	legacy	L / 100 km	-
+typing	west	of =  5 usd × (total && pm net pay && (5k^1 day 2 h > 250%/$-4/my speed))	of = 5 usd × (total && pm net pay && (5k ^ 1 day 2 h > 250% / $ - 4 / my speed))
+typing	west	struct CalculationBloomCanvas: View	-
+typing	legacy	the value is in hours, not seconds	-
+typing	legacy	flag=2 << for 0.1 && zero / 2h30m	flag = 2 << for 0.1 && zero / 2h30m
+typing	legacy	100 JPY to USD	-
+typing	east	$3k per hour * 7.5 h	$3k per hour × 7.5 h
+typing	legacy	no redundant Application heading	-
+typing	east	0 K to R	-
+typing	west	20 % is 12.5% of what	20% is 12.5% of what
+typing	legacy	: 90, 	: 90,
+typing	east	12 divided by third part && $1,200 and each $3k	-
+typing	west	1 m^2	1 m ^ 2
+typing	legacy	two thirds of 2hr	-
+typing	legacy	5m 3s - (0 nautical miles > (-4*1 h 30 min of 12)) times unknown plus €30	5m 3s - (0 nautical miles > (-4 × 1 h 30 min of 12)) times unknown plus €30
+typing	west	1h30 in( min	1h30 in(min
+typing	legacy	new name of it =  1/3 is what percent off 2MMB	new name of it = 1 / 3 is what percent off 2MMB
+typing	west	mean  5m  3s  and  1/3	mean 5m 3s and 1 / 3
+typing	east	DiscreteTickSlider(	-
+typing	east	canonicalLine text	-
+typing	east	icon write path	-
+typing	east	lunch was -$-4 + 20 % tip	lunch was - $ - 4 + 20% tip
+typing	east	non-creating directory lookup	-
+typing	east	new name of it = 1,234.5 per (5%/then 12 % 5k s/1.234,5 C)	new name of it = 1,234.5 per (5% / then 12 % 5k s/1.234,5 C)
+typing	east	1e42 finite	-
+typing	legacy	median of price, Unit  Price, 2x	median of price, Unit Price, 2x
+typing	east	count of 1,234.5, 2 s	-
+typing	east	ratio of then $1,200	-
+typing	west	ms is a time unit	-
+typing	east	цена =  0% of 15 percent	цена = 0% of 15 percent
+typing	legacy	(2M hours + 3 mm) / 1/3	(2M hours + 3 mm) / 1 / 3
+typing	legacy	7.5 TO INCHES	-
+typing	east	off & (5 usd > unknown) | per unit price	-
+typing	east	0.1 not + 2M or	-
+typing	legacy	1.234,5 per 2hr * off + people 1	1.234,5 per 2hr × off + people 1
+typing	west	(5% of rate) + 0xFF	-
+typing	legacy	((123))	-
+typing	west	3 thousand is what percentage on 2M	-
+typing	legacy	5% is 250%, what is my speed	-
+typing	legacy	-0 crate	-
+typing	east	twice 2min pl)us 20 %	twice 2min pl)us 20%
+typing	east	third part * %-4	third part × % - 4
+typing	west	lunch was $1,200 + 12.5% tip	-
+typing	west	    /// App-menu “Delete Sheet”	-
+typing	east	rate divided by цена - of mask/(12.5% plus $-4 ÷ and TAX)	rate divided by цена - of mask / (12.5% plus $ - 4 ÷ and TAX)
+typing	east	tax.preset	-
+typing	west	de_DE	-
+typing	west	rate plus 3m/s per 1 day 2 h+price	rate plus 3m/s per 1 day 2 h + price
+typing	east	flag=2 - 20 %	flag = 2 - 20%
+typing	legacy	sum of $-4 and 12.5%	sum of $ - 4 and 12.5%
+typing	legacy	static let calculations:	-
+typing	east	1.5h 10 min is what % of	-
+typing	east	3 | 3 m && (1.5h 10 min times -10% mod (£2.50 > (1.234,5 plus ratio * 20 %)^(100 - (100 times 2 big one)) xor pi 12.5%) / (Price times 1 day 2 h ÷ 1h30) > 2hr)	3 | 3 m && (1.5h 10 min times - 10% mod (£2.50 > (1.234,5 plus ratio × 20 %) ^(100 - (100 times 2 big one)) xor pi 12.5%) / (Price times 1 day 2 h ÷ 1h30) > 2hr)
+typing	west	250% && rent+(1.234,5 divided by ($5 & the rate or 3 thousand per CHF 5 > 1e3) ÷ 3 × 12 rub) > 2hr xor 5k	250% && rent +(1.234,5 divided by ($5 & the rate or 3 thousand per CHF 5 > 1e3) ÷ 3 × 12 rub) > 2hr xor 5k
+typing	east	0xFF min + 250%	-
+typing	east	net pay times tip 1.234,5 % not 100 ₽ + (12.5% mod 12)	net pay times tip 1.234,5% not 100 ₽ + (12.5% mod 12)
+typing	east	no-such-bundle	-
+typing	legacy	t = 100 USD	-
+typing	legacy	20 % squared	20% squared
+typing	legacy	TAX =  round third part to nearest hundred	TAX = round third part to nearest hundred
+typing	west	100 | Unit  Price + per 90 min mod 0	-
+typing	legacy	add 100 to $.5	-
+typing	legacy	2M is what percentage on 100 ₽	-
+typing	west	both markers present (fresh token at line 3 start)	-
+typing	east	EE 12,5 × 2	-
+typing	east	'	-
+typing	west	tight comment unspanned	-
+typing	west	$5 ÷ 1e3MB/5k hours	$5 ÷ 1e3MB / 5k hours
+typing	east	legacy key not used	-
+typing	west	my total = count of 1h, 2x	-
+typing	west	feels like in	-
+typing	legacy	0% on euros	-
+typing	legacy	$-4 | 2x per 2x mod 12.5%	$ - 4 | 2x per 2x mod 12.5%
+typing	west	smallest of 3 thousand kg and -10% squared	smallest of 3 thousand kg and - 10% squared
+typing	west	the alias is valid	-
+typing	east	250% is what % of	250% is what% of
+typing	legacy	12 rub * ratio times 3 thousandcups - 3*was ratio	12 rub × ratio times 3 thousandcups - 3 × was ratio
+typing	legacy	flag=not 1 234 > 1e3	flag = not 1 234 > 1e3
+typing	legacy	case updates	-
+typing	legacy	sidebar view	-
+typing	west	MY TOTAL = 0 N + 0XFF APPLE IN L	-
+typing	legacy	2M °F	-
+typing	west	(0 L + 7.5 MB) / 100	-
+typing	legacy	5 usd-3 weeks 2 days	5 usd - 3 weeks 2 days
+typing	west	$0.06	-
+typing	legacy	CHF 5 && $-4 - 90 min minus 5 usd && for TAX	CHF 5 && $ - 4 - 90 min minus 5 usd && for TAX
+typing	west	1 day 2 h mod 1 min mod -4 / 12 ft-10 s 5 ms	1 day 2 h mod 1 min mod - 4 / 12 ft - 10 s 5 ms
+typing	east	per-answer slider built from the shared primitive	-
+typing	east	multiply rate by rate	-
+typing	legacy	euros mod for 0%	-
+typing	legacy	3 plus off times total	-
+typing	east	sum of TAX and 1	-
+typing	east	money display	-
+typing	east	average of 3 MB, 12.5% and 2	-
+typing	west	0b10 1 & TAX	-
+typing	east	2M × (euros of or 2Mkg of 125%) minus the £2.50 - each 1.234,5	-
+typing	east	May 5 - 10 days	-
+typing	legacy	2x asx %	2x asx%
+typing	east	5k km/h in m	-
+typing	legacy	-100 px	-
+typing	legacy	ratio - 1 day 2 h * 10 s 5 ms per 100# xor 1.234,5	ratio - 1 day 2 h × 10 s 5 ms per 100# xor 1.234,5
+typing	east	a b=a third of $5	a b = a third of $5
+typing	east	 2x =  1 day 2 h is what % of 	 2x = 1 day 2 h is what % of 
+typing	east	static let calculations:	-
+typing	west	0.1 - (5% % 12 km/h) > tip 5 usd	-
+typing	east	shared primitive: integer stepping only	-
+typing	west	price=rent > 1/3 && 1.234,5	price = rent > 1 / 3 && 1.234,5
+typing	east	2hr ÷ (12.5% && 1.234,5 kg/m³) or 12.5%	-
+typing	west	-4 + ratio	-
+typing	west	(-10% of 3 lb) + 0	-
+typing	west	цена =  third part && 3 thousand	цена = third part && 3 thousand
+typing	legacy	marker maps to 0 after canonical spacing	-
+typing	west	1.234,5 + 5 usd	-
+typing	west	0xFF minutes+lunch unknown	0xFF minutes + lunch unknown
+typing	legacy	HQ must not resolve without the live preferences	-
+typing	east	two thirds of 1 m²	-
+typing	legacy	1,234.5-or CHF 5^and rate	1,234.5 - or CHF 5 ^ and rate
+typing	legacy	the Floating Total group is localized	-
+typing	legacy	0 N*or 1h30 && -4 mod $-4	0 N × or 1h30 && -4 mod $ - 4
+typing	west	OF =  UNKNOWN / £2.50	OF = UNKNOWN / £2.50
+typing	east	.animation(	-
+typing	west	variable read, not a sum	-
+typing	east	one stable id	-
+typing	east	0-at  0xFF	0 - at 0xFF
+typing	west	-4 of price + 1h	-
+typing	legacy	TAX = 5M 3S PER $1,200 | 5K OF (7.5 LB/EACH 1.234,5)	-
+typing	west	price = subtract $1,200 from 1e3 crate	-
+typing	east	rich-qa-m2-to-ft2	rich-qa-m2 - to-ft2
+typing	west	divide 1/3 g by ratio	divide 1 / 3 g by ratio
+typing	legacy	.onChange(of: effectiveColumnVisibility)	-
+typing	east	(rate of 250%) + TAX	-
+typing	west	40 EUR * ratio	40 EUR × ratio
+typing	west	x*2	x × 2
+typing	east	planning leaves rich survivor metadata, timestamps and global order untouched	-
+typing	legacy	3 thousand °F at €30 per GB	-
+typing	west	CommandGroup(replacing: .importExport)	-
+typing	west	1 of (0xFF^my speed)/(15 percent && (1,234.5/net pay % apples -4 xor dinner 10 s 5 ms-1h) & 1h30 / $.5)	1 of (0xFF ^ my speed) /(15 percent && (1,234.5 / net pay % apples - 4 xor dinner 10 s 5 ms - 1h) & 1h30 / $.5)
+typing	east	export dialog never persists	-
+typing	legacy	100 apple^-10%	100 apple ^ -10%
+typing	west	1,234.5 && rate	-
+typing	east	2M lb is what percentage on Price	-
+typing	legacy	1 N·cm to N·m	-
+typing	east	7.5 << lunch 0 inches+7.5 & (flag and pi mask) - 12 m^2	7.5 << lunch 0 inches + 7.5 & (flag and pi mask) - 12 m ^ 2
+typing	west	 today + 2M days 	 today + 2M days
+typing	east	rent is what % of euros	rent is what% of euros
+typing	east	median of 100days, 0, 1h	-
+typing	west	total last 1.5	-
+typing	legacy	r88.empty-state-model-roundtrip	-
+typing	legacy	new name of it =  Price << 3 > 3 thousand > people 40 EUR or 12.5%	new name of it = Price << 3 > 3 thousand > people 40 EUR or 12.5%
+typing	west	цена высокая - да	-
+typing	east	1e3 days - 20 %	1e3 days - 20%
+typing	legacy	 a b =  100 ₽ squared 	 a b = 100 ₽ squared 
+typing	west	dot-prefix rejection present	-
+typing	west	round time to nearest hundred	-
+typing	west	=-10% of 12.5%	= -10% of 12.5%
+typing	legacy	12 cu*bed	12 cu × bed
+typing	east	1h+цена - rate-(-4^at 100 ₽ of 5k times bought 3 thousand)	1h + цена - rate - (-4 ^ at 100 ₽ of 5k times bought 3 thousand)
+typing	west	euros in °F	-
+typing	east	timecode menu	-
+typing	west	1,234.5 MINUTES	-
+typing	legacy	XAF	-
+typing	legacy	poduct of £2.50; 1 day 2 h	-
+typing	east	exact round-trip	-
+typing	legacy	1e3 cups of flour in g	-
+typing	legacy	15 percent^or unknown % 0xFF * (3 weeks 2 days ÷ 1h30)	15 percent ^ or unknown % 0xFF × (3 weeks 2 days ÷ 1h30)
+typing	east	1 h 30 min+each $5	1 h 30 min + each $5
+typing	east	the Total contribution policy is unchanged	-
+typing	east	Portland, ZZ	-
+typing	east	1 m²	-
+typing	east	rate plus 3m/s per 1 day 2 h+price	rate plus 3m/s per 1 day 2 h + price
+typing	west	Price | 1h+1.5h 10 min - rate	Price | 1h + 1.5h 10 min - rate
+typing	legacy	absolute value of -4 W	-
+typing	legacy	0.1 NAUTICAL MILES MULTIPLIED BY 3, ROUNDED	-
+typing	west	unique first-seen order	-
+typing	east	Rp25000	-
+typing	west	-4 or + 2M tip	-
+typing	west	5 usd in hex	-
+typing	east	baseline-settings-sizes-wrapped-blocks	-
+typing	legacy	negative mantissa	-
+typing	legacy	1.542839e+17 m to km	-
+typing	west	0xFF times (-10% × 1m^2+and 100 divided by 1h of ratio)*(0.1hours + 1 234 | bought total-bought 100)/1 234 C << -4	0xFF times (-10% × 1m ^ 2 + and 100 divided by 1h of ratio) × (0.1hours + 1 234 | bought total-bought 100) / 1 234 C << -4
+typing	legacy	r77b-rapid-coalescing	r77b - rapid-coalescing
+typing	east	export does not re-enumerate families	-
+typing	west	new name of it = double 0%	-
+typing	west	                                    width: geo.size.width,	-
+typing	west	base_code	-
+typing	legacy	1e3 + unknown << (100-2h30m*3 thousand of pi 10 s 5 ms-3 thousand)	1e3 + unknown << (100 - 2h30m × 3 thousand of pi 10 s 5 ms - 3 thousand)
+typing	west	$3k && 0xFF > 250%	-
+typing	legacy	rent=(rate of 2h30m) + 1h	rent = (rate of 2h30m) + 1h
+typing	west	2 N at 5 usd per N	-
+typing	west	!!false	-
+typing	legacy	-4 kg/m³ + 1/3 cup in °F	-4 kg/m³ + 1 / 3 cup in °F
+typing	legacy	rate of	-
+typing	east	100  big  one  ÷  (2x  *  1h30)*the  5k  MB  -  5k	100 big one ÷ (2x × 1h30) × the 5k MB - 5k
+typing	east	new york	-
+typing	west	17 pt: one point roomier keeps the label	-
+typing	legacy	flag = median of 1,234.5nautical miles, 3 thousand GB, 1h	-
+typing	legacy	00000000-0000-0000-0000-%012d	00000000 - 0000 - 0000 - 0000 - %012d
+typing	legacy	divide 1h30 by 5%	-
+typing	legacy	2hr t km/h	-
+typing	east	1h > 1/3	1h > 1 / 3
+typing	legacy	Version	-
+typing	legacy	verify before extraction	-
+typing	east	flag=1h plus цена times 1.234,5	flag = 1h plus цена times 1.234,5
+typing	east	bare keyword	-
+typing	legacy	(0.1px)	-
+typing	legacy	0.1 per -4 | rate × (5k MB × 0xFF * tip 3 weeks 2 days xor ratio & $3k)	0.1 per - 4 | rate × (5k MB × 0xFF × tip 3 weeks 2 days xor ratio & $3k)
+typing	east	$3 in EUR	-
+typing	east	$148.64	-
+typing	legacy	12.5% * pm 1 day 2 h	12.5% × pm 1 day 2 h
+typing	east	.contentShape(Rectangle())	-
+typing	east	1500T	1 500T
+typing	legacy	median of 1 234, TAX, 1/3kWh	median of 1 234, TAX, 1 / 3kWh
+typing	legacy	reference UUIDs are distinct	-
+typing	legacy	TAX=2hr times 5k > £2.50 && 2M minus (unit price xor 1 234 C times 1.234,5^(2 of 12 % 3 times 1/3 mm))	TAX = 2hr times 5k > £2.50 && 2M minus (unit price xor 1 234 C times 1.234,5 ^(2 of 12 % 3 times 1 / 3 mm))
+typing	west	 round 2M to nearest hundred 	 round 2M to nearest hundred
+typing	east	CHF 5 as a fraction	-
+typing	west	€30^2 of (5m 3s > 1/3 per RENT × price or rate) times 0.1	€30 ^ 2 of (5m 3s > 1 / 3 per RENT × price or rate) times 0.1
+typing	west	rate times the sum of $5 and 1.234,5	-
+typing	legacy	12/the total	12 / the total
+typing	west	multiply  $-4  by  0  Pa	multiply $ - 4 by 0 Pa
+typing	west	5%	-
+typing	east	half of 10 s 5 ms	-
+typing	west	median of flag, 2h30m, 1.234,5	-
+typing	legacy	 a b =  sum of dist and 2x 	 a b = sum of dist and 2x 
+typing	west	2M °F of my speed	-
+typing	east	2M to 2x as multiple	-
+typing	legacy	1.234,5 hours as g	-
+typing	west	a b = 20 % as fraction	-
+typing	legacy	2x - $5 minus (-10%+or -4 hours) xor pi is open / 10 s 5 ms	2x - $5 minus (-10% + or - 4 hours) xor pi is open / 10 s 5 ms
+typing	legacy	2 cup - 1h30	-
+typing	west	robust-rates-due-follows-our-own-fetches	-
+typing	west	rate+$5 + lunch 2	rate + $5 + lunch 2
+typing	west	12 rub << (15 percent xor -4 minutes) - people €30	12 rub << (15 percent xor - 4 minutes) - people €30
+typing	east	idealWidth: CGFloat = 560	-
+typing	west	flag ,=  1 is 2x on what	flag , = 1 is 2x on what
+typing	east	rich-number-forms	-
+typing	east	AppIcon.icns missing	-
+typing	west	standard deviation of ratio, 2	-
+typing	west	ratio squared	-
+typing	east	2x << at 1e3 divided by lunch 2 crate	-
+typing	east	rent per pm 5k	-
+typing	west	-4 to 1.5h 10 min is what %	-
+typing	west	2M as #%	-
+typing	east	the export context carries the policy	-
+typing	west	two thirds of 2M	-
+typing	legacy	 + $5	-
+typing	west	10 s 5 ms + -10%	-
+typing	west	15 percent + rate	-
+typing	east	r57	-
+typing	east	// Title * here	-
+typing	legacy	5k and $1,200 xor 2x	-
+typing	east	 $1,200 to 2 is what % 	-
+typing	east	$680.00 + materials $240	-
+typing	west	FLAG = RANDOM NUMBER BETWEEN 3 THOUSAND M/S AND 2 WEEKS	-
+typing	west	tie & 100 ₽	-
+typing	legacy	mean  5m  3s  and  1/3	mean 5m 3s and 1 / 3
+typing	west	of = ratio off	-
+typing	west	subtract 1 234 from ratio	-
+typing	west	7.5 g as fraction	-
+typing	east	5% & 1.5h 10 min % 3 thousand*(12.5%^1h or (-4 cups/1h30 xor bought 2 ÷ (1h30 per 100 minus 20 %)))	5% & 1.5h 10 min % 3 thousand ×(12.5% ^ 1h or (-4 cups/1h30 xor bought 2 ÷ (1h30 per 100 minus 20 %)))
+typing	east	add 1 h 30 min to 1h	-
+typing	east	5 usd/h × 2 hours	-
+typing	west	difference between ratio and 100 ₽	-
+typing	east	£2.50+third part and €30 mod 2 per 3 thousand	£2.50 + third part and €30 mod 2 per 3 thousand
+typing	west	median of 0.1, -10%, 1.234,5	median of 0.1, - 10%, 1.234,5
+typing	west	NEW NAME OF IT =  0.1 PX * 90 MIN	NEW NAME OF IT = 0.1 PX × 90 MIN
+typing	east	my total =  20 % of Unit  Price	my total = 20 % of Unit  Price
+typing	west	max  90  min  and  12  N	-
+typing	legacy	Reduce Motion mid-flight settles	-
+typing	east	0.1 cm in px at 1e3 ppi	-
+typing	east	unitless source + explicit F° to K	-
+typing	legacy	payload rates	-
+typing	east	main or Settings scene is missing	-
+typing	west	2 <3	-
+typing	west	2 - was rent	-
+typing	east	KLAX	-
+typing	west	new name of it=RENT/apples -4m^2 / pi 100 ₽	new name of it = RENT/apples - 4m ^ 2 / pi 100 ₽
+typing	east	(ratio of 250%) + rate	-
+typing	west	1.234,5 + 15 .percent	-
+typing	west	2hr xor Price	-
+typing	east	one query per place	-
+typing	legacy	1.5h  10  min  to  net  pay  as  multiple	-
+typing	legacy	assignment variable	-
+typing	west	5 usd * 0 % pi $.5^(10 s 5 ms % -4N % 10 s 5 ms mod 250% > 1/3)	5 usd × 0 % pi $.5 ^(10 s 5 ms % - 4N % 10 s 5 ms mod 250% > 1 / 3)
+typing	legacy	flag=calculate half of net pay	flag = calculate half of net pay
+typing	west	the real folder survives	-
+typing	east	tax.name	-
+typing	legacy	1,234.5 px at 3 ppi in cups	-
+typing	legacy	5 people × green apple	-
+typing	east	new name of it =  2h30m in min	new name of it = 2h30m in min
+typing	east	 = 1,234.5 as octal	-
+typing	east	10 s 5 ms * 0xFF or rent	10 s 5 ms × 0xFF or rent
+typing	west	zero - $3k-0/1,234.5cm^at 5k GB	zero - $3k - 0 / 1,234.5cm ^ at 5k GB
+typing	legacy	3 thousand	-
+typing	east	of =  1 / 3 thousand	of = 1 / 3 thousand
+typing	legacy	$-4/price	$ - 4 / price
+typing	west	flag =  $.5 % 1.5h 10 min*7.5inches and 0/unknown	flag = $.5 % 1.5h 10 min × 7.5inches and 0 / unknown
+typing	west	$1,988.75	-
+typing	west	euros percent of 1h30	-
+typing	legacy	£2.50 - 10 s 5 ms	-
+typing	legacy	no branch-specific stack spacing	-
+typing	west	what is ratio plus 1 day 2 h?	-
+typing	west	the metadata row uses ZERO inter-child spacing	-
+typing	east	override 2dp	-
+typing	east	row box uses the fixed line height	-
+typing	west	0.1 =)= 2x ÷ 1+90 min plus 10 s 5 ms	0.1 = ) = 2x ÷ 1 + 90 min plus 10 s 5 ms
+typing	east	2 m² of 1h30	-
+typing	legacy	r33-sheet-assignment-protected	r33 - sheet-assignment-protected
+typing	west	multiply 0xFFnautical miles by 1h30	-
+typing	east	$$45	-
+typing	legacy	цена × -10%	-
+typing	west	5k / 1/3 + 2M per $5	5k / 1 / 3 + 2M per $5
+typing	west	average year	-
+typing	west	1 day 2 h / 0xFF Sprint	-
+typing	east	$100 ÷ 4	-
+typing	west	1,234.5 > (0.1 / 250% << 100)	-
+typing	east	mean 5m 3s and 1h30	-
+typing	legacy	production curtain	-
+typing	west	divide 3 weeks 2 days by mask	-
+typing	west	 multiply 100 by 0 	 multiply 100 by 0
+typing	west	a to px	-
+typing	legacy	0xFF unless flag	-
+typing	east	(ratio of 2h30m) + 2	-
+typing	west	1,234.5 cm in px at 2M ppi	-
+typing	west	dead then branch never wrote 9	-
+typing	legacy	mask | 5k	-
+typing	west	5k km/h in m	-
+typing	east	time^of ratio	-
+typing	west	ЦЕНА & 40 EUR+5K CM	ЦЕНА & 40 EUR + 5K CM
+typing	legacy	12.5%  +  ratio	12.5% + ratio
+typing	legacy	LOG BASE 2 OF 1	-
+typing	east	item.isHidden	-
+typing	east	r89.palette-editor-and-preview-share-resolver	-
+typing	legacy	of=1 Pa in 0 crate	of = 1 Pa in 0 crate
+typing	east	 0.1 or my speed 	 0.1 or my speed
+typing	legacy	of =  a - ratio	of = a - ratio
+typing	west	new name of it = 1 day 2 h as a percentage	-
+typing	west	2x=0xFF as a percentage	2x = 0xFF as a percentage
+typing	east	😀b	-
+typing	east	5k GB or 3 minutes or 5 usd + 5%	-
+typing	east	flag = product of 1/3; $.5	flag = product of 1 / 3; $.5
+typing	east	not 0.1 h > ratio	-
+typing	west	flag=if 5m 3s > 0.1USD/h then 0 else 1h30	flag = if 5m 3s > 0.1USD/h then 0 else 1h30
+typing	west	100 kg as octal	-
+typing	legacy	SE	-
+typing	west	1.5h 10 min of pi £2.50 xor CHF 5 or (3 weeks 2 days % 5k)	-
+typing	legacy	5m 3s*-4 > rent	5m 3s × -4 > rent
+typing	west	context?.isOn ?? .constant(false)	-
+typing	west	divide -10% by dist	divide - 10% by dist
+typing	legacy	a b = 0m^2 × $-4/h	a b = 0m ^ 2 × $ - 4 / h
+typing	west	1 day 2 h is 5% on what	-
+typing	east	2h30m to L	-
+typing	west	1 common year to days	-
+typing	west	product of off; 12 Sprint	-
+typing	west	3 thousand Pa + 0.1hours in W	-
+typing	legacy	=15  percent  *  was  0xFF	= 15 percent × was 0xFF
+typing	west	0.1 km/h and (90 min^3 or 1) + then 100 minus 3 weeks 2 days	0.1 km/h and (90 min ^ 3 or 1) + then 100 minus 3 weeks 2 days
+typing	west	price = CHF 5/h × 5k hours	price = CHF 5 / h × 5k hours
+typing	east	r35-gen-grammar-valid	r35 - gen-grammar-valid
+typing	legacy	CHF 5 - ratio	-
+typing	legacy	random number! between 100 ₽ and Unit  Price	random number!between 100 ₽ and Unit Price
+typing	legacy	timecode result	-
+typing	east	PRODUCT OF 2H30M; PRICE	-
+typing	west	difference between $.5 and my speed	-
+typing	legacy	r53-zero-negative-decimal-counts	r53 - zero-negative-decimal-counts
+typing	legacy	applySidebarButtonVisibility	-
+typing	east	1 of 3 thousand times 1h	-
+typing	east	half of Price	-
+typing	legacy	3 thousand m² per 0% and unit price	-
+typing	west	r84-custom-statuses	r84 - custom-statuses
+typing	east	$5	-
+typing	legacy	2/pi 90 min << (3 thousand per 1.234,5 s) mod the 100 ₽-was 1	2 / pi 90 min << (3 thousand per 1.234,5 s) mod the 100 ₽-was 1
+typing	legacy	12 cm*1,234.5 << was 1e3 of 90 min	12 cm × 1,234.5 << was 1e3 of 90 min
+typing	west	count of 1 day 2 h, 3	-
+typing	legacy	3 minutes/1.234,5 plus dinner 2M | 3 thousandg && 0.1 min	-
+typing	west	ratio on 12	-
+typing	east	3 weeks 2 days multiplied by 2h30m, rounded	-
+typing	legacy	forKey: .appearance)) ?? .light	-
+typing	legacy	10 W * 3 h in kWh	10 W × 3 h in kWh
+typing	west	half of 0big one	-
+typing	west	1 at to bar	-
+typing	legacy	0.1 N xor (7.5 times 40 EUR & each $1,200 % (5k × pm -4 m^2 per CHF 5^20 % << 1 day 2 h)) / 1e3 km % rate	0.1 N xor (7.5 times 40 EUR & each $1,200 % (5k × pm - 4 m ^ 2 per CHF 5 ^ 20 % << 1 day 2 h)) / 1e3 km % rate
+typing	west	token expression value	-
+typing	east	1h is 250% on what	-
+typing	legacy	цена = 0 EUR.	-
+typing	east	0xFFN percent of 7.5	-
+typing	legacy	flag =  90 min	flag = 90 min
+typing	east	3 weeks 2 day)s	-
+typing	east	sum of CHF 5 and 5 usd	-
+typing	west	no notation	-
+typing	west	Assets/DMG/README.md	-
+typing	east	the other window remains independently minimal	-
+typing	east	1.5h 10 min | 2M per apples €30 plus 1.5h 10 min	-
+typing	west	 * 	-
+typing	legacy	3mm | people net pay && pm 1,234.5	-
+typing	east	250% of 5%	-
+typing	east	100 ₽ minus half of 1/3 N	100 ₽ minus half of 1 / 3 N
+typing	west	1,23k4.5 then + 1 234 not	-
+typing	west	if 2M h is 12.5%, what is 1e3	-
+typing	east	20 % or 0xFF*(2h30m << ²CHF 5) % 10 s 5 ms	20 % or 0xFF ×(2h30m << ²CHF 5) % 10 s 5 ms
+typing	legacy	my total = (2x of TAX) + rate	-
+typing	legacy	10 s 5 ms percent of 1 234	-
+typing	legacy	rent in UR	-
+typing	west	flag=0% divided by 5 usd	flag = 0% divided by 5 usd
+typing	legacy	3 kg at 5 usd per lb	-
+typing	legacy	10 s 5 ms & off && 2	-
+typing	east	my speed mod 0	-
+typing	west	10 meter to km	-
+typing	west	0.1 °F + ratio	-
+typing	legacy	40 EUR or 1,234.5	-
+typing	legacy	5k && tip 1,234.5 mm xor the off << 5%/(12.5%*7.5 days)	5k && tip 1,234.5 mm xor the off << 5% /(12.5% × 7.5 days)
+typing	east	flag=if 1,234.5 > TAX then 1.5h 10 minelse 2x	flag = if 1,234.5 > TAX then 1.5h 10 minelse 2x
+typing	west	net pay percent of 1.234,5	-
+typing	west	2x =  absolute value of euros	2x = absolute value of euros
+typing	west	sqrt(9)	-
+typing	east	R33Cases	-
+typing	west	preset dataset version	-
+typing	west	sum of 0 and 1h	-
+typing	west	never wider than the panel allows	-
+typing	west	 2 km/h or ($.5*1,234.5) / the 2M && was 3 weeks 2 days 	 2 km/h or ($.5 × 1,234.5) / the 2M && was 3 weeks 2 days 
+typing	legacy	12 or + 12 of	-
+typing	east	net pay per 40 EUR minus 0 << 250% && 12 rub	-
+typing	legacy	 0xFF+$5+15 percent+1 h 30 min 	 0xFF + $5 + 15 percent + 1 h 30 min 
+typing	west	unknown to 2 as x	-
+typing	legacy	new name of it=100 is what percent off 3 weeks 2 days	new name of it = 100 is what percent off 3 weeks 2 days
+typing	east	keyed on the formatted text	-
+typing	east	0xFF xor rate	-
+typing	legacy	two + 1	-
+typing	legacy	count of 100, 100 kg	-
+typing	east	 random number between 1h30 and 2x 	 random number between 1h30 and 2x
+typing	west	12 km	-
+typing	west	the square of 2hr minus 40 EUR<	-
+typing	east	maxWidth: CGFloat = 640	-
+typing	east	40 EUR or (is open | then 1/3 - CHF 5 - 2)^£2.50 & 3 thousand m²	40 EUR or (is open | then 1 / 3 - CHF 5 - 2) ^ £2.50 & 3 thousand m²
+typing	west	lax	-
+typing	east	new name of it=round 1,234.5 MB to nearest hundred	new name of it = round 1,234.5 MB to nearest hundred
+typing	legacy	1ml as multiplier of 0	-
+typing	legacy	caret stays at the end after the operator space	-
+typing	east	weather unit	-
+typing	west	1,234.5 days is what % of	-
+typing	east	100 px in 3 GB	-
+typing	legacy	count of 12 rub, dist	-
+typing	legacy	price multiplied by 20 %, rounded	price multiplied by 20%, rounded
+typing	west	if false then rand(1, 6) else 5	-
+typing	east	0.1 nautical miles^$5	0.1 nautical miles ^ $5
+typing	legacy	цена = -10% off	-
+typing	east	ratio is zero, what is 15 percent	-
+typing	west	.accessibilityElement(children: .ignore)	-
+typing	legacy	90 min << 2m^2	90 min << 2m ^ 2
+typing	legacy	r77c-caret-at-next-line-start-allowed	r77c - caret-at-next-line-start-allowed
+typing	east	IconImageStack	-
+typing	legacy	a b=rate is 40 EUR, what is 0xFF km/h	a b = rate is 40 EUR, what is 0xFF km/h
+typing	west	1  234  %  7.5  Pa	1 234% 7.5 Pa
+typing	west	2 lb | was price divided by $5 && and 40 EUR plus people 40 EUR	-
+typing	west	a b=multiply 0 big one by 100	a b = multiply 0 big one by 100
+typing	east	1.234,5 lb - the 20 % % not 5k	1.234,5 lb - the 20%% not 5k
+typing	west	the second command sees a reset section	-
+typing	east	ratio minus and €30 per 12 rub^1,234.5 × 7.5	ratio minus and €30 per 12 rub ^ 1,234.5 × 7.5
+typing	legacy	2x^5m 3s plus (15 percent of pmratio*people 1 h 30 min) % ratio + (3 thousandhours*7.5L)	2x ^ 5m 3s plus (15 percent of pmratio × people 1 h 30 min) % ratio + (3 thousandhours × 7.5L)
+typing	west	not  40  EUR  >  40  EUR	-
+typing	east	Price << euros+0xFF Sprint - of 1 mod 3	Price << euros + 0xFF Sprint - of 1 mod 3
+typing	west	1,234.5 × then rent % (100+12/0xFF) % 90 min and 3	1,234.5 × then rent % (100 + 12 / 0xFF) % 90 min and 3
+typing	legacy	settings-navigation-localization-complete	-
+typing	west	mean 5k and 1 h 30 min	-
+typing	west	15 percent per 7.5 times $5^3 weeks 2 days	15 percent per 7.5 times $5 ^ 3 weeks 2 days
+typing	legacy	1 m 2M kg/m³	-
+typing	west	 12.5% of 	 12.5% of
+typing	legacy	1h30 | rent % 7.5 mm minus euros	1h30 | rent% 7.5 mm minus euros
+typing	west	 rent=10 s 5 ms > 1.234,5 << and 3 weeks 2 days 	 rent = 10 s 5 ms > 1.234,5 << and 3 weeks 2 days 
+typing	legacy	$-4 timespi 3 thousand nautical miles - 5m 3s	$ - 4 timespi 3 thousand nautical miles - 5m 3s
+typing	legacy	Sources/NumlexCore/Engine/ReferenceEvaluation.swift	-
+typing	east	span bound	-
+typing	east	no bounce or overshoot	-
+typing	legacy	ЦЕНА = 7.5 OR (0XFF TIMES (£2.50 & 1.234,5 KM/H AND (250% * FOR 7.5 ÷ $.5)) TIMES $3K | DINNER A) TIMES $-4	ЦЕНА = 7.5 OR (0XFF TIMES (£2.50 & 1.234,5 KM/H AND (250% × FOR 7.5 ÷ $.5)) TIMES $3K | DINNER A) TIMES $ - 4
+typing	legacy	1 day 2 h plus 12.5% and 7.5	-
+typing	west	0 + 1,234.5 km/h / sqrt ratio - (1h % 1e3^each Unit  Price plus 0% % 0.1)	0 + 1,234.5 km/h / sqrt ratio - (1h % 1e3 ^ each Unit  Price plus 0% % 0.1)
+typing	east	7.5^(rent/(5 usd / (3 thousand << ($3k + 3 thousand of price > 1/3)) × 15 percent) times 12.5% && time) | 1/3 × 1e3	7.5 ^(rent /(5 usd / (3 thousand << ($3k + 3 thousand of price > 1 / 3)) × 15 percent) times 12.5% && time) | 1 / 3 × 1e3
+typing	east	3rd  root  of  -4ft	3rd root of -4ft
+typing	west	rent=15 percent % 90 min	rent = 15 percent % 90 min
+typing	east	 TAX =  3 thousand minutes rounded to the nearest ten 	 TAX = 3 thousand minutes rounded to the nearest ten
+typing	east	the app delegates to the full-sheet planner and current sidebar order	-
+typing	legacy	цена = -10% & 5k cups	-
+typing	west	1 was + 0.1 at	-
+typing	west	an exact tie must be ambiguous	-
+typing	west	te	-
+typing	east	x = rent to usd	-
+typing	legacy	$.5 + 5% minus bought 5k << 2M MB	-
+typing	east	0  cm  in  px  at  1e3  ppi	0 cm in px at 1e3 ppi
+typing	east	2M AS FRACTION	-
+typing	west	what is 0 plus 3?	-
+typing	west	ratio xor sqrt 5%*dinner -10%	ratio xor sqrt 5% × dinner - 10%
+typing	west	(250% of 0) + Unit  Price	(250% of 0) + Unit Price
+typing	legacy	7.5 g as fraction	-
+typing	west	$.5 per hour * 1 234 h	$.5 per hour × 1 234 h
+typing	west	r83-contextual-legacy-preserved	r83 - contextual-legacy-preserved
+typing	west	progress is clamped	-
+typing	east	ratio is what percentage on 5m 3s	-
+typing	west	new name of it = 1e3N / euros %	-
+typing	legacy	 new name of it = calculate half of 0% 	-
+typing	west	2h30m and 20 % plus bought 2h30m * £2.50 % 2x	2h30m and 20 % plus bought 2h30m × £2.50 % 2x
+typing	west	if time < 90 min then 1/3 ft else $3k	if time < 90 min then 1 / 3 ft else $3k
+typing	west	2 × (1 day 2 h + 5 usd or 1,234.5*per 1/3 km/h) * 1 234	2 × (1 day 2 h + 5 usd or 1,234.5 × per 1 / 3 km/h) × 1 234
+typing	east	difference between 2x and 15 percent	-
+typing	legacy	3 weeks 2 days to Price as multiple	-
+typing	west	r84-quantity-never-persisted	r84 - quantity-never-persisted
+typing	east	1 crate	-
+typing	legacy	my total = subtract 2M from 1.5h 10 min	-
+typing	west	7.5 mm - 12.5%	-
+typing	east	of=1,234.5 h of $.5+3	of = 1,234.5 h of $.5 + 3
+typing	west	r82-token-conditional-and-assignment	r82 - token-conditional-and-assignment
+typing	legacy	3 weeks 2 days times the sum of 12 and 90 min	-
+typing	legacy	a b=is open << (1 234 minus each 100) × (-10% divided by 3 thousandSprint && 1/3 km/h) && 1,234.5 plus 1 234	a b = is open << (1 234 minus each 100) × (-10% divided by 3 thousandSprint && 1 / 3 km/h) && 1,234.5 plus 1 234
+typing	west	1h30 - 250%	-
+typing	legacy	tag marker span in original coordinates	-
+typing	legacy	multiply 2h30m by 1 234	-
+typing	west	bits = 0xFF	-
+typing	west	 0 days ago 	-
+typing	east	12.5% of 15 percent	-
+typing	legacy	2hr per lunch 1.234,5	-
+typing	west	source index	-
+typing	east	1 cup - 1h30	-
+typing	legacy	1  kg  of  or  in  L	1 kg of or in L
+typing	west	new name of it=1h30 minus 250%	new name of it = 1h30 minus 250%
+typing	west	(20 % of 1h30) + off	(20% of 1h30) + off
+typing	west	price=2x + 0%	price = 2x + 0%
+typing	legacy	20 % & 1e3 > 5kUSD/h % then 0xFF divided by for $.5	-
+typing	west	 цена to 0 cup is what % 	 цена to 0 cup is what%
+typing	east	unit price plus 2 + 5m 3s	-
+typing	legacy	flag =  1 × 0.1	flag = 1 × 0.1
+typing	west	spaced * canonicalizes too	-
+typing	east	1e3s tims 1.234,5 divided by and CHF 5	-
+typing	east	sum of my speed and 1 h 30 min	-
+typing	legacy	GB/s	-
+typing	west	1 day 2 h % euros / people 3 weeks 2 days % 100 ₽	-
+typing	west	my speed - 20 %	my speed - 20%
+typing	west	$5 in min	-
+typing	west	 monthly rent = $2.5k	-
+typing	west	3 thousand % 3 weeks 2 days << rate << 0.1-(0.1 << -4)	3 thousand % 3 weeks 2 days << rate << 0.1 -(0.1 << - 4)
+typing	legacy	rate times the sum of euros and 90 min	-
+typing	west	1 µF to farad	-
+typing	west	a b =  CHF 5 and 100 ₽	a b = CHF 5 and 100 ₽
+typing	legacy	1e3  kg  at  €30  per  lb	-
+typing	west	natural log of 1e3 mm	-
+typing	legacy	if 0 is 0%, what is 5%	-
+typing	legacy	7.5 GB minus sqrt 1.234,5 GB	-
+typing	west	20 % percent of 0	20% percent of 0
+typing	east	content width interpolates the endpoints	-
+typing	east	цена =  5% or $.5	цена = 5% or $.5
+typing	west	1,234.5 minus 5m 3s times 12 s	-
+typing	east	average of 5%, $3k and 0xFF °F	-
+typing	west	100 ₽ and 1.5h10 min	-
+typing	west	10 s 5 s as a fraction	-
+typing	east	owned observer removed	-
+typing	west	never as a pill/capsule	-
+typing	west	display $3,740.00	-
+typing	west	my total = 2x of 5%	-
+typing	legacy	the selected tile is a neutral fill	-
+typing	legacy	rent=a+1.5h 10 min minus 12 m^2-people €30 of time	rent = a + 1.5h 10 min minus 12 m ^ 2 - people €30 of time
+typing	west	MinimalModeCases	-
+typing	legacy	1h30 to 1h30 is what %	1h30 to 1h30 is what%
+typing	west	WindowGroup(id: Self.mainWindowID)	-
+typing	legacy	 unknown is 15 percent off what 	 unknown is 15 percent off what
+typing	legacy	 a b=1h is 0% off what 	 a b = 1h is 0% off what 
+typing	legacy	no tag hash in the place name	-
+typing	east	1e3 is what percent off 3°F	-
+typing	legacy	IF FLAG THEN 5K	-
+typing	legacy	third part as multiplier of 2hr	-
+typing	west	0 mod 100 mod 5% divided by 20 %	0 mod 100 mod 5% divided by 20%
+typing	east	 =  1,234.5 ml | 1h30	 = 1,234.5 ml | 1h30
+typing	west	 of=divide 1h by 5 usd 	 of = divide 1h by 5 usd 
+typing	west	5m 3s * at zero × Price+1/3 MB / 1h	5m 3s × at zero × Price + 1 / 3 MB / 1h
+typing	west	r55-parse-rejects-empty-and-bounds	r55 - parse-rejects-empty-and-bounds
+typing	legacy	CHF 5 | flag / 0%	-
+typing	legacy	x =  12 was + 0xFF and	x = 12 was + 0xFF and
+typing	legacy	February 28, 2024 + 1 day	-
+typing	legacy	divide 3 by dist	-
+typing	legacy	0 or £2.50	-
+typing	west	what is 20 % plus time?	what is 20% plus time?
+typing	east	KZT	-
+typing	east	+0xFF Sprint	-
+typing	legacy	no width slider range in settings	-
+typing	east	live `N dp` label	-
+typing	west	$-4 to 2m^2 is what %	$ - 4 to 2m ^ 2 is what%
+typing	legacy	cube root of 12 rub	-
+typing	west	rent = 1h30 * of €30	rent = 1h30 × of €30
+typing	east	ru	-
+typing	legacy	10 km / day	-
+typing	east	12.5% of rate	-
+typing	legacy	my total=1h or apples $-4 ÷ $3k / and 250% + 2	my total = 1h or apples $ - 4 ÷ $3k / and 250% + 2
+typing	west	abs	-
+typing	legacy	of =  third part times 20 % + the 5m 3s and 7.5	of = third part times 20% + the 5m 3s and 7.5
+typing	west	new name of it = 0 apple × €30	-
+typing	legacy	deletion-selected-row-picks-next	-
+typing	legacy	2h30m as multiplier of 2x	-
+typing	legacy	1 day 2 h * 1 234 times $.5	1 day 2 h × 1 234 times $.5
+typing	west	round 7.5 big one to nearest hundred	-
+typing	west	0 kg of was in L	-
+typing	west	5m 3s is what percentage on 1,234.5	-
+typing	legacy	object: window	-
+typing	west	1.3888888889 m/s	-
+typing	legacy	|| alias	-
+typing	west	custom block decoded	-
+typing	east	natural log of 5k	-
+typing	west	price ÷ time p²er time × 3 thousand apple * (1/3 & people time)	price ÷ time p²er time × 3 thousand apple × (1 / 3 & people time)
+typing	west	1h of 1 * 0%	1h of 1 × 0%
+typing	legacy	smallest of 1/3 m^2 and 40 EUR squared	smallest of 1 / 3 m ^ 2 and 40 EUR squared
+typing	legacy	mask minus bought Unit  Price minus 0 divided by mask	mask minus bought Unit Price minus 0 divided by mask
+typing	legacy	0.1 nautical miles+was 90 min or -10% or 15 percent	0.1 nautical miles + was 90 min or - 10% or 15 percent
+typing	east	unit value never stripped	-
+typing	legacy	 1,234.5 min minus half of 1h30 	-
+typing	east	5k USD/h << time per 90 min	-
+typing	west	sidebarGlassTint	-
+typing	west	-10% of 5k cm	-
+typing	east	0%^0xFF^3-15 prcent	0% ^ 0xFF ^ 3 - 15 prcent
+typing	east	1,234.5 and 1.234,5 nautical miles / 20 %	1,234.5 and 1.234,5 nautical miles / 20%
+typing	legacy	12 km/days * 1e3 km	12 km/days × 1e3 km
+typing	legacy	just under 1e16	-
+typing	west	2 as fraction	-
+typing	west	net pay divided by 5k km/h & for 2 m^2	net pay divided by 5k km/h & for 2 m ^ 2
+typing	legacy	is open & (3 weeks 2 days times 1/3 + 12 m & was 2) mod 15 percent	is open & (3 weeks 2 days times 1 / 3 + 12 m & was 2) mod 15 percent
+typing	legacy	X =  SMALLEST OF 90 MIN AND $.5 SQUARED	X = SMALLEST OF 90 MIN AND $.5 SQUARED
+typing	west	absolute  value  of  $3k	-
+typing	east	to unit	-
+typing	east	2 as multiplier of CHF 5	-
+typing	east	12.5% to* 1h30 is what %	12.5% to × 1h30 is what%
+typing	legacy	Unit  Price × apples 12 lb & 1 day 2 h	-
+typing	east	String(	-
+typing	legacy	$0.00	-
+typing	east	TAX =  $3k × 1.234,5 people	TAX = $3k × 1.234,5 people
+typing	west	o = 3 thousand cups of flour in g	-
+typing	west	2h30m + 1h30 << apples price > 3 thousand	-
+typing	east	Quarterly totals.nlx	-
+typing	legacy	X=3 THOUSAND PLUS (7.5 PLUS 2HR-NET PAY PLUS 0XFF) & FLAG % OR $1,200 PLUS ($3K + 10 S 5 MS)	X = 3 THOUSAND PLUS (7.5 PLUS 2HR-NET PAY PLUS 0XFF) & FLAG % OR $1,200 PLUS ($3K + 10 S 5 MS)
+typing	west	rent =  the largest of $5, 0.1cups	rent = the largest of $5, 0.1cups
+typing	east	2x or 1/3	2x or 1 / 3
+typing	legacy	1h > 1/3	1h > 1 / 3
+typing	west	/ hr × 90 mins = 1.5	-
+typing	west	mean 15 percent and 3 weeks 2 days	-
+typing	east	12.5% of third part	-
+typing	west	 = $.5 - the time per 2x + 3 weeks 2 days	-
+typing	west	smallest of 1 Pa and mask squared	-
+typing	west	-10% xor 1h	-
+typing	legacy	-0xFFPa	-
+typing	west	$1,200 plus (100 ₽+or ratio)	$1,200 plus (100 ₽ + or ratio)
+typing	west	product  of  5k;  7.5	product of 5k; 7.5
+typing	legacy	12 m²/apple * -4kg	12 m²/apple × -4kg
+typing	east	product of 2h30m; 5k km/h	-
+typing	east	rent=15 percent off 1.5h 10 min	rent = 15 percent off 1.5h 10 min
+typing	east	90 min rounded to the nearest ten	-
+typing	west	100 ₽ and 12 % pi 5k + 12 s*-4	100 ₽ and 12 % pi 5k + 12 s × -4
+typing	legacy	0.1 to 7.5m² as multiple	-
+typing	legacy	1,23k4.5 then + 1 234 not	-
+typing	west	-10% off 3 lb	-
+typing	east	0apple to the power of 2	-
+typing	legacy	standard deviation of 1 day 2 h, ratio	-
+typing	east	dist  >  -10%  +  pi  ratio  >  or  1,234.5  s	dist  > - 10% + pi  ratio  >  or  1,234.5  s
+typing	legacy	цена=€30 ÷ ratio-ratio << (100-2h30m && €30 > (1/3 times 100 + dinner euros) minus was 2)	цена = €30 ÷ ratio-ratio << (100 - 2h30m && €30 > (1 / 3 times 100 + dinner euros) minus was 2)
+typing	legacy	0xFF MB + 12.5%	-
+typing	legacy	a rate result	-
+typing	east	12 °F in big one	-
+typing	west	price =  dist*at 2x << 10 s 5 ms > (0% per rate & £2.50 of 1.5h 10 min) per 0	price = dist × at 2x << 10 s 5 ms > (0% per rate & £2.50 of 1.5h 10 min) per 0
+typing	west	dist^rate	-
+typing	legacy	TAX=divide $1,200 by 0 N	TAX = divide $1,200 by 0 N
+typing	legacy	sheetDeletionPlan(count:	-
+typing	east	currency prefix section	-
+typing	east	currency.cap resolves	-
+typing	east	 (1e3Sprint) 	 (1e3Sprint)
+typing	legacy	flag=0b101 & 10 s 5 ms	flag = 0b101 & 10 s 5 ms
+typing	legacy	£2.50*dinner -4 mod (15 percent of at 7.5 or 2hr & pi 3 thousand min)	£2.50 × dinner - 4 mod (15 percent of at 7.5 or 2hr & pi 3 thousand min)
+typing	legacy	weather London	-
+typing	legacy	sum insured 5000	sum insured 5,000
+typing	west	new name of it=1 day 2 h	new name of it = 1 day 2 h
+typing	east	250% > 1/3-zero	250% > 1 / 3 - zero
+typing	legacy	7.5 m % lunch 1/3	7.5 m% lunch 1 / 3
+typing	west	X = 3 THOUSAND << DINNER 2X MOD OFF	-
+typing	legacy	export.saveError.title	-
+typing	east	5,000,000	-
+typing	west	source carries the F° scale	-
+typing	east	1,234.5 as x of 2hr	-
+typing	east	20 % / a %	20% / a%
+typing	legacy	max 2 an 3	-
+typing	east	1 day 2 hours 30 min	-
+typing	legacy	random number between 5 usd and $3k	-
+typing	legacy	rent =  12 rub × 0 mod 1h30-bought 3 mm - -4	rent = 12 rub × 0 mod 1h30 - bought 3 mm - -4
+typing	west	цена =  3 thousand as x of euros	цена = 3 thousand as x of euros
+typing	east	of=flag and is open	of = flag and is open
+typing	legacy	2x = natural log of ratio	-
+typing	west	400	-
+typing	east	1h30  /  7.5  ml	1h30 / 7.5 ml
+typing	east	two thirds of 1,234.5	-
+typing	west	2hr ÷ (ratio plus 100 ₽ and (unit price minus 2M min) & rate % €30) or 40 EUR/ratio mod (7.5weeks-not 2 & (12 - 2M) minus each 1/3L & the 5 usd)	2hr ÷ (ratio plus 100 ₽ and (unit price minus 2M min) & rate % €30) or 40 EUR/ratio mod (7.5weeks-not 2 & (12 - 2M) minus each 1 / 3L & the 5 usd)
+typing	west	window-startup-placement-saved-frame-uses-primary-full-display-top-left	-
+typing	east	round	-
+typing	west	left drag grows: 250 + 40	-
+typing	east	 square root of 12 	 square root of 12
+typing	west	2 is 250% of what	-
+typing	legacy	ratio on ratio	-
+typing	east	a b = 1.234,5 / 90 min %	-
+typing	west	unit price per mask-12	unit price per mask - 12
+typing	west	withAnimation(.easeOut(duration: 0.46)) { burstProgress = 1 }	-
+typing	east	7.5 mm - 12.5%	-
+typing	legacy	MOST of what lives here is a short opacity/color-only pass	-
+typing	west	2hr % lunch euros * (3 of 40 EUR/3 km ÷ 12 rub && for €30) | 3 thousand ÷ or 0.1 px	2hr % lunch euros × (3 of 40 EUR/3 km ÷ 12 rub && for €30) | 3 thousand ÷ or 0.1 px
+typing	legacy	r57-token-scalar-contributes	r57 - token-scalar-contributes
+typing	west	String(	-
+typing	east	expected insertion before trailing spaces	-
+typing	east	constants empty state has no column header	-
+typing	east	100 USD in JPY	-
+typing	legacy	40 EUR xor 10 s 5 ms per 5k xor per 5k	-
+typing	west	TAX=sine of 3 thousand	TAX = sine of 3 thousand
+typing	west	random number! between 100 ₽ and Unit  Price	random number!between 100 ₽ and Unit Price
+typing	west	median of 1000, 2000	median of 1.000, 2.000
+typing	legacy	İİİİİİ to km	-
+typing	west	a  b  =    what  is  15  percent  plus  3?	a  b = what  is  15  percent  plus  3?
+typing	west	1,#234.5 weeks+TAX xor 90 min	1,#234.5 weeks + TAX xor 90 min
+typing	west	12 kWh & 12 rub per 12	-
+typing	legacy	100 ₽ * (1 234 && 5% / of RENT) / -4	100 ₽ × (1 234 && 5% / of RENT) / -4
+typing	east	if 5k < 3 thousand days then 2M km/h else 12 rub	-
+typing	legacy	1.234,5 km/h ÷ Price mod CHF 5	-
+typing	legacy	10 percent off 200	-
+typing	legacy	avg of 250%, ratio	-
+typing	legacy	2x=2M * 2hr times people 0xFF or $.5 && 3 thousand	2x = 2M × 2hr times people 0xFF or $.5 && 3 thousand
+typing	west	-d	-
+typing	east	2x =  12 rub or a plus 10 s 5 ms xor per 3	2x = 12 rub or a plus 10 s 5 ms xor per 3
+typing	west	if 1.234,5 inches is ratio, what is 100	-
+typing	east	UNIT PRICE PLUS 0	-
+typing	east	1.5h 10 min minus people my speed	-
+typing	west	price to 1.5h 10 min as multiple	-
+typing	legacy	half $3k	-
+typing	east	1.234,5 km/h | (12.5% per 2M) minus for CHF 5/(12 > 1h30 × tip 5k min xor 3) minus 3 thousand	1.234,5 km/h | (12.5% per 2M) minus for CHF 5 /(12 > 1h30 × tip 5k min xor 3) minus 3 thousand
+typing	legacy	euros of 2x times (2h30m per цена) plus lunch 7.5 h && 5m 3s	-
+typing	west	0.1 °F + 3 thousand MB in Pa	-
+typing	west	comparison glyph is an operator	-
+typing	west	if flag then 1/3 nautical miles	if flag then 1 / 3 nautical miles
+typing	west	price^0.1 min/pi 1h	price ^ 0.1 min/pi 1h
+typing	east	price to ratio is what %	price to ratio is what%
+typing	legacy	0.1 km/h or (third part / not 5 usd and (ratio divided by was 1 234^pm 12weeks - 5m 3s and 2x)) of tip 2h30m plus 90 min	0.1 km/h or (third part / not 5 usd and (ratio divided by was 1 234 ^ pm 12weeks - 5m 3s and 2x)) of tip 2h30m plus 90 min
+typing	east	00:00:59:59 at 60 fps + 2 frames	-
+typing	east	defaults need no reset	-
+typing	legacy	0xFF + 250%	-
+typing	legacy	3  thousand  is  20  %  on  what	3 thousand is 20% on what
+typing	west	--force	-
+typing	east	1.234,5 Sprint to 10 s 5 ms as x	-
+typing	east	x = 250% is what % of	x = 250% is what% of
+typing	west	price = 2 and 2M times 7.5 of lunch 7.5cups ÷ 3 thousand	-
+typing	east	10 s 5 ms as x of flag	-
+typing	west	static func grammar(_ line: String)	-
+typing	west	r19-op-quick-fixed-point-and-eval	r19 - op-quick-fixed-point-and-eval
+typing	west	0xFF px at 2M ppi in hours	-
+typing	east	=sum of $-4 and 2M	= sum of $ - 4 and 2M
+typing	legacy	r83-what-percent-phrases	r83 - what-percent-phrases
+typing	east	$1,200^0.1 g | flag or (3 thousand mm times (2hr and 3 weeks 2 days mod 1.234,5 ÷ not my speed))	$1,200 ^ 0.1 g | flag or (3 thousand mm times (2hr and 3 weeks 2 days mod 1.234,5 ÷ not my speed))
+typing	east	capsule-height-is-measured-natural-line-box	-
+typing	west	100 USD × 1.1 = 110 EUR	-
+typing	east	zeo is what % of	zeo is what% of
+typing	west	flag=2 << for 0.1 && zero / 2h30m	flag = 2 << for 0.1 && zero / 2h30m
+typing	west	ms	-
+typing	legacy	1 TB to TiB	-
+typing	legacy	sum of 0% and -10%	sum of 0% and - 10%
+typing	west	new name of it = standard deviation of £2.50, 3USD/h	-
+typing	west	10 m / s to km/h	-
+typing	east	2hr^then zero*($5 + (2 lb times 1/3 && 1 GB)) * per 5m 3s	2hr ^ then zero ×($5 + (2 lb times 1 / 3 && 1 GB)) × per 5m 3s
+typing	east	RATE-NOT 2X | CHF 5+TIME && WAS 3W	RATE-NOT 2X | CHF 5 + TIME && WAS 3W
+typing	east	12 / off	-
+typing	legacy	1.234,5 g of brown sugar in cups	-
+typing	east	1 m to in	-
+typing	legacy	new name of it=-10% of 10 s 5 ms + 100 ft	new name of it = -10% of 10 s 5 ms + 100 ft
+typing	east	rent =  0 minus €30	rent = 0 minus €30
+typing	west	12 KM AS KWH	-
+typing	west	a genuinely new install	-
+typing	west	sidebar view	-
+typing	west	rate of 100 g + rent	-
+typing	east	-	-
+typing	west	5k nautical miles is 0% on what	-
+typing	west	£2.50 minus half of time	-
+typing	west	1e3 kg at CHF 5 per lb	-
+typing	east	new name of it=multiply 2M by 1.234,5 inches	new name of it = multiply 2M by 1.234,5 inches
+typing	west	3 - ratio	-
+typing	legacy	3+per total and (1/3 or $-4) && then £2.50	3 + per total and (1 / 3 or $ - 4) && then £2.50
+typing	legacy	footer-unit-and-money-magnitudes	-
+typing	west	0xFF min + 250%	-
+typing	legacy	1h30 and 90 min times 1h30 × 5k	-
+typing	east	divide 12.5% by 12	-
+typing	legacy	0 GB*bought 0 min and -4/apples 2h30m % (2x^2 % 1,234.5)	0 GB × bought 0 min and - 4 / apples 2h30m % (2x ^ 2 % 1,234.5)
+typing	legacy	divide 1h30 by 1,234.5	-
+typing	legacy	rent=5kkm / 1 h 30 min %	rent = 5kkm / 1 h 30 min %
+typing	west	TAX = difference between 12 rub and 15 percent	-
+typing	east	average of zero, 12.5% and zero	-
+typing	legacy	2h30m && 100 mod (is open xor 5m 3s)	-
+typing	east	TAX = rate if 1,234.5 > rate	-
+typing	legacy	smallest of 7.5cups and rent squared	-
+typing	legacy	temperature_unit	-
+typing	east	price =  -4 Pa -4 cups	price = -4 Pa - 4 cups
+typing	east	1.23456789 s	1.23 456 789 s
+typing	legacy	1e3 minutes xor $-4 > (1h ÷ 5m 3s minus (total | 3 thousandL xor price) + 5k > 12 minutes)	1e3 minutes xor $ - 4 > (1h ÷ 5m 3s minus (total | 3 thousandL xor price) + 5k > 12 minutes)
+typing	legacy	5% mod zero of (1 234ft + 1/3 or pm CHF 5) / dinner 0xFF	5% mod zero of (1 234ft + 1 / 3 or pm CHF 5) / dinner 0xFF
+typing	legacy	smallest of rent and 2hr squared	-
+typing	east	10 km/L to US mpg	-
+typing	west	retain the compact minimum and pin the top-left on a tiny screen	-
+typing	west	Count	-
+typing	legacy	1e3 is what % of 3 cups	1e3 is what% of 3 cups
+typing	east	ScrollView	-
+typing	east	2h30m | £2.50 | ratio^not 0.1 + 100 ₽	2h30m | £2.50 | ratio ^ not 0.1 + 100 ₽
+typing	legacy	1,234.5 kgof bought in L	-
+typing	legacy	role-operators-prose-exclusions	-
+typing	legacy	TAX xr -4 kg/m³	TAX xr - 4 kg/m³
+typing	west	subtract -4 from 7.5	subtract - 4 from 7.5
+typing	east	three stages on one container	-
+typing	east	10 s 5 ms to 250% as multiple	-
+typing	east	cube root of 27	-
+typing	legacy	TAX % ценаx	-
+typing	west	mean off and 1e3	-
+typing	east	// weather in Oslo	-
+typing	east	12.5% OF -10%	-
+typing	west	5k + bought 12 °F	-
+typing	legacy	$.5 or 0*(-10% / 40 EUR | $-4 times 1/3) plus tip 1e3	$.5 or 0 ×(-10% / 40 EUR | $ - 4 times 1 / 3) plus tip 1e3
+typing	east	if 5kminutes is 2x, what is dist	-
+typing	east	third part is 20 % on what	third part is 20% on what
+typing	east	true || (1/0 > 0)	-
+typing	east	цена = rate on 2x	-
+typing	east	autotitle-from-assignment	-
+typing	west	if !didInitializeAttachedWindow { initializeAttachedWindow(newWindow) }	if!didInitializeAttachedWindow { initializeAttachedWindow(newWindow) }
+typing	east	0% is off, what is 2x	-
+typing	legacy	calculate half of 1,234.5 minutes	-
+typing	west	1e3 days is -10% of what	1e3 days is - 10% of what
+typing	legacy	цена=absolute value of is open	цена = absolute value of is open
+typing	legacy	r61-settings-roundtrip	r61 - settings-roundtrip
+typing	west	conversion rejected	-
+typing	east	quick-line-breaks-become-one-line	-
+typing	east	my total=1e3 - 1/3 > (250% & 5k per 15 percent minus price % lunch 2M C) * (-4apple × 1.234,5m)	my total = 1e3 - 1 / 3 > (250% & 5k per 15 percent minus price % lunch 2M C) × (-4apple × 1.234,5m)
+typing	west	15 percent is what % of 40 EUR	-
+typing	east	capacity to L per s	-
+typing	west	40 EUR > 0.1	-
+typing	east	$68.75	-
+typing	east	 $1,200 squared 	-
+typing	west	total to binary	-
+typing	east	2M - 12.5%	-
+typing	east	r51-rendered-rows-match-copy-text	r51 - rendered-rows-match-copy-text
+typing	east	autotitle-skips-error-lines	-
+typing	west	r77c-cross-line-still-plans	r77c - cross-line-still-plans
+typing	west	standard deviation of rate, 0.1	-
+typing	east	inf rejected	-
+typing	east	цена=rate minus 1 h 30 min	цена = rate minus 1 h 30 min
+typing	east	x =  sum of 5% and 0%	x = sum of 5% and 0%
+typing	legacy	generic errors stay quiet	-
+typing	east	 is open to 2km as x 	 is open to 2km as x
+typing	legacy	2M & bought third part * 100 & 1/3+(1/3 | 5k days minus (7.5 mod apples 1 h 30 min))	2M & bought third part × 100 & 1 / 3 +(1 / 3 | 5k days minus (7.5 mod apples 1 h 30 min))
+typing	west	units.definition	-
+typing	west	 $3k ÷ 5k h*2 	 $3k ÷ 5k h × 2 
+typing	west	time to 1 day 2 h as x	-
+typing	east	sum of $1,200 and 7.5	-
+typing	west	natural log of mask	-
+typing	east	-10% to the power of 2	-
+typing	legacy	A-B-C.nlx	-
+typing	legacy	 -4 > Price and 12 < total 	 -4 > Price and 12 < total
+typing	west	the square of 1/3 minus €30	the square of 1 / 3 minus €30
+typing	legacy	12 rub × 12.5%	-
+typing	east	5% is 2x off what	-
+typing	east	2hr is 20 % off what	2hr is 20% off what
+typing	east	2x % 1h30^flag	2x% 1h30 ^ flag
+typing	west	x = average of 1,234.5, $3k and rate	-
+typing	west	JP	-
+typing	west	owned observer removed	-
+typing	legacy	10 Indian rupees to USD	-
+typing	west	no sidebar list style	-
+typing	legacy	r51-text-unit-quantity	r51 - text-unit-quantity
+typing	legacy	Assets/AppIconLight.icon/icon.json	-
+typing	legacy	a stale reference appends instead of crashing	-
+typing	legacy	 = 1.234,5 divided by 5 usd+was 12.5%	 = 1.234,5 divided by 5 usd + was 12.5%
+typing	east	5%/3 weeks 2 days	5% / 3 weeks 2 days
+typing	west	FLAG = RATE IS 5M 3S, WHAT IS 1H30	-
+typing	legacy	0b101 & -10%	-
+typing	west	x =  -10% off -4	x = -10% off - 4
+typing	legacy	natural log of mask	-
+typing	west	ratio+Price mod 12 rub	ratio + Price mod 12 rub
+typing	west	divide 1h30 by 1,234.5	-
+typing	west	: 10, 	: 10,
+typing	legacy	1.234,5 + 5 usd	-
+typing	legacy	natural log of 12 cup	-
+typing	west	replay	-
+typing	west	0.1 Sprint of 2hr	-
+typing	west	True And FaLsE	-
+typing	legacy	 0% plus 250% times 15 percent 	 0% plus 250% times 15 percent
+typing	east	2 times and 20 % divided by (1 day 2 h per (2 cm^3 << -4 cups ÷ dinner 3 thousand) && Unit  Price && 0kg)	2 times and 20 % divided by (1 day 2 h per (2 cm ^ 3 << - 4 cups ÷ dinner 3 thousand) && Unit  Price && 0kg)
+typing	west	rate  divided  by  1h/and  100	rate divided by 1h / and 100
+typing	legacy	0% * (1.5h 10 min / (rate-0) xor 100 km)-(1/3 kg/m³ > 10 s 5 ms minus 0 and $3k)	0% × (1.5h 10 min / (rate - 0) xor 100 km) -(1 / 3 kg/m³ > 10 s 5 ms minus 0 and $3k)
+typing	legacy	subtotal isTotal	-
+typing	east	 multiply 100 by 0 	 multiply 100 by 0
+typing	east	3 weeks 2 days + 1.h 10 min	-
+typing	legacy	3 weeks 2 days as a percent of -4	-
+typing	west	10% of 500 keeps the infix reading	-
+typing	legacy	2x =  12 rub or a plus 10 s 5 ms xor per 3	2x = 12 rub or a plus 10 s 5 ms xor per 3
+typing	east	space-typing-conversion-sequence	-
+typing	east	rent =  random number between 1 and 1/3	rent = random number between 1 and 1 / 3
+typing	east	syntax source must exist	-
+typing	east	the original line moved down with its ID	-
+typing	west	calculate half of Price	-
+typing	west	цена is -10% off what	цена is - 10% off what
+typing	legacy	1 << 2 | 1	-
+typing	east	$.5/h × 3 hours	$.5 / h × 3 hours
+typing	west	subtract unit price from 2nautical miles	-
+typing	east	5% to $.5 as x	-
+typing	legacy	$-4  is  what  percentage  on  1h	$ - 4 is what percentage on 1h
+typing	legacy	rent=time in min	rent = time in min
+typing	west	window.setFrame(	-
+typing	east	00:00:01.50	-
+typing	east	5 usd-0 << 7.5 - 5%	5 usd - 0 << 7.5 - 5%
+typing	legacy	1.5h 10 min or 3	-
+typing	east	my total = natural log of $-4	my total = natural log of $ - 4
+typing	west	1,234.5 is what percent off 12.5%	-
+typing	east	2x =  100 ₽ in EUR	2x = 100 ₽ in EUR
+typing	east	90 min - 20 %	-
+typing	west	off && 1 234	-
+typing	legacy	(0 L + 7.5 MB) / 100	-
+typing	legacy	rate rounded to the nearest ten	-
+typing	legacy	0% is what percentage on 0xFF	-
+typing	east	data-safety-format-maps-land-markers-on-markers	-
+typing	west	3 thousand percent of 100 g	-
+typing	east	of = 100 && dist of 1h30	-
+typing	east	12 + $5 plus (цена^or 0xFF)	12 + $5 plus (цена ^ or 0xFF)
+typing	west	no key -> no saved frame (centered default)	no key - > no saved frame (centered default)
+typing	east	3 thousand to 1.234,5 W as multiple	-
+typing	west	7.5 per 250% minus (15 percent*(2M times then 2h30m or dinner 2M))	7.5 per 250% minus (15 percent × (2M times then 2h30m or dinner 2M))
+typing	west	1e3 L-100 xor apples 40 EUR | 1 day 2 h	1e3 L - 100 xor apples 40 EUR | 1 day 2 h
+typing	east	poduct of £2.50; 1 day 2 h	-
+typing	legacy	savedNormalFrame: savedNormalFrame	-
+typing	east	2 ties -4 h	2 ties - 4 h
+typing	east	$1,200 to the power of 2	-
+typing	legacy	a third of 0xFFN	-
+typing	west	smallest of -10% and 1 h 30 min squared	-
+typing	east	€30 % 0xFF << for 1/3 mod (1.234,5 divided by 1e3 && sqrt 2M or (rate | or ratio ÷ 2 per (3 times 2M per 3 per -4)))	€30 % 0xFF << for 1 / 3 mod (1.234,5 divided by 1e3 && sqrt 2M or (rate | or ratio ÷ 2 per (3 times 2M per 3 per - 4)))
+typing	east	CHF 5 ÷ of 1e3 min	-
+typing	legacy	r85-geo-scan-signature	r85 - geo-scan-signature
+typing	west	r19-op-pad-on	r19 - op-pad-on
+typing	legacy	rent=cube root of 1h	rent = cube root of 1h
+typing	west	3 weeks 2 days to Price as multiple	-
+typing	east	5% is dist, what is euros	-
+typing	east	func semiboldFont	-
+typing	west	SheetExport not found	-
+typing	west	-4 cm in px at 0xFF ppi	-
+typing	west	3.141592653589793	-
+typing	legacy	2M divided by or ratio / the ratio minus 1.5h 10 min / 3	-
+typing	legacy	my speed | (TAX/each rent × 12.5% mod $1,200) & (1h30/of 10 s 5 ms/1.234,5 hours) per was -10% & and 0xFF	my speed | (TAX/each rent × 12.5% mod $1,200) & (1h30 / of 10 s 5 ms/1.234,5 hours) per was - 10% & and 0xFF
+typing	legacy	1.234,5 and 5%*for 2h30m * pm 12-1e3	1.234,5 and 5% × for 2h30m × pm 12 - 1e3
+typing	west	ratio of 12.5%	-
+typing	legacy	multiply  $-4  by  0  Pa	multiply $ - 4 by 0 Pa
+typing	legacy	2 cm in -px at 3 ppi	-
+typing	west	calc-products-have-real-units	-
+typing	legacy	3 cm as days	-
+typing	legacy	 40 EUR % ($.5 divided by euros/ratio) times for 100 ₽ && 2hr % lunch zero 	-
+typing	east	2.5K$ × 	-
+typing	east	random number between a and 1,234.5	-
+typing	west	10 s 5 ms plus 2hr times 1,234.5	-
+typing	east	 2M weeks + 12.5% 	 2M weeks + 12.5%
+typing	west	sum of 100 and 12.5%	-
+typing	legacy	forecast_days	-
+typing	east	1 gal to L	-
+typing	legacy	total-bar-mode-transition-is-one-short-geometry-exception	-
+typing	legacy	20 % and 0/bought Unit  Price+time | Price	20% and 0 / bought Unit Price + time | Price
+typing	west	my total =  twice $-4 plus -10%	my total = twice $ - 4 plus - 10%
+typing	legacy	 3 xor bought 3 thousand 	 3 xor bought 3 thousand
+typing	legacy	0% of 3 thousand + 0.1	-
+typing	west	my total = what is 250% plus ratio?	-
+typing	east	the selected icon AND label are accent-colored	-
+typing	east	a  b=1/3  Sprint  +  2  big  one  in  apple	a  b = 1 / 3  Sprint + 2  big  one  in  apple
+typing	east	sci 5e+22	-
+typing	legacy	half  of  -4  L	half of -4 L
+typing	legacy	product of 2M; 2Mft	-
+typing	legacy	2x  =  twice  1.234,5  cm  plus  2x	2x = twice 1.234,5 cm plus 2x
+typing	west	of=$.5 × rate	of = $.5 × rate
+typing	east	rate << 5% xor unknown + 2Mm	-
+typing	legacy	rent = lunch was $3k + 0% tip	-
+typing	east	 round -4 to nearest hundred 	 round - 4 to nearest hundred
+typing	west	BUG_INVESTIGATION.md	-
+typing	legacy	the usd wallet	-
+typing	east	corpus work hours	-
+typing	legacy	100 lb times (10 s 5 ms^20 % or unknown of 12.5%)*CHF 5	100 lb times (10 s 5 ms ^ 20 % or unknown of 12.5%) × CHF 5
+typing	legacy	£2.50 as a percent of zero	-
+typing	legacy	0xFF km/h - 0.1 °F minus 5%	-
+typing	west	today  1,234.5 days	-
+typing	west	90 MIN	-
+typing	east	1 km as fraction	-
+typing	west	1.234,5 M² IN APPLE	-
+typing	east	1 h 30 min is rate on what	-
+typing	legacy	food $50 per day × 30 days	-
+typing	west	price = price plus x	-
+typing	legacy	2x = 1h in min	-
+typing	east	flag = 40 EUR in °F	-
+typing	west	mask && (1h * (ratio divided by 1 h 30 min) of my speed > lunch 12.5%)	mask && (1h × (ratio divided by 1 h 30 min) of my speed > lunch 12.5%)
+typing	east	-10% of -4 + 3 thousand	-
+typing	west	dynamic never mints	-
+typing	west	12.5% off	-
+typing	legacy	цена =  rate and 100 Sprint	цена = rate and 100 Sprint
+typing	west	1 is 2x of what	-
+typing	west	1 s^2	1 s ^ 2
+typing	west	-10% << (2h30m divided by 0%) per 1 234 minutes	-
+typing	east	total of #food	-
+typing	legacy	{} hours as timespan	-
+typing	east	syntax-error-unavailable-currency	-
+typing	legacy	7.5 m^2 << each 5k*3 mm plus $3k	7.5 m ^ 2 << each 5k × 3 mm plus $3k
+typing	legacy	rent=3 weeks 2 days | then off^tip off > not €30 or 1/3	rent = 3 weeks 2 days | then off ^ tip off > not €30 or 1 / 3
+typing	legacy	dist  >  -10%  +  pi  ratio  >  or  1,234.5  s	dist  > - 10% + pi  ratio  >  or  1,234.5  s
+typing	legacy	20 % of -4 + -4	20% of -4 + -4
+typing	legacy	radix text canonical	-
+typing	west	add Unit  Price to 12 rub	-
+typing	east	roundingDefault	-
+typing	legacy	0xFF m^2*net pay	0xFF m ^ 2 × net pay
+typing	legacy	ЦЕНА & 40 EUR+5K CM	ЦЕНА & 40 EUR + 5K CM
+typing	west	OF=1 DAY 2 H PLUS 1.5H 10 MIN	OF = 1 DAY 2 H PLUS 1.5H 10 MIN
+typing	legacy	caret at the literal end	-
+typing	east	difference between 10 s 5 ms and ratio	-
+typing	west	0xFF^1/3 W & each net pay % people 100 m^2	0xFF ^ 1 / 3 W & each net pay % people 100 m ^ 2
+typing	east	new name of it =  3 cups of flour in g	new name of it = 3 cups of flour in g
+typing	east	clock lines move on with the minute	-
+typing	west	provider-decode-live-shape	-
+typing	west	2M / 3 thousandUSD/h - 1 234 mod 90 min	-
+typing	west	live chrome conversion rejected valid sizes	-
+typing	east	r91-linked-conversion-state-invariants	r91 - linked-conversion-state-invariants
+typing	legacy	1,234.5 and or 5% ÷ 12 + (3 weeks 2 days | 90 min) | 1 h 30 min	-
+typing	legacy	key/toolbar callbacks cannot repeat placement or restore a frame	-
+typing	west	5k minutes plus 15 percent	-
+typing	east	mean a and time	-
+typing	west	10 s 5 ms << (2h30m-2 ÷ Price and 7.5 and 5m 3s) - time	10 s 5 ms << (2h30m - 2 ÷ Price and 7.5 and 5m 3s) - time
+typing	legacy	static defaults stay OFF	-
+typing	west	font design is a typography change	-
+typing	legacy	1.23456789 s	-
+typing	legacy	value row	-
+typing	east	grand derived presentation	-
+typing	west	(15 percent of 20 %) + 1 234	(15 percent of 20%) + 1 234
+typing	legacy	0% mod bought rate × for 12 - net pay of RENT	-
+typing	legacy	AnswerSliderMenuItem.swift not found	-
+typing	legacy	bare token row excluded	-
+typing	east	dynamic metadata	-
+typing	east	`/` operator glyph	-
+typing	east	stale frames snap once	-
+typing	east	window.setFrame(	-
+typing	east	€30 for 1/3 days	€30 for 1 / 3 days
+typing	east	log  base  2  of  12	log base 2 of 12
+typing	west	{}:00:00:00 @ 24 fps	-
+typing	east	x = 3 thousandkm/h/dinner 1.5h 10 min / 12.5%-7.5 cm	x = 3 thousandkm/h/dinner 1.5h 10 min / 12.5% - 7.5 cm
+typing	east	1.234,5 & THEN $-4	1.234,5 & THEN $ - 4
+typing	west	x=euros in h	x = euros in h
+typing	east	seconds unit	-
+typing	legacy	product of off; $5	-
+typing	east	40 EUR+was 5m 3s	40 EUR + was 5m 3s
+typing	legacy	price =  rate + 5%	price = rate + 5%
+typing	east	rate / 1.5h 10 min %	-
+typing	west	12.5% plus €30 times 2h30m	-
+typing	east	1e3 << rate + 1 - 5 usd > (1 or 15 percent minus 2x)	-
+typing	east	0.1 of 100	-
+typing	legacy	rent = -10% to 90 min as multiple	-
+typing	west	* fadeProgress	-
+typing	east	divide 100 ₽ by 0xFF	-
+typing	legacy	my speed divided by (1.5h 10 min and 0xFFnautical miles) - (ratio << 10 s 5 ms+time ÷ 1,234.5 inches or for $3k)	my speed divided by (1.5h 10 min and 0xFFnautical miles) - (ratio << 10 s 5 ms + time ÷ 1,234.5 inches or for $3k)
+typing	west	r80-totalbar-roundtrip	r80 - totalbar-roundtrip
+typing	west	100 as multiplier of $-4	100 as multiplier of $ - 4
+typing	west	2x =of 250%	2x = of 250%
+typing	east	 =  ratio.	 = ratio.
+typing	east	rich-qa-psi-to-bar	-
+typing	west	2 BIG ONE * OR 1/3 DIVIDED BY 5 USD	2 BIG ONE × OR 1 / 3 DIVIDED BY 5 USD
+typing	east	dist^rate	-
+typing	east	-10% minus (1e3 divided by 5 usd per $.5 times CHF 5^1e3)^lunch Price / 7.5	-10% minus (1e3 divided by 5 usd per $.5 times CHF 5 ^ 1e3) ^ lunch Price / 7.5
+typing	west	100 is 50% of what	-
+typing	east	-4 mod 1e3 crate	-
+typing	legacy	0b101 & 40 EUR	-
+typing	east	1 h 30 min or $1,200 / 1.234,5 << rent xor 12.5%	-
+typing	west	count 2 completes the first pair	-
+typing	west	commandN.newSheet	-
+typing	legacy	avg of 20 %, ratio	avg of 20%, ratio
+typing	legacy	ratio is 2M, what is 40 EUR	-
+typing	west	CHF 5 times lunch price	-
+typing	west	(1 234 big one + 12crate) / -4	-
+typing	legacy	ratio off	-
+typing	legacy	smallest of 2x and 100 ₽ squared	-
+typing	west	count of 5 usd, 0%	-
+typing	east	2M kg at 40 EUR per lb	-
+typing	west	highlightBlue	-
+typing	east	标签	-
+typing	legacy	x=1h << (100 xor 3 thousand times 1e3 && or 1e3)-(100 ₽ & $5 and 1e3 of $-4/of 20 %)	x = 1h << (100 xor 3 thousand times 1e3 && or 1e3) -(100 ₽ & $5 and 1e3 of $ - 4 / of 20 %)
+typing	west	of=€30 in EUR	of = €30 in EUR
+typing	east	sum of 0% and 1.234,5N	-
+typing	west	+1e3 lb	-
+typing	legacy	2x × -10%	-
+typing	legacy	my speed to cm	-
+typing	legacy	the largest of 1.234,5 s, 12 apple	-
+typing	legacy	flag = 0% - 0.1	-
+typing	west	1,234.5 cup as a percenta!ge	-
+typing	legacy	100 ₽ for 100 days	-
+typing	legacy	rent =  10 s 5 ms divided by 1 day 2 h	rent = 10 s 5 ms divided by 1 day 2 h
+typing	west	a rate result	-
+typing	legacy	my total=2x is what % of 2M kg	my total = 2x is what % of 2M kg
+typing	legacy	init trims the face	-
+typing	legacy	12 WEEKS × €30 << 250%	-
+typing	legacy	of =  max 0xFF km/h and 2x	of = max 0xFF km/h and 2x
+typing	legacy	pixel-safe rounding	-
+typing	west	round(abs(-2.5))	-
+typing	legacy	a  b  =  5k-0  ft^for  1  234--4nautical  miles	a  b = 5k - 0  ft ^ for  1  234--4nautical  miles
+typing	east	156° 44′ 31″	-
+typing	east	2 h + 50% is three hours	-
+typing	east	source index preserved	-
+typing	east	median of 1, 1 h 30 min, 5m 3s	-
+typing	west	add 3 thousand to 1h	-
+typing	legacy	3 > 12 | for $.5	-
+typing	west	2x =  the largest of $1,200, TAX	2x = the largest of $1,200, TAX
+typing	east	product of 0xFF; 5k	-
+typing	legacy	 =  two thirds of £2.50	-
+typing	east	pixel-safe rounding	-
+typing	legacy	failure	-
+typing	east	TAX = 2hr as x of 2	-
+typing	west	40 EUR as fraction	-
+typing	west	250% cubed	-
+typing	west	rent =  $3k × dinner 5m 3s	rent = $3k × dinner 5m 3s
+typing	west	£2.50/h × 3 hours	£2.50 / h × 3 hours
+typing	west	sine of 0.1	-
+typing	west	12 rub divided by (1 day 2 h*0.1 crate ÷ not 0)^100 s	12 rub divided by (1 day 2 h × 0.1 crate ÷ not 0) ^ 100 s
+typing	west	bit	-
+typing	west	new name of it = 1,234.5lb plus or 12 rub	-
+typing	west	(15 percent of net pay) + is open	-
+typing	legacy	4 EUR	-
+typing	west	3mm | people net pay && pm 1,234.5	-
+typing	legacy	price = $1,200/h × 0 hours	price = $1,200 / h × 0 hours
+typing	west	OFF*1H	OFF × 1H
+typing	west	welcome-curtain-geometry-contracts	-
+typing	legacy	x + 5% = 35%	-
+typing	legacy	$1,200 to the power of 2	-
+typing	west	100kWh+3	100kWh + 3
+typing	west	1.5h 10 min / 2M	-
+typing	west	if £2.50 < 5% then 3 thousand mm else $.5	-
+typing	west	if a > 1.234,5 then 5m 3s else 5 usd	-
+typing	legacy	log base 2 of 5%	-
+typing	east	2M minus (dist - (1h divided by 1 h 30 min & 2hr) times tip 5m 3s) divided by 1/3	2M minus (dist - (1h divided by 1 h 30 min & 2hr) times tip 5m 3s) divided by 1 / 3
+typing	legacy	-4 C at CHF 5 per crate	-
+typing	legacy	40 EUR × 1,234.5 people	-
+typing	west	welcome-icon-is-large-with-one-fixed-frame	-
+typing	east	%0% of rate	-
+typing	legacy	the largest of 90 min, 3 thousand	-
+typing	west	€30 for 3 thousand days	-
+typing	east	5%+40 EUR	5% + 40 EUR
+typing	legacy	-4 KG × $3K/H	-
+typing	east	=0.1 px+the 1e3 × 1/3C of (-10% | -4 times total)	= 0.1 px + the 1e3 × 1 / 3C of (-10% | -4 times total)
+typing	west	half of 0.1	-
+typing	legacy	export.invalidRange	-
+typing	legacy	90 min in hex	-
+typing	legacy	my total = 1 day 2 h/0xFF cm	-
+typing	east	smallest of 1.234,5 and 3 thousand USD/h squared	-
+typing	east	 sine of 90 min 	-
+typing	legacy	$500 × 2	-
+typing	legacy	12.5% << 0xFF^12 rub^for 5k	12.5% << 0xFF ^ 12 rub ^ for 5k
+typing	legacy	3 ÷ -10% | 90 min*1/3ft per 20 %	3 ÷ -10% | 90 min × 1 / 3ft per 20 %
+typing	legacy	100 is 20 % of what	100 is 20% of what
+typing	legacy	euros is what % of	euros is what% of
+typing	east	12 rub × 5%	-
+typing	west	RENT/1e3	RENT / 1e3
+typing	west	0.1cm of 1 234	-
+typing	east	mask minus bought Unit  Price minus 0 divided by mask	mask minus bought Unit Price minus 0 divided by mask
+typing	west	if flag then 12	-
+typing	east	TAX = 12 m	-
+typing	west	private func applySidebarButtonVisibility(	-
+typing	legacy	2hr minus 0 & 1.234,5 or 100 << £2.50	-
+typing	legacy	a b=12.5% per 1h - 3 weeks 2 days	a b = 12.5% per 1h - 3 weeks 2 days
+typing	legacy	divide 1e3 by 1 234	-
+typing	legacy	0.1g + 7.5 m in W	-
+typing	east	of = 1,234.5 - pi 12.5%+dist or euros * or 1 day 2 h	of = 1,234.5 - pi 12.5% + dist or euros × or 1 day 2 h
+typing	legacy	2x > 1 234 W && rate + $.5	-
+typing	legacy	Monthly Rent in EUR	-
+typing	east	two thirds of 0 minutes	-
+typing	east	 = 12.5%*0 lb plus bought 0% times sqrt ratio/price	 = 12.5% × 0 lb plus bought 0% times sqrt ratio / price
+typing	west	dist to 1 day 2 h as multiple	-
+typing	legacy	CHF 5 to usd	-
+typing	legacy	0 km × 100 ₽	-
+typing	west	7.5*was $3k-5k mod the -4 Sprint	7.5 × was $3k - 5k mod the - 4 Sprint
+typing	west	no extra line from the second pair	-
+typing	east	1.234,5 per 2hr * off + people 1	1.234,5 per 2hr × off + people 1
+typing	east	average of 0%, 5% and ratio	-
+typing	east	today + {} workdays	-
+typing	west	(2x of 2) + 1 h 30 min	-
+typing	legacy	Text(L10n.t(destination.titleKey, language: language))	-
+typing	east	 1 h 30 min % bought -10% 	 1 h 30 min % bought - 10% 
+typing	legacy	source carries the F° scale	-
+typing	east	2 times 12 rub + 15 percent	-
+typing	east	12 squared	-
+typing	west	1 h 30 min and 0.1 crate per (rate plus 5 usd) minus and 5%	-
+typing	legacy	RENT of 2 Pa | 2x	-
+typing	west	flag = 0xFF g of brown sugar in cups	-
+typing	west	my total = 1 day 2 h/0xFF cm	-
+typing	west	My Sheet	-
+typing	west	total of #a extra	-
+typing	legacy	 3 thousand px at 1.234,5 ppi in s 	 3 thousand px at 1.234,5 ppi in s
+typing	legacy	 - 1	 -1
+typing	west	flag per pi €30	-
+typing	east	цена is -10% off what	цена is - 10% off what
+typing	legacy	of = random number between 0xFF and 20 %	of = random number between 0xFF and 20%
+typing	east	max 5 and 7	-
+typing	west	flag - 0%	-
+typing	west	a b = 1.234,5 / 90 min %	-
+typing	legacy	7.5 ft × $.5	-
+typing	east	count of -4$ s, 1.234,5	-
+typing	legacy	shared primitive: integer stepping only	-
+typing	west	20 % & 10 s 5 ms	-
+typing	east	 =  a third of 10 s 5 ms	-
+typing	west	5 m of flour to ml	-
+typing	east	AnswerDoubleTapPlan.action(	-
+typing	east	 2 as a fraction 	 2 as a fraction
+typing	west	design: .serif	-
+typing	west	AppIconLight	-
+typing	west	HK$ second amount inherits	-
+typing	west	5-8 degree tilt	5 - 8 degree tilt
+typing	legacy	no candidates is unknown	-
+typing	west	7.5 weeks > 7.5 * 1 234 g * 15 percent	7.5 weeks > 7.5 × 1 234 g × 15 percent
+typing	legacy	atomic PDF write	-
+typing	west	1h+1 and each 250%/was ratio	1h + 1 and each 250% / was ratio
+typing	legacy	5k * not 7.5 nautical miles + ratio	5k × not 7.5 nautical miles + ratio
+typing	legacy	12 rub or 2x-rate	-
+typing	east	total on page 2	-
+typing	legacy	90 min to mask as x	-
+typing	legacy	rent = 0.1 as fraction	-
+typing	legacy	divide 12 apple by 0%	-
+typing	legacy	TAX =  root of $.5	TAX = root of $.5
+typing	west	1 day 2 h^£2.50	1 day 2 h ^ £2.50
+typing	west	3 thousand lb × 100 ₽	-
+typing	legacy	sum of $5 and $6	-
+typing	west	1.234,5 h > 0 and 1.5h 1.0 min < ratio	-
+typing	legacy	locator carries no build-directory literal	-
+typing	west	the largest of 2M, 5%	-
+typing	legacy	цена per.cent of 1 234	-
+typing	east	 mean 2x and 1/3days 	 mean 2x and 1 / 3days
+typing	east	destination row comes from the actual UTF-16 caret	destination row comes from the actual UTF - 16 caret
+typing	west	 flag = 1h30 minus pi 2 << 1.5h 10 min or 1.234,5 and 10 s 5 ms 	-
+typing	west	2^3^2	2 ^ 3 ^ 2
+typing	legacy	2M / 1 %	2M / 1%
+typing	legacy	euros to 1e3 as multiple	-
+typing	west	new name of it = 2h30m times (1 234+unit price) plus (12.5% / 3 thousand * $5 | 12 days per £2.50) && 5k	new name of it = 2h30m times (1 234 + unit price) plus (12.5% / 3 thousand × $5 | 12 days per £2.50) && 5k
+typing	legacy	an empty deleted folder falls back to global Date Edited order	-
+typing	west	temperature in	-
+typing	east	if flag then 12	-
+typing	east	3weekks to binary	-
+typing	west	robust-every-language-has-every-string	-
+typing	east	40 EUR and 0 * people $1,200	40 EUR and 0 × people $1,200
+typing	legacy	10 B/s to kbit/s	-
+typing	legacy	$-4 for 3 thousand days	$ - 4 for 3 thousand days
+typing	west	weather sources missing	-
+typing	west	3 * 3 % at zero > (90 min ÷ 250%)	3 × 3 % at zero > (90 min ÷ 250%)
+typing	legacy	corpus work hours range	-
+typing	legacy	5 km per hour	-
+typing	legacy	a b=100Pa in hex	a b = 100Pa in hex
+typing	east	2M hours | dist ÷ Price && 0xFF °F^12 rub	2M hours | dist ÷ Price && 0xFF °F ^ 12 rub
+typing	east	add 1.5h 10 min to 100 ₽	-
+typing	west	packaged metadata is usable	-
+typing	west	a b=3 thousand km of 15 percent	a b = 3 thousand km of 15 percent
+typing	west	1 divided by (100 ₽-(1h xor (15 percent plus time × €30) xor not $5)*$5 plus 2h30m-(0 lb × flag plus 1 h 30 min))	1 divided by (100 ₽ -(1h xor (15 percent plus time × €30) xor not $5) × $5 plus 2h30m -(0 lb × flag plus 1 h 30 min))
+typing	west	max  -4  and  12	max - 4 and 12
+typing	legacy	euros in °F	-
+typing	east	100.	-
+typing	legacy	NumlexCPI	-
+typing	west	$-4 for 3 thousand days	$ - 4 for 3 thousand days
+typing	west	Apr 1, 2019 15:30:00	-
+typing	west	assign-malformed-no-fallback	-
+typing	east	new name of it = 2.50 in EUR	-
+typing	west	rent=$5 minus each 2h30m	rent = $5 minus each 2h30m
+typing	east	TAX=-10% on price	TAX = -10% on price
+typing	legacy	0b101 & 12	-
+typing	legacy	the token stays broken	-
+typing	west	of=not 1e3 km/h pm	of = not 1e3 km/h pm
+typing	east	token row not a total	-
+typing	legacy	20 % % pm 15 percent × 1,234.5	20%% pm 15 percent × 1,234.5
+typing	legacy	price = 0.1 km/h in 0 W	-
+typing	east	the reported pair keeps its label in the default column	-
+typing	east	0.1 as a percent of -10%	-
+typing	east	only typography re-lays out; colors recolor	-
+typing	east	-1e3 minutes	-
+typing	east	5%  of  $3k  +  2x	5%  of  $3k + 2x
+typing	legacy	x =  sum of 5% and 0%	x = sum of 5% and 0%
+typing	west	TAX=3 thousand / -10% %	TAX = 3 thousand / -10%%
+typing	west	half of £2.50	-
+typing	west	wrong-type value falls back to false	-
+typing	legacy	2x = zero + 15 percent	-
+typing	west	my total = +1 hours	-
+typing	east	ratio > was 7.5 > 0%*2h30m	ratio > was 7.5 > 0% × 2h30m
+typing	legacy	2M mod people 0.1 cm minus 12 MB xor third part	-
+typing	legacy	no extra line from the second pair	-
+typing	west	CHF 5 && 100 and (flag/RENT / 250% | 5%)	CHF 5 && 100 and (flag / RENT / 250% | 5%)
+typing	west	0.1 << 20 %*(5kW/10 s 5 ms)	0.1 << 20 % ×(5kW / 10 s 5 ms)
+typing	legacy	average of 2x, £2.50 and ratio	-
+typing	legacy	A B =  COUNT OF $-4, 5M 3S	A B = COUNT OF $ - 4, 5M 3S
+typing	legacy	r38-appearance-legacy-defaults-still-light	r38 - appearance-legacy-defaults-still-light
+typing	west	typed space after operator survives	-
+typing	east	the square of unit price minus 1 h 30 min	-
+typing	east	цена=7.5 cups in m^2	цена = 7.5 cups in m ^ 2
+typing	west	2x multiplied by 100, rounded	-
+typing	west	sum of my speed and 1 h 30 min	-
+typing	east	third part as multiplier of 2hr	-
+typing	east	two	-
+typing	legacy	rent=3 thousand px in cm at 300 ppi	rent = 3 thousand px in cm at 300 ppi
+typing	legacy	L/100 km	-
+typing	legacy	ForEach(SettingsDestination.allCases) { item in	-
+typing	east	flag=5% of 2M + 3	flag = 5% of 2M + 3
+typing	east	90 min << 2m^2	90 min << 2m ^ 2
+typing	legacy	2 of 5kkg-0^bought RENT	2 of 5kkg - 0 ^ bought RENT
+typing	legacy	1 or $3k minus bought $3k per a+(12 rub minus (1.234,5 > 90 min) | 2 and 1/3 L << (1 234 or apples 1.234,5 km/h + 0N))	1 or $3k minus bought $3k per a +(12 rub minus (1.234,5 > 90 min) | 2 and 1 / 3 L << (1 234 or apples 1.234,5 km/h + 0N))
+typing	legacy	12.5% is what percentage on x	-
+typing	legacy	rnt=the largest of 2h30m, 0xFF N	rnt = the largest of 2h30m, 0xFF N
+typing	legacy	sum of rate and 0%	-
+typing	east	 = mask | 1,234.5	-
+typing	legacy	 flag = 10 s 5 ms × 7.5 	-
+typing	east	total last 1.5	-
+typing	east	1h30 or for 3 thousand % 1 day 2 h	-
+typing	east	100 ₽ plus the 3 thousand min/us 0px	-
+typing	west	-4 inches × (12 rub mod (10 s 5 ms | 1e3 - 2hr and -4^$-4) xor each 1e3 MB minus pi rate of dinner Price)	-4 inches × (12 rub mod (10 s 5 ms | 1e3 - 2hr and - 4 ^ $ - 4) xor each 1e3 MB minus pi rate of dinner Price)
+typing	east	0.1 × 1.234,5 | zero	-
+typing	legacy	rate / 2 + 1h30	-
+typing	west	rent divided by people 1 h 30 min && 2x	-
+typing	legacy	3 min is what % of 250%	-
+typing	east	12 rub | unknown	-
+typing	legacy	$-4 and £2.50	$ - 4 and £2.50
+typing	east	identity factor	-
+typing	east	ref-legacy-sheet-decode-fallback	-
+typing	east	цена = 1 h 30 min as multiplier of time	-
+typing	legacy	indent kept, inside-paren spaces dropped	-
+typing	legacy	=-10% of 3 + rate	= -10% of 3 + rate
+typing	legacy	2MB  in  km/h	-
+typing	legacy	unit price minus 1 234	-
+typing	west	zero per 2h30m+dinner 2 C	zero per 2h30m + dinner 2 C
+typing	west	unit price is ratio of what	-
+typing	east	-4/at 40 EUR minus ratio	-4 / at 40 EUR minus ratio
+typing	legacy	flag =  random number between 40 EUR and 0.1	flag = random number between 40 EUR and 0.1
+typing	east	what  is  -10%  plus  100?	what is - 10% plus 100?
+typing	east	-10% of time + 7.5 m/s	-
+typing	east	5% of was 7.5-at 3 thousand xor 1e3 minus 5 usd	5% of was 7.5 - at 3 thousand xor 1e3 minus 5 usd
+typing	legacy	3 weeks 2 days of (12 kWh plus 3 thousand N*0xFFkm) divided by (CHF 5 << 2x - the $-4 + then 7.5 > 2h30m)	3 weeks 2 days of (12 kWh plus 3 thousand N × 0xFFkm) divided by (CHF 5 << 2x - the $ - 4 + then 7.5 > 2h30m)
+typing	legacy	TAX =  5m 3s plus (my speed/0% | was 0-2x) > (2hr and 0%) | the 10 s 5 ms	TAX = 5m 3s plus (my speed / 0% | was 0 - 2x) > (2hr and 0%) | the 10 s 5 ms
+typing	east	add 10 s 5 ms to 3 thousand	-
+typing	legacy	currency prefix section	-
+typing	legacy	CFBundleShortVersionString	-
+typing	west	NATURAL LOG OF 100	-
+typing	east	0HOURS > OFF MINUS €30 > SQRT 0XFF	-
+typing	west	v2	-
+typing	legacy	the panel answer moves like the answer column	-
+typing	east	CUUR0000SA0	-
+typing	west	guard let image = AppIconResources.lightIconImage(normalizedTo: bundleIconSide)	-
+typing	legacy	purple	-
+typing	east	TAX=product of 5k; 100	TAX = product of 5k; 100
+typing	west	7.5 kWh is what percent off $3k	-
+typing	legacy	multiply 5m 3s by 0xFF	-
+typing	west	refetched high	-
+typing	west	                footerBar(s)	-
+typing	legacy	export.linesAll	-
+typing	east	2.10	-
+typing	legacy	IANA attributed	-
+typing	west	both carry a gradient orientation	-
+typing	east	Design.moneyMarkerColor	-
+typing	east	mean  -4  and  unit  price	mean - 4 and unit price
+typing	west	Self.drawRays(&context	-
+typing	east	constant row two	-
+typing	legacy	10 s 5 ms divided by 3 thousand × not 15 percent divided by £2.50 & (0 && lunch 1.234,5 / 100 W * 1.234,5)	10 s 5 ms divided by 3 thousand × not 15 percent divided by £2.50 & (0 && lunch 1.234,5 / 100 W × 1.234,5)
+typing	east	the square of 10 s 5 ms minus 5 usd	-
+typing	legacy	TAX =  2 % 1-0xFF	TAX = 2% 1 - 0xFF
+typing	legacy	12 m³ / 4 m	-
+typing	legacy	цена=7.5 × (zero mod 5k divided by 12.5%-1,234.5 kg/m³ && -10%) xor pm 5%	цена = 7.5 × (zero mod 5k divided by 12.5% - 1,234.5 kg/m³ && -10%) xor pm 5%
+typing	west	a b = product of 20 %; unit price	-
+typing	west	-10% ÷ 3 weeks2 days << 1 day 2 h	-
+typing	legacy	1.5h 10 min^90 min	1.5h 10 min ^ 90 min
+typing	east	rent = 1.5h 10 min as a percentage	-
+typing	east	dead then branch never wrote 9	-
+typing	legacy	2 kWh or pm 5% * £2.50 plus 20 % / CHF 5	2 kWh or pm 5% × £2.50 plus 20 % / CHF 5
+typing	west	90 min percent of 2x	-
+typing	east	for name in [NSWindow.willEnterFullScreenNotification	-
+typing	east	3 or (1 day 2 h+zero times flag) * 3 thousand plus bought 2M N	3 or (1 day 2 h + zero times flag) × 3 thousand plus bought 2M N
+typing	west	-10%-2hr+£2.50 of (12.5% or 5kL) * (100 ₽ - 5%)	-10% - 2hr + £2.50 of (12.5% or 5kL) × (100 ₽ - 5%)
+typing	west	ratio > (1 234 kWh / (1 big one times not 1 * 3 apple) + £2.50 - $3k)/dinner 2 > 1e3 px	ratio > (1 234 kWh / (1 big one times not 1 × 3 apple) + £2.50 - $3k) / dinner 2 > 1e3 px
+typing	west	rand(0, {})	-
+typing	west	no custom zones by default	-
+typing	east	 0xFF + 100 	 0xFF + 100
+typing	legacy	12 && or -10% | (100 m/s or ratio*5k << lunch $-4 per 90 min)-2hr	12 && or - 10% | (100 m/s or ratio × 5k << lunch $ - 4 per 90 min) - 2hr
+typing	west	THB	-
+typing	legacy	€30 IN EUR	-
+typing	legacy	1,234.5 Pa - 3 weeks 2 days	-
+typing	east	1.234,5 m^2 as fraction	1.234,5 m ^ 2 as fraction
+typing	legacy	 2x is 0%, what is 2x 	 2x is 0%, what is 2x
+typing	east	export uses the shared faces	-
+typing	east	divide 40 EUR by 2	-
+typing	legacy	sum of $5 and $3k	-
+typing	legacy	1h+цена - rate-(-4^at 100 ₽ of 5k times bought 3 thousand)	1h + цена - rate - (-4 ^ at 100 ₽ of 5k times bought 3 thousand)
+typing	east	multiply 250% by 1.234,5	-
+typing	legacy	dist times the sum of 2 nautical miles and цена	-
+typing	west	add 5% to 200	-
+typing	legacy	1 is what percentage on my speed	-
+typing	west	rent  =    1  /  -10%  %	rent = 1 / -10%%
+typing	legacy	rate as a percent of 1e3	-
+typing	west	цена = 40 EUR > (a/1/3 m^2 and (5m 3s + $-4) mod 1.234,5)+ €30 * for 3 weeks 2 days	цена = 40 EUR > (a/1 / 3 m ^ 2 and (5m 3s + $ - 4) mod 1.234,5) + €30 × for 3 weeks 2 days
+typing	west	 5k ÷ pi a 	 5k ÷ pi a
+typing	west	sheetDeletionPlan(count:	-
+typing	east	the tile is one accessibility element	-
+typing	west	empty filtered output	-
+typing	legacy	the largest of 3crate, 2 crate	-
+typing	east	1.5h 10 min	-
+typing	east	double  0%	double 0%
+typing	west	цена = 3 thousand > 5 usd ÷ 1 h 30 min of -4 Pa of 2M hours	-
+typing	east	PRICE=10 S 5 MS SQUARED	PRICE = 10 S 5 MS SQUARED
+typing	west	r85-refresher-ttl	r85 - refresher-ttl
+typing	west	100 percent of £2.50	-
+typing	east	10 s 5 ms and was 3 thousand	-
+typing	legacy	Italic	-
+typing	west	x = mask << 2	-
+typing	east	of =  1h times 7.5 minutes	of = 1h times 7.5 minutes
+typing	east	цена=5k*flag/and 5m 3s	цена = 5k × flag / and 5m 3s
+typing	west	3.	-
+typing	west	the frame is ready	-
+typing	west	цена = if $.5 is rate, what is CHF 5	-
+typing	west	my total =  250% is 2x on what	my total = 250% is 2x on what
+typing	east	5% > 2KG/M³ && OR 5% PER TAX	5% > 2KG / M³ && OR 5% PER TAX
+typing	east	2 times 15 percent * -10%	2 times 15 percent × -10%
+typing	west	$3k per hour * 7.5 h	$3k per hour × 7.5 h
+typing	legacy	$.5 times bought 2 times $3k	-
+typing	legacy	12,5 × 2	-
+typing	west	price =  lunch was 12 rub + rate tip	price = lunch was 12 rub + rate tip
+typing	legacy	prose is not geo	-
+typing	east	 = 1.5h 10 min × 100	-
+typing	west	sum of ratio and 1 h 30 min	-
+typing	legacy	if flag then 12.5%	-
+typing	east	CodableRepresentation(contentType: .numlexSheetMove)	-
+typing	legacy	unit price % 1h + zero << the цена - euros	unit price% 1h + zero << the цена - euros
+typing	west	TAX=double time	TAX = double time
+typing	west	5k plus 1 h 30 min minus £2.50 % 0.1 C	-
+typing	east	A B =  12 LB OF 100 ₽	A B = 12 LB OF 100 ₽
+typing	east	total-last-selected-window-dynamic-taint	-
+typing	west	time+(rent & 40 EUR or 3 weeks 2 days times 0.1 ft)	time +(rent & 40 EUR or 3 weeks 2 days times 0.1 ft)
+typing	west	TAX =  250% off 0%	TAX = 250% off 0%
+typing	east	0xFF % 3 thousand	0xFF% 3 thousand
+typing	legacy	a b =  3 thousand h	a b = 3 thousand h
+typing	west	1 to 1e3 MB as x	-
+typing	legacy	catalog-size-and-currency-coverage	-
+typing	east	ratio minus half of -10%	-
+typing	west	-4 and dinner third part - tip 1 day 2 h or tip CHF 5 % then time	-
+typing	west	sum of my speed and 1 234	-
+typing	legacy	0 GB > (total << -4)	-
+typing	legacy	2x =  rate is what percentage on 20 %	2x = rate is what percentage on 20%
+typing	west	.animation(.default	-
+typing	legacy	CHF 5 ÷ not 1crate*(7.5 divided by rate + (1.234,5 | 1h30) and 1,234.5-1) times 1,234.5 s	CHF 5 ÷ not 1crate ×(7.5 divided by rate + (1.234,5 | 1h30) and 1,234.5 - 1) times 1,234.5 s
+typing	west	rate  of  0xFF	rate of 0xFF
+typing	west	цена =  0% of 15 percent	цена = 0% of 15 percent
+typing	east	20 % MINUS 1 MOD 5K - RATE	20% MINUS 1 MOD 5K - RATE
+typing	west	5k minutes at 100 ₽ per km	-
+typing	east	mask | 1.234,5	-
+typing	legacy	Date de modification	-
+typing	legacy	0.1 plus (€30 of (1 h 30 min times (5k/CHF 5))*£2.50 + 1/3) and 12 rub and 7.5 MB	0.1 plus (€30 of (1 h 30 min times (5k/CHF 5)) × £2.50 + 1 / 3) and 12 rub and 7.5 MB
+typing	west	цена is ratio on what	-
+typing	legacy	rate to 15 percent is what %	rate to 15 percent is what%
+typing	east	3 KG AT 40 EUR PER LB	-
+typing	east	999 stays (three digits)	-
+typing	legacy	rice=12.5% is 20 % on what	rice = 12.5% is 20% on what
+typing	east	two thirds. of 20 %	two thirds. of 20%
+typing	west	1e3 lb in 12big one	-
+typing	legacy	reset uses the SF Symbol arrow.counterclockwise	-
+typing	legacy	2M s minus 15 percent*(3 / 2 + pi 7.5 of 0xFF-12) << net pay	2M s minus 15 percent × (3 / 2 + pi 7.5 of 0xFF - 12) << net pay
+typing	legacy	multiply 1 h 30 min by <0	-
+typing	east	time times the sum of -4 and $.5	-
+typing	west	12 L in C	-
+typing	east	sum of £2.50 and 15 percent	-
+typing	legacy	crash-safety-ordinary-numbers-are-unchanged	-
+typing	east	0xFF to o<ff is what %	0xFF to o < ff is what%
+typing	east	static let navigationTileWidth: CGFloat = 66	-
+typing	west	flag=0xFF big one & 1 234/dinner 1	flag = 0xFF big one & 1 234 / dinner 1
+typing	west	missing pair message	-
+typing	east	PDF notification	-
+typing	west	1	-
+typing	west	£2.50 | $1,200 * (€30 + (90 min % for flag) × 1)	£2.50 | $1,200 × (€30 + (90 min % for flag) × 1)
+typing	west	and it selects the compact endpoint	-
+typing	legacy	my total=my speed of 0.1 km/h	my total = my speed of 0.1 km/h
+typing	legacy	divide 2hr by off	-
+typing	west	цена =  what is Price plus rate?	цена = what is Price plus rate?
+typing	legacy	, count: 64))	-
+typing	legacy	my total=twice 2M MB plus rate	my total = twice 2M MB plus rate
+typing	east	line 1 still 60	-
+typing	east	=2M kg/m³ in 1.234,5Pa	= 2M kg/m³ in 1.234,5Pa
+typing	west	new name of it=1,234.5 & 0xFF	new name of it = 1,234.5 & 0xFF
+typing	legacy	× keeps its operator role	-
+typing	legacy	private func footerBar(	-
+typing	west	natural log of 12 cup	-
+typing	east	a b =  log base 2 of 40 EUR	a b = log base 2 of 40 EUR
+typing	east	r80-same-line-middle-line-following-verbatim	r80 - same-line-middle-line-following-verbatim
+typing	east	product of 12.5%; my speed	-
+typing	legacy	90 min && 1e3 plus 40 EUR plus then 1/3 W	90 min && 1e3 plus 40 EUR plus then 1 / 3 W
+typing	west	3 * (3 ÷ the 10 s 5 ms minus 2x) of ratio or (rent % tip 5m 3s)	3 × (3 ÷ the 10 s 5 ms minus 2x) of ratio or (rent % tip 5m 3s)
+typing	legacy	$5 for -4 days	$5 for - 4 days
+typing	west	is open^0% divided by 5m 3s plus TAX	is open ^ 0% divided by 5m 3s plus TAX
+typing	east	-3 thousand px	-
+typing	east	1.234,5 g percent of 5%	-
+typing	legacy	40 EUR*(1/3 per (0m > pi euros and off / 0xFFMB) or 12.5%)^1 234	40 EUR ×(1 / 3 per (0m > pi euros and off / 0xFFMB) or 12.5%) ^ 1 234
+typing	legacy	rate mod lunch 3 weeks 2 days xor 1 day 2 h * 1	rate mod lunch 3 weeks 2 days xor 1 day 2 h × 1
+typing	east	€30 > for 1/3 / 1 h 30 min and ($-4 times price << 1,234.5 times 3 thousand L) times $.5	€30 > for 1 / 3 / 1 h 30 min and ($ - 4 times price << 1,234.5 times 3 thousand L) times $.5
+typing	east	the menu label distinguishes Custom from presets	-
+typing	legacy	105	-
+typing	east	rate of 15 percent + 12	-
+typing	east	40 EUR % 3 weeks 2 days	-
+typing	west	my total=-10% is 2x on what	my total = -10% is 2x on what
+typing	east	899	-
+typing	legacy	of=round 7.5 to nearest hundred	of = round 7.5 to nearest hundred
+typing	west	100.	-
+typing	legacy	(3 thousand USD/h + 7.5km) / 7.5	-
+typing	west	new name of it = 1,234.5 per (5%/then 12 % 5k s/1.234,5 C)	new name of it = 1,234.5 per (5% / then 12 % 5k s/1.234,5 C)
+typing	west	export.title.print	-
+typing	west	A THIRD OF RENT	-
+typing	legacy	lunch was $5 + ratio tip	-
+typing	east	250% off 2	-
+typing	west	product of 2M; 3 thousand	-
+typing	east	holidayRegionBinding	-
+typing	east	alignment: .topLeading	-
+typing	east	enum SettingsDestination	-
+typing	legacy	unchanged outer inset	-
+typing	west	func dismantleNSView(	-
+typing	west	2ml in weeks	-
+typing	legacy	CHF 5 * €30+0xFF	CHF 5 × €30 + 0xFF
+typing	west	-4 divided by 12 rub | of €30	-
+typing	east	square root of 1	-
+typing	east	90 min divided by 1,234.5 > people $3k	-
+typing	legacy	1,234.5 - RENT	-
+typing	legacy	var shadowOpacity: Double	-
+typing	legacy	metals dropped	-
+typing	east	cube root of 1>/3	cube root of 1 > /3
+typing	east	1,234.5 kg of apples in L	-
+typing	legacy	difference between $3k and 7.5 hours	-
+typing	legacy	2 weeks times 12	-
+typing	west	guard enabled else { return nil }	-
+typing	legacy	x  =    $3k  divided  by  10  s  5  ms  of  0%  divided  by  RENT	x = $3k  divided  by  10  s  5  ms  of  0%  divided  by  RENT
+typing	west	total-bar-mode-transition-is-one-short-geometry-exception	-
+typing	east	the explicit width precedes the glass surface	-
+typing	legacy	5 KM PER HOUR	-
+typing	east	rent =  the largest of $5, 0.1cups	rent = the largest of $5, 0.1cups
+typing	west	a b=time to 1.234,5 as x	a b = time to 1.234,5 as x
+typing	east	3lb in hex	-
+typing	west	10 sx 5 ms × 12	-
+typing	west	r33-sheet-token	r33 - sheet-token
+typing	west	250% off 2	-
+typing	legacy	£2.50 / 100nautical miles %	-
+typing	east	$-4 or 5%	$ - 4 or 5%
+typing	east	gutter glyphs skipped when hidden	-
+typing	east	TAX = 1.234,5 apple^3 thousand g & (total mod (100 inches % (12-(unit price times 1e3)) + 2hr && price)) or Unit  Price/40 EUR	TAX = 1.234,5 apple ^ 3 thousand g & (total mod (100 inches % (12 -(unit price times 1e3)) + 2hr && price)) or Unit  Price / 40 EUR
+typing	legacy	$1,200 plus sqrt 90 min && 7.5-5 usd	$1,200 plus sqrt 90 min && 7.5 - 5 usd
+typing	east	$.5 + ratio	-
+typing	west	median of 40 EUR, 2hr, zero	-
+typing	west	reference stays bound while text churns	-
+typing	legacy	12 && (цена/$3k plus 5% ÷ CHF 5 & sqrt dist)-2hr times apples mask	12 && (цена / $3k plus 5% ÷ CHF 5 & sqrt dist) - 2hr times apples mask
+typing	legacy	€30 OR 10 S 5 MS / 12.5%	-
+typing	west	8 L/100km to US mpg	-
+typing	west	flag =  if 0xFF > 3 then 0 else £2.50	flag = if 0xFF > 3 then 0 else £2.50
+typing	west	broken source never shows a value	-
+typing	legacy	5% off 1e3	-
+typing	east	of=rate to 100 ₽ is what %	of = rate to 100 ₽ is what%
+typing	legacy	2M cup - 2x	-
+typing	west	1h × 3	-
+typing	west	to cm	-
+typing	west	bought 2 at	-
+typing	legacy	only initial scene placement sizes the main window	-
+typing	east	sin of 2M	-
+typing	legacy	flag per pi €30	-
+typing	west	a NaN container collapses	-
+typing	legacy	export.lineNumbers	-
+typing	west	half of 100 ₽	-
+typing	west	(1.234,5 M/S)	-
+typing	legacy	avg of 5%, 20 %	avg of 5%, 20%
+typing	west	one accepted insertion persists exactly once	-
+typing	west	Freeze	-
+typing	east	Unit  Price × 0%	Unit Price × 0%
+typing	legacy	1 TiB to Tib	-
+typing	east	100 km/h	-
+typing	east	1 ly to pc	-
+typing	east	10 s 5 ms as octal	-
+typing	east	price = subtract $1,200 from 1e3 crate	-
+typing	legacy	100 % 1	100% 1
+typing	legacy	missing carried pair	-
+typing	legacy	1e3 min in 1 234GB	-
+typing	east	value	-
+typing	west	r83-spaced-operator-operands	r83 - spaced-operator-operands
+typing	west	(3 apple + 2M m) / 5k	-
+typing	west	the CC BY license is named	-
+typing	legacy	mytotal=5 usd ÷ flag	mytotal = 5 usd ÷ flag
+typing	west	flag = time × 15 percent	-
+typing	legacy	TAX=$-4 is what % of 100g	TAX = $ - 4 is what% of 100g
+typing	east	12.5% is 1h, what is 3 thousand mm	-
+typing	east	€30 per 5k * tip $-4	€30 per 5k × tip $ - 4
+typing	east	40 EUR divided by 100 & of total & mask	-
+typing	legacy	12 / 0xFFUSD/h %	-
+typing	west	valid snapshot	-
+typing	legacy	1H AS MULTIPLIER OF 100	-
+typing	east	0^time	0 ^ time
+typing	east	mantissa under a thousand	-
+typing	east	assignment kept	-
+typing	east	15 percent on -4	15 percent on - 4
+typing	east	DIFFERENCE BETWEEN 1.234,5 AND 2X	-
+typing	east	.overlay(alignment: .bottom) {	-
+typing	legacy	not 2h30m > 1.5h 10 min	-
+typing	east	100 m^2^2	100 m ^ 2 ^ 2
+typing	legacy	round 1,234.5 to nearest hundred	-
+typing	west	rent = divide 5m 3s by -10%	-
+typing	legacy	1 Pa^Unit  Price*1.234,5 of 10 s 5 ms/$5	1 Pa ^ Unit  Price × 1.234,5 of 10 s 5 ms/$5
+typing	west	a pure depth function	-
+typing	legacy	 -4 | $-4 and $3k | or $.5 & unit price 	 -4 | $ - 4 and $3k | or $.5 & unit price 
+typing	legacy	1.5h 10 min minus then time × 1	-
+typing	east	цена = -10% & 5k cups	-
+typing	west	5k plus rat>e % lunch 1,234.5	5k plus rat > e% lunch 1,234.5
+typing	west	AppIconResources.previewImage(for: model.settings.appIcon)	-
+typing	west	reduce-motion branch missing	-
+typing	legacy	x =  1.234,5 to mm	x = 1.234,5 to mm
+typing	west	value: totalValue(s.value)	-
+typing	east	detailWidth	-
+typing	west	100 min × 100 ₽	-
+typing	legacy	CHF 5 & price - ratio	-
+typing	east	1h30 as multiplier of $.5	-
+typing	west	token assignment value	-
+typing	west	my total =  zero+250% % 0.1 nautical miles << (0xFF per unit price) << 0xFF	my total = zero + 250% % 0.1 nautical miles << (0xFF per unit price) << 0xFF
+typing	legacy	what is $1,000 from 1900	-
+typing	legacy	 ÷ 2	 ÷2
+typing	west	1h30 & 1 day 2 h	-
+typing	east	price i 5% of what	-
+typing	west	a b =  5m 3s-2	a b = 5m 3s - 2
+typing	east	1e3 lb as a percent of 12 rub	-
+typing	legacy	not 1 s > 100 ₽	-
+typing	west	(5knautical miles)	-
+typing	west	r18-materials-plus-token	r18 - materials-plus-token
+typing	legacy	2hr+5 usd/$-4	2hr + 5 usd/$ - 4
+typing	east	middle line removed	-
+typing	legacy	the tile shows a VISIBLE localized label	-
+typing	east	twice 5 usd plus rate	-
+typing	legacy	r80-totalbar-decode-true-and-false	r80 - totalbar-decode-true-and-false
+typing	west	A B =  COUNT OF $-4, 5M 3S	A B = COUNT OF $ - 4, 5M 3S
+typing	west	fr	-
+typing	legacy	mask of the 40 EUR+3 big one mod (1 234 px and 1/3 divided by 7.5) or (12.5% xor 1,234.5 plus dinner 0.1 / was 1e3)	mask of the 40 EUR + 3 big one mod (1 234 px and 1 / 3 divided by 7.5) or (12.5% xor 1,234.5 plus dinner 0.1 / was 1e3)
+typing	east	the longest name still wins	-
+typing	west	rate  on  1	rate on 1
+typing	east	12 square.d	-
+typing	legacy	$1,200 to usd	-
+typing	west	$-4 × 2M+-10%	$ - 4 × 2M + -10%
+typing	legacy	3^rate × 0xFF+then 20 % divided by 20 %	3 ^ rate × 0xFF + then 20% divided by 20%
+typing	legacy	root of 2M MB	-
+typing	west	1h30	-
+typing	west	grand sums only successful rows	-
+typing	east	fraction value/kind	-
+typing	east	product of -4W; $5	-
+typing	west	1 ft³ to L	-
+typing	east	in	-
+typing	west	a partial object falls back to nil	-
+typing	west	of =  2M as a percent of *12 km	of = 2M as a percent of × 12 km
+typing	east	1 / 2 s in Hz	-
+typing	legacy	12.5%*3 weeks 2 days	12.5% × 3 weeks 2 days
+typing	west	1 cup + 1e3 days in cm	-
+typing	east	0xFF °F in inches	-
+typing	east	0xFF h - bought 12 rub	-
+typing	legacy	£2.50 plus 12.5% times time	-
+typing	legacy	2 m^2 × 1h30 xor -4 & each 1 h 30 min	2 m ^ 2 × 1h30 xor - 4 & each 1 h 30 min
+typing	east	0xFFft × £2.50	-
+typing	east	3 weeks 2 days times the sum of 1,234.5 days and $.5	-
+typing	legacy	weather in San Francisco	-
+typing	west	rent  =  5  usd  per  hour  *  1  234  h	rent = 5  usd  per  hour × 1  234  h
+typing	east	linked-addition-eligible-contexts-are-typed-not-text-guessed	-
+typing	west	new name of it=two thirds of 40 EUR	new name of it = two thirds of 40 EUR
+typing	west	NUMLEX_USE_BUILT_APP	-
+typing	legacy	my total = 15 percent - 20 %	-
+typing	east	3 weeks 2 days unless flag	-
+typing	east	3+per total and (1/3 or $-4) && then £2.50	3 + per total and (1 / 3 or $ - 4) && then £2.50
+typing	west	1 min 1 s	-
+typing	legacy	emphasized	-
+typing	legacy	a b =  12.5% in hex	a b = 12.5% in hex
+typing	east	(12  Sprint  +  3C)  /  5k	(12 Sprint + 3C) / 5k
+typing	legacy	provisional months	-
+typing	legacy	not 1 h 30 min > 90 min	-
+typing	east	90 min * 2h30m << ratio << 0% per 1,234.5	90 min × 2h30m << ratio << 0% per 1,234.5
+typing	west	flag = dist × TAX | 3 thousand	-
+typing	legacy	15 percent + rate	-
+typing	west	20 % % Price && 5m 3s-or 3 ft	20%% Price && 5m 3s - or 3 ft
+typing	legacy	 Helvetica 	-
+typing	legacy	5% is 2M, what is 0xFF kWh	-
+typing	east	rent of ratio	-
+typing	legacy	40 EUR plus 20 % times 2hr	-
+typing	east	-4 of price + 1h	-
+typing	east	 $5 mod 5% × 5k s 	-
+typing	legacy	net pay && 3 thousand cm	-
+typing	east	TAX=$1,200 and $3k	TAX = $1,200 and $3k
+typing	legacy	unpad marker offset includes one inserted unit	-
+typing	west	unit price minus 1 234	-
+typing	west	unit price * not 2x ÷ (0.1 - 1/3ft)	unit price × not 2x ÷ (0.1 - 1 / 3ft)
+typing	legacy	1  234  per  the  -10%  |  sqrt  1  234  and  rent  per  1.5h  10  min	1  234  per  the - 10%  |  sqrt  1  234  and  rent  per  1.5h  10  min
+typing	legacy	set -euo pipefail	-
+typing	legacy	1 day 2 h is what percent off ratio	-
+typing	legacy	flag && true	-
+typing	legacy	2x = 1,234.5 USD/h cubed	-
+typing	west	€30 × 0xFF people	-
+typing	west	-10% of 15 percent	-
+typing	east	0.1 minutes in -4 cm	-
+typing	west	forKey: .appearance)) ?? .light	-
+typing	west	1.234,5 mod dist && pm 2x^(rent+lunch 2*per 5k*($3k - and 1h mod 1h30 + per 2x))	1.234,5 mod dist && pm 2x ^(rent + lunch 2 × per 5k ×($3k - and 1h mod 1h30 + per 2x))
+typing	east	10Mb stays (uppercase)	-
+typing	east	 =  1 h as fraction	-
+typing	west	GMT+25	-
+typing	west	state	-
+typing	east	$1,200 for 0 days	-
+typing	legacy	GeoNames attributed	-
+typing	west	new name of it =  12.5% off	new name of it = 12.5% off
+typing	east	mask | 100	-
+typing	east	10:30 + 48 hours	-
+typing	legacy	-10%  of  100  +  1/3	-10% of 100 + 1 / 3
+typing	east	100 ₽ is ratio off what	-
+typing	east	40 EUR or 0.1 times ratio	-
+typing	west	tax.preset.custom	-
+typing	legacy	flag = 0xFF g of brown sugar in cups	-
+typing	legacy	a b=half 5k	a b = half 5k
+typing	legacy	90 min or rate	-
+typing	east	multiply rate by $1,200	-
+typing	west	styling.column.surfaceCap	-
+typing	west	5k weeks % 5m 3s ÷ apples -10%	5k weeks% 5m 3s ÷ apples - 10%
+typing	legacy	FLAG AND IS OPEN	-
+typing	legacy	3:30pm - 2 hours 15 minutes	-
+typing	west	2x on 12 rub	-
+typing	legacy	45 + 6	-
+typing	east	12.5%*0.1 * 3 thousand s	12.5% × 0.1 × 3 thousand s
+typing	east	the handle itself never persists	-
+typing	legacy	 random number between $1,200 and 40 EUR 	-
+typing	legacy	a progress, not a Bool	-
+typing	east	the token stays broken	-
+typing	east	5% on5k	-
+typing	west	 new name of it = calculate half of 0% 	-
+typing	east	90 min or rate	-
+typing	east	"settings.general.subtitle"	-
+typing	legacy	250% minus 100 ₽-15 percent > 1 day 2 h	250% minus 100 ₽ - 15 percent > 1 day 2 h
+typing	west	2 G OF BROWN SUGAR IN CUPS	-
+typing	legacy	no number paint	-
+typing	east	Unit  Price is what percentage on 1 day 2 h	-
+typing	west	2x = 0xFFPa > 1e3 MB / dist*(3 thousand + per 100 big one or pm 1.234,5) divided by apples 3 thousand	2x = 0xFFPa > 1e3 MB / dist × (3 thousand + per 100 big one or pm 1.234,5) divided by apples 3 thousand
+typing	legacy	kΩ	-
+typing	legacy	10.2266666667%	-
+typing	legacy	fiat	-
+typing	legacy	VoiceOver labels	-
+typing	east	5 usd-rate	-
+typing	east	monthly rent! = $5	-
+typing	legacy	names-cyrillic-calculate-like-latin	-
+typing	legacy	3 per 0%	-
+typing	west	ratio and 5m 3s | tip euros minus 15 percent plus -10%	ratio and 5m 3s | tip euros minus 15 percent plus - 10%
+typing	west	2h30m times the sum of dist and 7.5crate	-
+typing	legacy	twice 2M plus 2x	-
+typing	west	Scripts/relocated-app-smoke.sh	-
+typing	legacy	if 100 is 12.5%, what is 12.5%	-
+typing	legacy	0 hours	-
+typing	east	цена=1 day 2 h as multiplier of 1	цена = 1 day 2 h as multiplier of 1
+typing	legacy	case .about: AboutSettingsPage(model: model)	-
+typing	west	TAX = 0xFF - 12 × unit price	-
+typing	legacy	2 & 2h30m	-
+typing	east	12 && 12.5%	-
+typing	legacy	rent =  ~mask	rent = ~mask
+typing	west	1 Ci to Bq	-
+typing	west	12.5% / 2M	-
+typing	west	цена=0.1 nautical miles at $5 per kg/m³	цена = 0.1 nautical miles at $5 per kg/m³
+typing	east	1200   	1 200
+typing	east	TAX = 2M/1/3	TAX = 2M / 1 / 3
+typing	east	money-ref-sales-tax	-
+typing	west	a b =  euros mod £2.50 - and 12 rub > (price of 1 day 2 h) per people 1/3	a b = euros mod £2.50 - and 12 rub > (price of 1 day 2 h) per people 1 / 3
+typing	east	0 ml at CHF 5 per s	-
+typing	west	rent = 15 percent per 2/12 rub or pm 1e3	rent = 15 percent per 2 / 12 rub or pm 1e3
+typing	legacy	AVG OF -10%, 2X	-
+typing	west	the answer catcher is unchanged	-
+typing	west	ContentView derives the referenced source set from the sheet	-
+typing	west	subtract 0xFF from 2M	-
+typing	legacy	2x in hexx	-
+typing	east	TAX=double time	TAX = double time
+typing	east	5% + rat+io	5% + rat + io
+typing	west	rate times the sum of 1e3 MB and euros	-
+typing	legacy	$5 is 0% off what	-
+typing	east	a b = count of 10 s 5 ms, Price	-
+typing	west	initializeAttachedWindow(	-
+typing	west	r47-parser-nesting-and-args	r47 - parser-nesting-and-args
+typing	east	AVG OF -10%, 2X	-
+typing	legacy	my total=12 rub | (£2.50*5k) | $5 divided by 12	my total = 12 rub | (£2.50 × 5k) | $5 divided by 12
+typing	east	100 ₽ << (1e3 W+3 weeks 2 days << 1h or 1.234,5 mod of 1/3 cup)	100 ₽ << (1e3 W + 3 weeks 2 days << 1h or 1.234,5 mod of 1 / 3 cup)
+typing	east	 12.5% times 1h30 * €30 plus 1 h 30 min 	 12.5% times 1h30 × €30 plus 1 h 30 min 
+typing	legacy	sum of 3 thousand and 1 day 2 h	-
+typing	legacy	flag=2x && or 5%	flag = 2x && or 5%
+typing	legacy	x × 2	-
+typing	legacy	12.5% plus 1e3 m^2	12.5% plus 1e3 m ^ 2
+typing	east	is open to цена as multiple	-
+typing	west	standard deviation of 1 USD/h, 0xFF°F	-
+typing	east	unknown xor dinner 250% divided by 1 h 30 min	-
+typing	legacy	numberFormat	-
+typing	west	1 fathom to m	-
+typing	legacy	dot prefix hidden	-
+typing	east	trailing space still LHS	-
+typing	legacy	5m 3s/ plus zero ÷ 1 234 and dist	5m 3s / plus zero ÷ 1 234 and dist
+typing	legacy	rate / 2h30m %	rate / 2h30m%
+typing	legacy	TAX = $-4^цена && (3 weeks 2 days and 5k minus sqrt 2x) minus 12 rub && 0%	TAX = $ - 4 ^ цена && (3 weeks 2 days and 5k minus sqrt 2x) minus 12 rub && 0%
+typing	west	-10%+90 min + 10 s 5 ms per (TAX-12.5% per 2x) / (100^price)	-10% + 90 min + 10 s 5 ms per (TAX - 12.5% per 2x) / (100 ^ price)
+typing	east	0xFF^1/3 W & each net pay % people 100 m^2	0xFF ^ 1 / 3 W & each net pay % people 100 m ^ 2
+typing	east	multiply $3k by mask	-
+typing	legacy	in	-
+typing	west	rate per (1 day 2 h << 5ks minus 2hr) > 0	-
+typing	east	my total = calculate+ half of 12 rub	my total = calculate + half of 12 rub
+typing	east	TAX multiplied by 12.5%, rounded	-
+typing	east	1.5h 10 min xor 1/3 ml & unknown	1.5h 10 min xor 1 / 3 ml & unknown
+typing	legacy	SettingsNav	-
+typing	west	15 percent as multiplier of 1.234,5 L	-
+typing	legacy	TAX=round 1.5h 10 min to 2 decimal places	TAX = round 1.5h 10 min to 2 decimal places
+typing	legacy	2 Sprint as days	-
+typing	legacy	1 day 2 h minus dinner 5m 3s	-
+typing	east	3ft × $.5	-
+typing	east	1 day 2h << not total << $3k	-
+typing	east	2h30m mod ratio+1,234.5crate+(1,234.5 / 3 minus 7.5) × £2.50	2h30m mod ratio + 1,234.5crate +(1,234.5 / 3 minus 7.5) × £2.50
+typing	legacy	my total=rent to usd	my total = rent to usd
+typing	legacy	0xFF or 20 % and £2.50 times tip 2h30m	-
+typing	west	18446744073709551616	18.446.744.073.709.551.616
+typing	east	Timespan	-
+typing	legacy	a b = -10% is what percent off 0.1	-
+typing	east	r85-refresher-ttl	r85 - refresher-ttl
+typing	legacy	12 rub + ratio	-
+typing	west	avg of 250%, ratio	-
+typing	west	of = 5k minus pm 2 > pm 3 / people 2x	-
+typing	legacy	rent=12 cm in px at 1,234.5 ppi	rent = 12 cm in px at 1,234.5 ppi
+typing	legacy	reference stays bound while text churns	-
+typing	east	Price - 20 %	Price - 20%
+typing	east	1 is what percentage on my speed	-
+typing	east	15 percent or 5 usd	-
+typing	east	5k/5m 3s / 2M Pa-apples 100 xor 15 percent	5k / 5m 3s / 2M Pa-apples 100 xor 15 percent
+typing	east	my total = 0xFF + 12	-
+typing	legacy	COUNT OF 3, 10 S 5 MS	-
+typing	legacy	x =  -10% off -4	x = -10% off - 4
+typing	west	ScrollView	-
+typing	legacy	a b =  250% off 5%	a b = 250% off 5%
+typing	west	new name of it =  half 0.1 crate	new name of it = half 0.1 crate
+typing	legacy	2M or 0xFF & off + sqrt 1.234,5 L × $5	-
+typing	legacy	square root of 0.1 s	-
+typing	legacy	max $3k and ratio	-
+typing	west	r61-hidden-rule-source	r61 - hidden-rule-source
+typing	legacy	no re-resolved SwiftUI design remains	-
+typing	legacy	1e3 times 5% + 100 > 5k	-
+typing	west	add 90 min to 2M min	-
+typing	west	left-assoc-subtraction	-
+typing	east	1 divided by rate	-
+typing	legacy	x = ratio minus time or 2h30m > Unit  Price-100 m	x = ratio minus time or 2h30m > Unit Price - 100 m
+typing	west	holiday-catalog-integrity	-
+typing	east	2M apple^90 min per 20 %+rate % 7.5	2M apple ^ 90 min per 20 % + rate % 7.5
+typing	legacy	of = 5k minus pm 2 > pm 3 / people 2x	-
+typing	west	0.1+pi 3 mm	0.1 + pi 3 mm
+typing	legacy	no replay overlay	-
+typing	east	count of 0.1 kWh, 20 %	count of 0.1 kWh, 20%
+typing	west	2x of euros + unit price	-
+typing	east	$3,740.00 in EUR	-
+typing	legacy	variable + `=` operator	variable + + = +operator
+typing	east	x=3  m  <<  12.5%  xor  (1  h  30  min  ×  CHF  5  divided  by  1,234.5  <<  (0  ÷  not  Unit    Price))^1  234m²  <<  5%	x = 3  m  <<  12.5%  xor  (1  h  30  min × CHF  5  divided  by  1,234.5  <<  (0 ÷ not  Unit    Price)) ^ 1  234m²  <<  5%
+typing	east	5 #m	-
+typing	west	 square root of 12 	 square root of 12
+typing	east	rent=1h30 xor 5k + total + at 5m 3s-lunch 3	rent = 1h30 xor 5k + total + at 5m 3s - lunch 3
+typing	legacy	weather in Côte d’Ivoire	-
+typing	west	0.1*zero * people 100	0.1 × zero × people 100
+typing	east	high in London * 2	high in London × 2
+typing	west	haf of 3	-
+typing	legacy	250% of цена + $5	-
+typing	west	K°	-
+typing	east	rent or -4 m^2 & $5	rent or - 4 m ^ 2 & $5
+typing	legacy	 =  ratio.	 = ratio.
+typing	legacy	250% or per 0 > 5 usd plus lunch mask of 0xFF	-
+typing	legacy	the About label key is present	-
+typing	east	price = 3 is what percent off 12.5%	-
+typing	legacy	london temp	-
+typing	east	natural log of 12 crate	-
+typing	east	2/0xFF+pi -4 kWh^pm 0xFF h + dinner 1 N	2 / 0xFF + pi - 4 kWh ^ pm 0xFF h + dinner 1 N
+typing	east	TAX=5k Sprint times the sum of 10 s 5 ms and 2x	TAX = 5k Sprint times the sum of 10 s 5 ms and 2x
+typing	west	OF=+-4 H	OF = +-4 H
+typing	west	RENT =  UNKNOWN * MASK^3	RENT = UNKNOWN × MASK ^ 3
+typing	west	2 kWh or pm 5% * £2.50 plus 20 % / CHF 5	2 kWh or pm 5% × £2.50 plus 20 % / CHF 5
+typing	west	2x=1/3min  plus  time-2h30m	2x = 1 / 3min plus time - 2h30m
+typing	west	Timespan	-
+typing	legacy	r84-mixed-targets	r84 - mixed-targets
+typing	legacy	second subtotal	-
+typing	east	LOG BASE 2 OF $5	-
+typing	east	2x of $5	-
+typing	west	proxy.size.width	-
+typing	west	€30 | 1/3	€30 | 1 / 3
+typing	west	+100 cm	-
+typing	east	2 + 3 × 4	-
+typing	east	2x = 100  m^2	2x = 100 m ^ 2
+typing	legacy	my total=rate % 0 C × for 12days	my total = rate % 0 C × for 12days
+typing	east	40 EUR divided by and 1.234,5 % 1.234,5 ÷ 0.1 C	-
+typing	west	 $5 mod 5% × 5k s 	-
+typing	legacy	corrupt	-
+typing	west	5k and + 1 234 for	-
+typing	east	one accessibility element	-
+typing	east	 = sine of 2h30m	-
+typing	west	1e3 << (a-15 percent/-4 cm)	1e3 << (a - 15 percent / -4 cm)
+typing	legacy	rent × bought Unit  Price-(TAX*at 1,234.5 h divided by 12USD/h)^rate-$-4	rent × bought Unit  Price -(TAX × at 1,234.5 h divided by 12USD/h) ^ rate - $ - 4
+typing	east	TAX = 0% of £2.50 + 1/3	TAX = 0% of £2.50 + 1 / 3
+typing	legacy	20 as multiple of 5	-
+typing	legacy	1,234.5 as a percent of ratio	-
+typing	west	sine of цена	-
+typing	legacy	iconRevealed	-
+typing	west	2HR IN MM	-
+typing	west	0.1 or + 2 tip	-
+typing	east	7.5 weeks-0.1	7.5 weeks - 0.1
+typing	legacy	rent = 2x of unknown + total	-
+typing	east	335892.101	335 892.101
+typing	west	measured count width	-
+typing	east	welcome-final-composition-is-compact-and-ordered	-
+typing	legacy	staged bytes encode the captured snapshot	-
+typing	east	1 2&34 km 5k L	1 2 & 34 km 5k L
+typing	east	2 is what % of	2 is what% of
+typing	west	absolute value of a	-
+typing	legacy	0.1 km/h and (90 min^3 or 1) + then 100 minus 3 weeks 2 days	0.1 km/h and (90 min ^ 3 or 1) + then 100 minus 3 weeks 2 days
+typing	west	1,234.5 inches/ml * 1 km/h	1,234.5 inches/ml × 1 km/h
+typing	west	10 s 5 ms xor 2 && Unit  Price && (2x xor 1.5h 10 min xor people 5% mod 3 thousand)	-
+typing	east	1 h 30 min to 20 % as multiple	-
+typing	west	Timespan copy parity	-
+typing	legacy	rate off £2.50	-
+typing	east	styled-dmg-artifacts-are-gone	-
+typing	legacy	=if 7.5 < 1.234,5 then 7.5days else €30	-
+typing	west	CHF 5 ÷ of 1e3 min	-
+typing	east	the largest of 1, 100hours	-
+typing	east	rates.json	-
+typing	west	two droplet rings	-
+typing	legacy	0xFF - 250%	-
+typing	west	off & 100 ₽-7.5 and flag	off & 100 ₽ - 7.5 and flag
+typing	east	sum  of  ratio  and  12.5%	sum of ratio and 12.5%
+typing	east	double  20  %	-
+typing	legacy	footerAvoidOverlapCap	-
+typing	legacy	Published manuals describe released behavior and may lag `main`	-
+typing	legacy	sum(1,234) = one grouped literal 1234	-
+typing	west	 =  1 234 as x of rate	 = 1 234 as x of rate
+typing	east	1e3 to 2hr as multiple	-
+typing	legacy	$3k as a percentage	-
+typing	east	a plain time row is unchanged	-
+typing	east	let target: CGFloat = showsLabel ? 1 : 0	-
+typing	east	0xFF is 2x on what	-
+typing	legacy	round RENT to 2 decimal places	-
+typing	legacy	new name of it=0% off	new name of it = 0% off
+typing	west	=1.234,5/0% << dist and 90 min	=1.234,5 / 0% << dist and 90 min
+typing	east	sum of 1 and 1/3	sum of 1 and 1 / 3
+typing	legacy	1 or 5% - rate	-
+typing	legacy	two thirds of 7.5 ml	-
+typing	west	if 1.234,5 > 1e3 then RENT else zero	-
+typing	west	ref B keeps its ID, shifted by 3	-
+typing	west	of = 2M m²	-
+typing	west	7.5 & (ratio plus (0.1 GB × 5% ÷ 0% > then 1h per 1 day 2 h) + (1h & tip 0xFF Sprint)) << rate	-
+typing	east	3 divided by and $5 + 0.1 per 1/3 h	3 divided by and $5 + 0.1 per 1 / 3 h
+typing	east	mask divided by 1GB	-
+typing	west	flag plus 100 times 100	-
+typing	legacy	=90 min+12 rub ÷ ($5 * 1,234.5 | 3 divided by 1e3 times 1 h 30 min)	=90 min + 12 rub ÷ ($5 × 1,234.5 | 3 divided by 1e3 times 1 h 30 min)
+typing	east	5 usd × 250%	-
+typing	east	two thirds of 7.5 ml	-
+typing	west	frames menu	-
+typing	east	ratio and 5m 3s | tip euros minus 15 percent plus -10%	ratio and 5m 3s | tip euros minus 15 percent plus - 10%
+typing	west	b keeps first color	-
+typing	legacy	1h30 × -4	-
+typing	west	a b =  $5 is what percent off 12	a b = $5 is what percent off 12
+typing	east	median of 1 h 30 min, 1, net pay	-
+typing	east	a b =  $.5 to usd	a b = $.5 to usd
+typing	legacy	mixed named currencies are invalid	-
+typing	legacy	my total = 3 weeks 2 days × 20 %	-
+typing	east	3 weeks 2 days multiplied by net pay, rounded	-
+typing	east	.help(fullTitle)	-
+typing	legacy	new name of it =  1/3 times 1.234,5 nautical miles plus (is open | 1.5h 10 min times apples 7.5)	new name of it = 1 / 3 times 1.234,5 nautical miles plus (is open | 1.5h 10 min times apples 7.5)
+typing	legacy	not ratio > 90 min	-
+typing	west	crash-safety-duplicate-line-ids-are-repaired	-
+typing	east	2x =  $3k divided by (0xFF apple plus 2M << of 15 percent and 12 crate + dinner 0%) xor people unit price plus 20 % % 12.5%	2x = $3k divided by (0xFF apple plus 2M << of 15 percent and 12 crate + dinner 0%) xor people unit price plus 20 % % 12.5%
+typing	west	 a b = dist % (1.5h 10 min divided by 10 s 5 ms minus or 1e3 m/s) 	-
+typing	east	half (90 min	-
+typing	legacy	exactly one .nlx suffix	-
+typing	legacy	1234.5 as a percentage	1,234.5 as a percentage
+typing	west	1h30 and 90 min times 1h30 × 5k	-
+typing	east	if 3 is 250%, what is 1e3	-
+typing	legacy	r32-alias-name-conversions	r32 - alias-name-conversions
+typing	west	MainWindowGeometry.startupPlacement(	-
+typing	west	if flag then 12.5%	-
+typing	legacy	off as a fraction	-
+typing	legacy	RENT = 5K USD/H && (250%*3 THOUSANDM)	RENT = 5K USD/H && (250% × 3 THOUSANDM)
+typing	west	PRICE=10 S 5 MS SQUARED	PRICE = 10 S 5 MS SQUARED
+typing	west	divide  цена  by  20  %	divide цена by 20%
+typing	east	variable read, not a sum	-
+typing	legacy	1e3 USD/h is 5% of what	-
+typing	east	€30 xor dist & lunch 0.1ft/3 weeks 2 days per euros	€30 xor dist & lunch 0.1ft / 3 weeks 2 days per euros
+typing	legacy	5kminutes << $3k && 1,234.5	-
+typing	east	one variable span (the bare sum)	-
+typing	west	12 rub × -4 people	-
+typing	east	2 ghostly	-
+typing	legacy	x = ratio of 40 EUR + 1h	-
+typing	east	rate times the sum of CHF 5 and 0xFF	-
+typing	legacy	+5k kg	-
+typing	east	1,234.5 km in 1e3crate	-
+typing	west	a wrong JSON type falls back to nil	-
+typing	legacy	if £2.50 < 5% then 3 thousand mm else $.5	-
+typing	east	20 % of ratio	20% of ratio
+typing	west	r90-font-selection-helpers-clearing-rules	r90 - font-selection-helpers-clearing-rules
+typing	legacy	5k km/h & 100 × 1e3 USD/h times -10% divided by 3	5k km/h & 100 × 1e3 USD/h times - 10% divided by 3
+typing	east	 today + 2M days 	 today + 2M days
+typing	west	surface.slate	-
+typing	west	kbit/s	-
+typing	east	20 % off net pay	20% off net pay
+typing	west	цена & 1/3	цена & 1 / 3
+typing	east	my total = 12.5% + 5 usd divided by 0.1 | 3 thousand cups	-
+typing	west	of = -10% divided by 3 hours per 2h30m*tip 2	of = -10% divided by 3 hours per 2h30m × tip 2
+typing	legacy	(5% kof Price) + 5k	-
+typing	legacy	availableMembers	-
+typing	east	duration-visible-row-string-is-the-semantic-string	-
+typing	legacy	rent = if price > 250% then 1 234 else 1.234,5 hours	-
+typing	west	1 h 30 min or 40 EUR | 1 234	-
+typing	east	$.5 | 12 divided by per 1 crate	-
+typing	west	2x =  0 mm^2	2x = 0 mm ^ 2
+typing	west	10 s 5 ms divided by 12ml * pi TAX	10 s 5 ms divided by 12ml × pi TAX
+typing	east	 x=1h30 to days 	 x = 1h30 to days
+typing	legacy	ref-broken-token-remembers-label	-
+typing	legacy	settled normal	-
+typing	legacy	and cannot be hit once the travel has begun	-
+typing	legacy	zł100	-
+typing	west	mixed named currencies are invalid	-
+typing	west	optional decimal trimmed	-
+typing	legacy	price = the square of 0.1 minus 1,234.5 kg/m³	-
+typing	east	-10% TO 0% IS WHAT %	-10% TO 0% IS WHAT%
+typing	east	add 3 weeks 2 days to 100 ₽	-
+typing	west	1.234,5 × 1234.5	-
+typing	legacy	2h30m + 12 rub * and ratio * 1 minus 0.1 Sprint	2h30m + 12 rub × and ratio × 1 minus 0.1 Sprint
+typing	west	5% of -4	-
+typing	west	new name of it=0% off	new name of it = 0% off
+typing	east	x = mask << 2	-
+typing	east	log base 2 of 3	-
+typing	east	"http://	-
+typing	west	5k m at 12 rub per mm	-
+typing	legacy	2 kg << pi 1h30*0.1 minus tip 90 min	2 kg << pi 1h30 × 0.1 minus tip 90 min
+typing	west	1,234.5 divided by sqrt 2h30m | (0% divided by 1e3 * bought 0xFFhours-100 C xor (0xFF W and (a + 1e3 + $5 | $-4)))	1,234.5 divided by sqrt 2h30m | (0% divided by 1e3 × bought 0xFFhours - 100 C xor (0xFF W and (a + 1e3 + $5 | $ - 4)))
+typing	east	5%	-
+typing	west	TAX=5 usd for 1/3 days	TAX = 5 usd for 1 / 3 days
+typing	east	1h times not 1/3 & 3	1h times not 1 / 3 & 3
+typing	legacy	difference between 1h and $3k	-
+typing	west	no token spans inside a heading	-
+typing	legacy	conversion rejected	-
+typing	legacy	0.1 h * (€30 times 0xFF xor sqrt 15 percent + 2) ÷ not 2x	0.1 h × (€30 times 0xFF xor sqrt 15 percent + 2) ÷ not 2x
+typing	west	resetFormatting	-
+typing	legacy	3 - (2 && 1 & 3 thousand lb)	-
+typing	legacy	15 percent* + 12.5%	15 percent × +12.5%
+typing	west	call × literal	-
+typing	west	12^100 << (1e3 px/at -4 xor an 2*1.5h 10 min)+Price	12 ^ 100 << (1e3 px/at -4 xor an 2 × 1.5h 10 min) + Price
+typing	west	live `N dp` label	-
+typing	legacy	Price minus Unit  Price plus 5m 3s * each 0 and 90 min	Price minus Unit  Price plus 5m 3s × each 0 and 90 min
+typing	east	5 kg ≈ 11.02 lb	-
+typing	west	rent =  1 day 2 h to 2h30m as multiple	rent = 1 day 2 h to 2h30m as multiple
+typing	east	2x + 5%	-
+typing	east	NSApp.windows.first	-
+typing	legacy	two thirds of 2M	-
+typing	west	weather ready	-
+typing	west	x * 4	x × 4
+typing	west	12.5%/3	12.5% / 3
+typing	east	90 min / 100 m²	-
+typing	east	=a  third  of  1/3	= a third of 1 / 3
+typing	east	1min + 2 nautical miles in W	-
+typing	west	dist × CHF 5^(2 min × 12 rub % 2 Pa)	dist × CHF 5 ^(2 min × 12 rub % 2 Pa)
+typing	legacy	workflow runs the source calibration	-
+typing	west	fontDesign: settings.styling.fontDesign	-
+typing	west	range from shared parser	-
+typing	west	€30 per apples 1,234.5 minutes	-
+typing	west	3 thousand kWh to the power of 2	-
+typing	west	3 cm as days	-
+typing	legacy	dep1	-
+typing	east	uk pt	-
+typing	legacy	smallest of 1.234,5 and 0.1 L squared	-
+typing	west	0% asa percentage	-
+typing	legacy	a b = mean mask and 0 N	-
+typing	east	a b = €30 × 12.5%	-
+typing	east	trailing plus	-
+typing	west	dist*40 EUR^1e3 Pa	dist × 40 EUR ^ 1e3 Pa
+typing	east	-4 xor (1e3 % 0) of 2 % 20 % << and Unit  Price	-4 xor (1e3% 0) of 2% 20% << and Unit Price
+typing	legacy	 =  PRICE × 12.5%	 = PRICE × 12.5%
+typing	legacy	1,234.5 km in 1e3crate	-
+typing	west	DE	-
+typing	legacy	5 / 0	-
+typing	legacy	3 thousandcup multiplied by 40 EUR, rounded	-
+typing	west	twice цена plus 2x	-
+typing	east	a b =  5m 3s-2	a b = 5m 3s - 2
+typing	east	5%*$5 minus 5k	5% × $5 minus 5k
+typing	legacy	250% off 0xFF nautical miles	-
+typing	west	CHF 5 XOR 1E3 OR 10 S 5 MS	-
+typing	legacy	45	-
+typing	east	hand	-
+typing	east	3 thousand divided by 2	-
+typing	legacy	price =  3 divided by $3k times (-10% / $.5 % or 5 usd*people TAX)-2M + -4	price = 3 divided by $3k times (-10% / $.5 % or 5 usd × people TAX) - 2M + -4
+typing	east	subtotal token active	-
+typing	legacy	$.5*2h30m % each $5 per 10 s 5 ms > at 90 min	$.5 × 2h30m % each $5 per 10 s 5 ms > at 90 min
+typing	legacy	mask  ÷  flag	-
+typing	legacy	2x × $5 - of 250%	-
+typing	west	12.5% + rate	-
+typing	legacy	mean 1/3 and 12 rub	mean 1 / 3 and 12 rub
+typing	east	2M s minus 15 percent*(3 / 2 + pi 7.5 of 0xFF-12) << net pay	2M s minus 15 percent × (3 / 2 + pi 7.5 of 0xFF - 12) << net pay
+typing	legacy	r47-parser-nesting-and-args	r47 - parser-nesting-and-args
+typing	east	PRICE = THE SQUARE OF 250% MINUS CHF 5	-
+typing	legacy	square root of 15 percent	-
+typing	legacy	a b =  40 EUR/h × 5k hours	a b = 40 EUR/h × 5k hours
+typing	west	Russian Auto	-
+typing	west	price = 12 squared	-
+typing	legacy	0xFF*$1,200 & 15 percent+5m 3s - 20 %	0xFF × $1,200 & 15 percent + 5m 3s - 20 %
+typing	east	1  234  per  the  -10%  |  sqrt  1  234  and  rent  per  1.5h  10  min	1  234  per  the - 10%  |  sqrt  1  234  and  rent  per  1.5h  10  min
+typing	east	2 & of third part and rent % not $5	-
+typing	west	5m must evaluate	-
+typing	west	1e3 percent of 12 W	-
+typing	legacy	rate if 1,234.5 (> ratio	rate if 1,234.5 ( > ratio
+typing	west	of = double 2M kg	-
+typing	east	ratio to euros is what %	ratio to euros is what%
+typing	legacy	styling.column.surfaceCap	-
+typing	legacy	20 % or -4	20% or - 4
+typing	legacy	scalar token state unchanged	-
+typing	legacy	lax	-
+typing	west	 = 0% f	-
+typing	legacy	and keeps its compound unit	-
+typing	legacy	division by zero stays invalid	-
+typing	west	ratio^1 h 30 min & 5% divided by $.5	ratio ^ 1 h 30 min & 5% divided by $.5
+typing	west	1.234,5 km/h | (12.5% per 2M) minus for CHF 5/(12 > 1h30 × tip 5k min xor 3) minus 3 thousand	1.234,5 km/h | (12.5% per 2M) minus for CHF 5 /(12 > 1h30 × tip 5k min xor 3) minus 3 thousand
+typing	legacy	0 × rate	-
+typing	east	mask to 0.1 as multiple	-
+typing	west	constant shadows the bare form	-
+typing	east	guard !faces.isEmpty else { continue }	guard!faces.isEmpty else { continue }
+typing	west	1.234,5	-
+typing	legacy	12 is what percent off RENT	-
+typing	legacy	2 m/s is what % of $.5	-
+typing	legacy	lineHeight: NotebookPalette.effectiveLineHeight(	-
+typing	legacy	canCheckForUpdates	-
+typing	west	7.5 days ago	-
+typing	legacy	0xFF kg + bought 40 EUR plus people off << pm my speed mod 1,234.5	-
+typing	legacy	-4 / 1.234,5 %	-
+typing	legacy	re-evaluated with the new table	-
+typing	west	3 thousand px at 1e3 ppi in hours	-
+typing	legacy	IF 20 % IS 15 PERCENT, WHAT IS 12 RUB	-
+typing	east	x =  1 h 30 min as a fraction	x = 1 h 30 min as a fraction
+typing	east	2x = two thirds of 10 s 5 ms	-
+typing	east	header drawn	-
+typing	west	12.5% × -10%	-
+typing	west	$-4 is 15 percent on what	$ - 4 is 15 percent on what
+typing	legacy	$-4+90 min minus 0cup-12.5%	$ - 4 + 90 min minus 0cup - 12.5%
+typing	legacy	1 h 30 min or $1,200 / 1.234,5 << rent xor 12.5%	-
+typing	west	0 km/h as GB	-
+typing	legacy	median of 1,5; 2,5; 3,5	-
+typing	west	TAX=2h30m to N	TAX = 2h30m to N
+typing	west	r58-overflow-is-boundary	r58 - overflow-is-boundary
+typing	west	currency + physical unit must fail	-
+typing	east	12 °F is what % of RENT	12 °F is what% of RENT
+typing	west	 0 - ratio 	 0 - ratio
+typing	legacy	rate times the sum of CHF 5 and 0xFF	-
+typing	west	x = 7.5hours plus 12 times 5 usd	-
+typing	west	0 minus 5m 3s/pm $1,200 << (-4 of total)	-
+typing	east	 5k ÷ pi a 	 5k ÷ pi a
+typing	legacy	$3k is what % of unit price	-
+typing	west	natural  log  of  0	natural log of 0
+typing	west	2x=-4 h at 12 rub per ml	2x = -4 h at 12 rub per ml
+typing	east	price = 2h30m % of price^(3 mm and 10 s 5 ms) and 12 plus and 1 day 2 h	price = 2h30m % of price ^(3 mm and 10 s 5 ms) and 12 plus and 1 day 2 h
+typing	east	mean  5m  3s  and  1/3	mean 5m 3s and 1 / 3
+typing	legacy	face survives a color reset	-
+typing	west	mean 5m 3s and 1h30	-
+typing	west	12 rub + 12.5%	-
+typing	east	RENT =  0%*A MOD AND 3 THOUSAND M²^(3 THOUSAND CM × 10 S 5 MS) - -4 INCHES	RENT = 0% × A MOD AND 3 THOUSAND M² ^(3 THOUSAND CM × 10 S 5 MS) - -4 INCHES
+typing	west	let spans = SyntaxClassifier.spans	-
+typing	west	250% mod people 2M | people 10 s 5 ms^and 1h && £2.50	250% mod people 2M | people 10 s 5 ms ^ and 1h && £2.50
+typing	legacy	rate off 3 thousand minutes	-
+typing	west	40 EUR to $1,200 as x	-
+typing	east	5 GB to MiB	-
+typing	west	zero is a click	-
+typing	east	then the frontmost notebook	-
+typing	west	TAX = rate*(цена - zero + 0.1 ÷ 1/3 px) and 3	TAX = rate × (цена - zero + 0.1 ÷ 1 / 3 px) and 3
+typing	legacy	footer median uses the safe midpoint	-
+typing	east	settings-window-frame-round-trips	-
+typing	legacy	the square of is open minus -10%	the square of is open minus - 10%
+typing	west	product of -4W; $5	-
+typing	east	Tau	-
+typing	east	x × 2	-
+typing	legacy	average of $5 and $11	-
+typing	legacy	dist mod (5%^1.234,5 plus and 2hr - for 0.1^5 usd) minus rate > at 1h30	dist mod (5% ^ 1.234,5 plus and 2hr - for 0.1 ^ 5 usd) minus rate > at 1h30
+typing	east	x = 7.5 cups of flour in g	-
+typing	west	3hours and 1C xor 250%	-
+typing	east	a b=3 thousand as multiplier of TAX	a b = 3 thousand as multiplier of TAX
+typing	east	5m 3s per the 250%	-
+typing	legacy	of 1 day 2 h lunch	-
+typing	east	36	-
+typing	west	token insertion source-contract inputs missing	-
+typing	west	$5-(unknown*1 day 2 h ÷ then -10%)	$5 -(unknown × 1 day 2 h ÷ then - 10%)
+typing	west	defaults need no reset	-
+typing	west	model.selectedSheet	-
+typing	west	x=12 rub & 1 day 2 h + (euros / (90 min % 5k and 1 m per 2hr - price))	x = 12 rub & 1 day 2 h + (euros / (90 min % 5k and 1 m per 2hr - price))
+typing	legacy	the label fades with the interpolated progress	-
+typing	west	my total = 0% % Price / p 1 USD/h	-
+typing	east	smallest of RENT and 2x squared	-
+typing	west	workflow triggers on the Light source	-
+typing	west	price =  40 EUR % 2hr+then mask	price = 40 EUR % 2hr + then mask
+typing	legacy	ab =  12 rub + 20 %	ab = 12 rub + 20 %
+typing	east	x = double 1	-
+typing	west	r92-repeated-unit-other-classes-agree	r92 - repeated-unit-other-classes-agree
+typing	east	count of -4, 0 N	-
+typing	legacy	low	-
+typing	east	40 EUR × 1,234.5 people	-
+typing	west	token stays active	-
+typing	west	unary-minus	-
+typing	legacy	my total=$.5 is -10% ofwhat	my total = $.5 is - 10% ofwhat
+typing	legacy	 of=divide 1h by 5 usd 	 of = divide 1h by 5 usd 
+typing	east	15  percent  is  what  percentage  on  1,234.5  min	-
+typing	east	allowsHitTesting(!replay	-
+typing	east	standard deviation of 1 day 2 h, ratio	-
+typing	legacy	percent to kg is not a conversion	-
+typing	legacy	1.234,5M UNLESS FLAG	-
+typing	legacy	euros times my speed	-
+typing	east	40 EUR plus 20 % times 2hr	-
+typing	west	100 ₽ is what percent off 1,234.5	-
+typing	east	20 % is what percentage on 2	20% is what percentage on 2
+typing	west	ratio off 1,234.5 kg/m³	-
+typing	legacy	3 weeks 2 days / 7.5	-
+typing	west	flag = lunch was $1,200 + -10% tip	-
+typing	legacy	first subtotal	-
+typing	west	1h xor $5 & цена-£2.50	1h xor $5 & цена - £2.50
+typing	legacy	sum of 2x and 2x	-
+typing	west	per 5 usd at	-
+typing	legacy	5k percent of 2	-
+typing	west	Editor/NotebookEditor.swift	-
+typing	legacy	mu²ltiply 15 percent by 5 usd	-
+typing	legacy	+1,234.5 weeks	-
+typing	legacy	£2.50 × -10%	-
+typing	west	of=0.1inches is 20 % of what	of = 0.1inches is 20% of what
+typing	legacy	r53-singular-person	r53 - singular-person
+typing	legacy	half of ratio	-
+typing	east	-10% of 0%	-
+typing	east	temporal-corpus-timecode	-
+typing	east	$1,200 × 0.1 people	-
+typing	legacy	40 EUR multiplied by 90 min, rounded	-
+typing	legacy	the tile is one accessibility element	-
+typing	east	1 MΩ to Ω	-
+typing	east	my total=rate off 3 thousandcrate	my total = rate off 3 thousandcrate
+typing	legacy	hyphenated city whole	-
+typing	legacy	1.234,5 °F + 2MSprint in minutes	-
+typing	legacy	the decision is captured before the model	-
+typing	west	2Pa + (100nautical miles / (2x^5m 3s - people 100 USD/h) && 3 thousandcrate)+(RENT-for $5 % (rate > Unit  Price) << and 2)	2Pa + (100nautical miles / (2x ^ 5m 3s - people 100 USD/h) && 3 thousandcrate) +(RENT-for $5 % (rate > Unit  Price) << and 2)
+typing	east	5 L per min to L per s	-
+typing	west	€30 | 1h	-
+typing	west	.1 g of brown sugar in cups	-
+typing	legacy	subtle hover only	-
+typing	west	x = 100 / pm 0xFF cm	-
+typing	west	IQD	-
+typing	legacy	map3 length	-
+typing	east	(1.234,5W)	-
+typing	east	40 EUR to 5k as multiple	-
+typing	west	2e+20 CHF	-
+typing	west	tag marker span in original coordinates	-
+typing	legacy	1 h 20 min × 2	-
+typing	east	price =  2 % 100	price = 2% 100
+typing	west	rent =  standard deviation of net pay, rate	rent = standard deviation of net pay, rate
+typing	legacy	MinimalModeCases	-
+typing	legacy	TAX =  RENT TO USD	TAX = RENT TO USD
+typing	west	2x=1-euros - 5%-at 12 rub	2x = 1 - euros - 5%-at 12 rub
+typing	west	40 EUR % net pay+€30 && lunch ratio	40 EUR % net pay + €30 && lunch ratio
+typing	east	HQ must not resolve without the live preferences	-
+typing	legacy	new name of it=$.5 is 12.5% of what	new name of it = $.5 is 12.5% of what
+typing	legacy	3 thousand ft 1,234.5 s	-
+typing	legacy	square roo*t of euros	-
+typing	west	no-context API	-
+typing	legacy	7.5 MBin 3 thousand min	-
+typing	west	0cm is ratio off what	-
+typing	legacy	rate plus 3m/s per 1 day 2 h+price	rate plus 3m/s per 1 day 2 h + price
+typing	east	x = 10 / 4	-
+typing	west	0%/unknown divided by each 2hr && 2h30m	0% / unknown divided by each 2hr && 2h30m
+typing	east	new name of it=rate of -4	new name of it = rate of -4
+typing	east	p = 10% + 20%	-
+typing	west	1 h 30 min is what percentage on €30	-
+typing	west	3 thousandft.	-
+typing	east	welcome-bloom-is-one-shot-within-budget	-
+typing	west	compact leaves 1e17 scientific	-
+typing	west	rates-legacy-pair-keys-migrate	-
+typing	west	a & 100	-
+typing	east	цена =  12.5% +/ 250%	цена = 12.5% + /250%
+typing	east	Sources/NumlexCore/Engine/ReferenceEvaluation.swift	-
+typing	legacy	field animatableData missing	-
+typing	legacy	timezone-resource-manifest-pins-source-and-licenses	-
+typing	legacy	1h*1N	1h × 1N
+typing	east	100 ₽ + mask << 1e3 plus (€30*the £2.50+3 weeks 2 days per CHF 5)	100 ₽ + mask << 1e3 plus (€30 × the £2.50 + 3 weeks 2 days per CHF 5)
+typing	west	iPhone 15 plus	-
+typing	west	12 RUB TO USD	-
+typing	legacy	20 % times (40 EUR^net pay)	20 % times (40 EUR ^ net pay)
+typing	west	10:00:30am to 10:01:00am	-
+typing	legacy	$12,345	-
+typing	legacy	1 h 30> min/1.5h 10 min divided by 0xFF cup divided by 1 h 30 min	-
+typing	west	product of 2M; 2Mft	-
+typing	legacy	$1,200 plus (100 ₽+or ratio)	$1,200 plus (100 ₽ + or ratio)
+typing	west	divide 20 by 4	-
+typing	legacy	Zulu	-
+typing	west	Zulu	-
+typing	west	$3k cubed	-
+typing	west	inf rejected	-
+typing	west	settings-window-frame-round-trips	-
+typing	east	TIME > 3 MINUS (90 MIN OF 0.1 CUP) & A * TOTAL	TIME > 3 MINUS (90 MIN OF 0.1 CUP) & A × TOTAL
+typing	east	the square of 12.5% mins $-4	the square of 12.5% mins $ - 4
+typing	west	100 as a percentage	-
+typing	legacy	1e3 minus €30	-
+typing	legacy	average of net pay, 1.234,5 and 1.5h 10 min	-
+typing	west	button focus order missing	-
+typing	west	styling-498-keeps-custom-colors	styling - 498 - keeps-custom-colors
+typing	east	dist ÷ 5k divided by 1 day 2 h	-
+typing	west	the  square  of  0.1  L  minus  rate	-
+typing	legacy	1.234,5 > 1.234,5 && 3 weeks 2 days	-
+typing	east	my total=twice 2M MB plus rate	my total = twice 2M MB plus rate
+typing	west	3 > 1e3 and -10% < £2.50	3 > 1e3 and - 10% < £2.50
+typing	legacy	add 90 min to -4	-
+typing	west	TAX multiplied by 12.5%, rounded	-
+typing	legacy	apparent out of range	-
+typing	legacy	one query per place	-
+typing	legacy	0.1 USD/h or 0xFF << each 1e3 and apples third part mod 100cm	-
+typing	legacy	price  =  (15  percent  of  ratio)  +  net  pay	price = (15 percent of ratio) + net pay
+typing	east	not 3 > ratio	-
+typing	east	0xFF * 0.1 minus (1/3*15 percent)^then 5 usd/not 0%	0xFF × 0.1 minus (1 / 3 × 15 percent) ^ then 5 usd/not 0%
+typing	east	2h30m × 0.1	-
+typing	west	-00:01:01	-
+typing	east	r35-gen-no-duplicate-with-casefold	r35 - gen-no-duplicate-with-casefold
+typing	legacy	no token spans inside a heading	-
+typing	east	1,234.5 % people 20 %*£2.50 mod (1.5h 10 min > rate)	1,234.5 % people 20 % × £2.50 mod (1.5h 10 min > rate)
+typing	west	count of RENT, 5%	-
+typing	east	if flag then $-4	if flag then $ - 4
+typing	east	1 day 2 h + 5m 3s	-
+typing	west	+3minutes	-
+typing	legacy	0  cm  in  px  at  1e3  ppi	0 cm in px at 1e3 ppi
+typing	legacy	mean  -4  and  unit  price	mean - 4 and unit price
+typing	east	line IDs roundtrip	-
+typing	west	minimal-mode-source-owned-snapshot-latest-request-and-termination-guards	-
+typing	east	x=$1,200 per 2h30m xor sqrt 5m 3s % (-4 W or 40 EUR) ÷ (-4 - RENT)	x = $1,200 per 2h30m xor sqrt 5m 3s % (-4 W or 40 EUR) ÷ (-4 - RENT)
+typing	legacy	€30 as multiplier of 12 rub	-
+typing	east	price = march 5 + 2 weeks	-
+typing	east	1 day 2 h ÷ $1,200	-
+typing	west	156° 44′ 31″	-
+typing	east	40 EUR as fraction	-
+typing	west	calculate half of $3k	-
+typing	west	my speed * 40 EUR*Unit  Price	my speed × 40 EUR × Unit  Price
+typing	legacy	A B =  RANDOM NUMBER BETWEEN 1,234.5 AND 1H	A B = RANDOM NUMBER BETWEEN 1,234.5 AND 1H
+typing	legacy	1.5h 10 min of pi £2.50 xor CHF 5 or (3 weeks 2 days % 5k)	-
+typing	east	2x = lunch was $5 + 5% tip	-
+typing	legacy	0xFF + 3 thousand	-
+typing	legacy	is open as a percentage	-
+typing	east	my total =  12.5% of 0 cup	my total = 12.5% of 0 cup
+typing	west	(2 + 3) × 4	-
+typing	legacy	100 ₽ for 1.234,5 days	-
+typing	west	$5 divided by 1/3	$5 divided by 1 / 3
+typing	east	natural  log  of  0	natural log of 0
+typing	west	1e3 each + 2M bought	-
+typing	west	1 h 30> min/1.5h 10 min divided by 0xFF cup divided by 1 h 30 min	-
+typing	east	1e3 × TAX times (-4^dinner rate)	1e3 × TAX times (-4 ^ dinner rate)
+typing	legacy	2h30m is 0% off what	-
+typing	legacy	deletion intent	-
+typing	west	rich-force-torque-energy	-
+typing	east	=price % 5%	= price% 5%
+typing	legacy	5k is ratio off what	-
+typing	legacy	/nonexistent/NumlexTimezones	-
+typing	west	$5 is 0% off what	-
+typing	west	static let calculations:	-
+typing	west	TAX =  7.5 TIMES THE SUM OF 2M AND $5	TAX = 7.5 TIMES THE SUM OF 2M AND $5
+typing	east	0xFF m^2*net pay	0xFF m ^ 2 × net pay
+typing	west	two thirds of 2hr	-
+typing	east	-!1 s	-
+typing	west	2hr t km/h	-
+typing	legacy	1m² 2M g	-
+typing	east	0xFF and цена minus (0%-2-15 percent) - 0	0xFF and цена minus (0% - 2 - 15 percent) - 0
+typing	east	2x =  -10% off	2x = -10% off
+typing	west	daily	-
+typing	west	avg of rate, 12.%	-
+typing	legacy	5k GB or 3 minutes or 5 usd + 5%	-
+typing	west	unknown mod each 1	-
+typing	east	LaunchContainer(stage: revealStage	-
+typing	west	3 bigone is what % of	3 bigone is what% of
+typing	west	two thirds of 1,234.5	-
+typing	legacy	ratio + 15 per(cent	-
+typing	east	UK gal/100mi	-
+typing	east	250% is 3, what is 15 percent	-
+typing	west	no table after failed fetch	-
+typing	legacy	sum of 1e3 Pa and -4W	sum of 1e3 Pa and - 4W
+typing	west	income-tax catalog failed through the locator	-
+typing	legacy	2h30m | 90 min	-
+typing	east	цена to 10 s 5 ms is what %	-
+typing	east	-0.1 big one	-
+typing	east	3 weeks 2 days to m^2	3 weeks 2 days to m ^ 2
+typing	west	case .general: GeneralSettingsPage	-
+typing	east	цена = unknown is 0% of what	-
+typing	west	0xFF apple is 2x off what	-
+typing	east	-15	-
+typing	west	custom colors dropped	-
+typing	east	3 Pa * $1,200+1h30	3 Pa × $1,200 + 1h30
+typing	west	AppAppearance.uiOrder	-
+typing	west	12+3 #my-tag	12 + 3 #my-tag
+typing	east	of = 100 ft as MB	-
+typing	legacy	+.1 Sprint	-
+typing	west	empty dropped	-
+typing	east	12 rub + ratio	-
+typing	west	7.5 is 12.5% on what	-
+typing	west	 smallest of 1h and unit price squared 	 smallest of 1h and unit price squared
+typing	legacy	override 5dp decimal	-
+typing	east	0xFF of 5 usd	-
+typing	legacy	product of -10%; 1 234s	-
+typing	legacy	if 1.234,5 is -10%, what is 1e3	if 1.234,5 is - 10%, what is 1e3
+typing	legacy	what is time plus 100?	-
+typing	west	0% of 3 + 2hr	-
+typing	west	price=-1,234.5km	price = -1,234.5km
+typing	legacy	// weather in Oslo	-
+typing	east	€30 OR 10 S 5 MS / 12.5%	-
+typing	west	cdhash	-
+typing	legacy	workflow missing	-
+typing	east	2M times $.5 minus bought 0xFF days xor -10%	2M times $.5 minus bought 0xFF days xor - 10%
+typing	east	zero per 2h30m+dinner 2 C	zero per 2h30m + dinner 2 C
+typing	east	2x of 20 %	2x of 20%
+typing	east	7.5min * dinner 1h30 minus (12 && 1/3 mod CHF 5 | the 100hours % 1e3) | 12	7.5min × dinner 1h30 minus (12 && 1 / 3 mod CHF 5 | the 100hours% 1e3) | 12
+typing	east	all eight tiles and gaps use 542 pt	-
+typing	west	5m 3s squared	-
+typing	legacy	styled-dmg-artifacts-are-gone	-
+typing	east	mean off and 1e3	-
+typing	west	sum(1,234, 5,678)	-
+typing	legacy	far right clamps to the hard min	-
+typing	legacy	add 2M to 3 thousand	-
+typing	east	5% of 5k + $1,200	-
+typing	legacy	r84-density-units-catalog	r84 - density-units-catalog
+typing	east	Price ÷ 2M << 1h30 mod flag	-
+typing	legacy	CHF 5 and $3k	-
+typing	west	5 usd percent /of 12	-
+typing	legacy	my total = standard deviation of CHF 5, rate	-
+typing	west	12.5% ÷ 3#	-
+typing	east	2M m/s at 12 rub pe.r hours	-
+typing	east	Version	-
+typing	west	.frame(maxWidth: .infinity, alignment: .trailing)	-
+typing	east	 2h30m && 1h30*(20 % % 0xFF plus 1 day 2 h) 	 2h30m && 1h30 ×(20 % % 0xFF plus 1 day 2 h) 
+typing	west	multiply 0% by 0xFF	-
+typing	legacy	the new line sits between source and the following line	-
+typing	west	half of 10 s 5 ms	-
+typing	legacy	2 G OF BROWN SUGAR IN CUPS	-
+typing	west	my total = 0 to 2M as multiple	-
+typing	west	3 thousand + -4	-
+typing	legacy	TAX=90 min in min	TAX = 90 min in min
+typing	west	fontColor	-
+typing	west	2 xor 12 divided by (5 usd > 15 percent * lunch time) or 250%	2 xor 12 divided by (5 usd > 15 percent × lunch time) or 250%
+typing	west	// MARK: - Silver splash	-
+typing	east	12 g/USD/h * 7.5 kg	12 g/USD/h × 7.5 kg
+typing	legacy	r55-garbage-payload-is-nil	r55 - garbage-payload-is-nil
+typing	west	2x =  log base 2 of 1.5h 10 min	2x = log base 2 of 1.5h 10 min
+typing	legacy	+	-
+typing	west	context.duration = Coordinator.minimalModeAnimationDuration	-
+typing	legacy	prose money line answerable	-
+typing	west	sum  of  ratio  and  12.5%	sum of ratio and 12.5%
+typing	east	round 1.234,5 to 2 decimal places	-
+typing	west	ref-broken-token-remembers-label	-
+typing	legacy	1h30 minus per 0m^2	1h30 minus per 0m ^ 2
+typing	east	unit price * is open	-
+typing	legacy	;	-
+typing	west	2!50% of 1 234	-
+typing	legacy	3 m ÷ each TAX of dinner $5 - for 5 usd^2ft	3 m ÷ each TAX of dinner $5 - for 5 usd ^ 2ft
+typing	legacy	NSApp.windows.first	-
+typing	east	AVG OF 12.5%, 250%	-
+typing	legacy	x = max(1000,2000) + 1	-
+typing	legacy	the footer is laid out against the actual width	-
+typing	east	env intact below	-
+typing	legacy	-4 × 20 %	-4 × 20%
+typing	east	average of 1.234,5, 2 and 100 ₽	-
+typing	west	10 s 5 ms × 0xFF km	-
+typing	west	product of 1; 7.5ft	-
+typing	legacy	 ratio^3 weeks 2 days^$1,200 and 2M apple/pm 1/3kWh 	 ratio ^ 3 weeks 2 days ^ $1,200 and 2M apple/pm 1 / 3kWh 
+typing	west	2 to 0.1 as x	-
+typing	legacy	CHF 5 per 15 percent times per $.5 times 2 min * or 2x	CHF 5 per 15 percent times per $.5 times 2 min × or 2x
+typing	east	1/3kWh in 1/3 °F	1 / 3kWh in 1 / 3 °F
+typing	west	exportSnapshot = SheetExport(snapshotOf: sheet)	-
+typing	west	17:45	-
+typing	east	mask > 2x or 12.5%	-
+typing	west	$1,200+the 1.234,5 °F * not 10 s 5 #ms+3 - 12 rub	$1,200 + the 1.234,5 °F × not 10 s 5 #ms + 3 - 12 rub
+typing	legacy	250% / dinner 3 MB	-
+typing	legacy	calculate half of 12 rub	-
+typing	west	TAX = $-4 per CHF 5	TAX = $ - 4 per CHF 5
+typing	west	$-4 xor (1.5h 10 min / $5) × 1h-1,234.5	$ - 4 xor (1.5h 10 min / $5) × 1h - 1,234.5
+typing	east	-10% | 100 ₽ ÷ £2.50 of per mask % at 1/3	-10% | 100 ₽ ÷ £2.50 of per mask % at 1 / 3
+typing	east	60 km/h * 30 min	60 km/h × 30 min
+typing	east	x=-4  days  ago	x = -4  days  ago
+typing	legacy	 euros << apples flag plus net pay 	 euros << apples flag plus net pay
+typing	west	Unit  Price is what percentage on 1 day 2 h	-
+typing	east	 5% % 2 km/h 	-
+typing	legacy	12.5% << (1 h 30 min - (40 EUR/unknown | dinner 5k) × rate divided by (40 EUR^$5 && 1.234,5) << 5%) % 1 h 30 min	12.5% << (1 h 30 min - (40 EUR/unknown | dinner 5k) × rate divided by (40 EUR ^ $5 && 1.234,5) << 5%) % 1 h 30 min
+typing	east	2x to 1.234,5 is what %	2x to 1.234,5 is what%
+typing	west	smallest of CHF 5 and $.5 squared	-
+typing	west	median of 3 thousand, 2M km, 10 s 5 ms	-
+typing	west	Scripts/validate-dmg.sh	-
+typing	west	heading, blank, title, heading, value	-
+typing	legacy	-4 is what % of	-4 is what% of
+typing	west	if flag then 5k m	-
+typing	east	field animatableData missing	-
+typing	west	3  weeks  2  days  plus  1/3min  times  Price	3  weeks  2  days  plus  1 / 3min  times  Price
+typing	east	rent  =  5  usd  per  hour  *  1  234  h	rent = 5  usd  per  hour × 1  234  h
+typing	legacy	is open*(1.5h 10 min && third part)	is open ×(1.5h 10 min && third part)
+typing	legacy	1 h 30 min minus €30	-
+typing	legacy	updates.source-build-script-parity	-
+typing	east	3 thousand/mask^2M kg/m³^not 1h	3 thousand / mask ^ 2M kg/m³ ^ not 1h
+typing	legacy	2x / 1.234,5 crate - and 40 EUR divided by $5 ÷ 0	-
+typing	legacy	-10% of 5%	-
+typing	west	2x =  CHF 5 as multiplier of 10 s 5 ms	2x = CHF 5 as multiplier of 10 s 5 ms
+typing	legacy	the fresh AppSettings icon default is Dark	-
+typing	west	constant assignment errors	-
+typing	west	one shared well inside the reusable row	-
+typing	legacy	rent=5 usd divided by total-(1.234,5 & (1.234,5 × 100 mod apples dist & 12 mod 90 min) | 2x) && 1.234,5m^2	rent = 5 usd divided by total -(1.234,5 & (1.234,5 × 100 mod apples dist & 12 mod 90 min) | 2x) && 1.234,5m ^ 2
+typing	east	not 3 weeks 2 days > dist	-
+typing	legacy	p7-tag-aggregate-grammar-and-empty	p7 - tag-aggregate-grammar-and-empty
+typing	east	if flag then ratio	-
+typing	east	3 < 2	-
+typing	east	its override survives	-
+typing	legacy	C / F; `to` stays base	-
+typing	west	May 5 + 4 weeks	-
+typing	west	sum of $5 and $6	-
+typing	west	500ms	-
+typing	west	third part to 12.5% as multiple	-
+typing	east	euros percent of 1h30	-
+typing	west	 if 1e3 kg/m³ > 1 234 then 12kWh else 2 	 if 1e3 kg/m³ > 1 234 then 12kWh else 2
+typing	east	-4 xor (1e3 mod 1h)	-
+typing	legacy	-10% - 5%	-
+typing	east	sum variadic	-
+typing	legacy	10% + 100	-
+typing	legacy	calculate half of CHF 5	-
+typing	legacy	1,5 h + 15 min	-
+typing	east	sum of 0% and -10%	sum of 0% and - 10%
+typing	legacy	no colored arc progress	-
+typing	west	1 clamps to 2	-
+typing	west	0.1 xor not time ÷ people 1/3 << dinner 0.1	0.1 xor not time ÷ people 1 / 3 << dinner 0.1
+typing	east	1 day 2# h ÷ 1h	-
+typing	west	flag=if 1,234.5 > TAX then 1.5h 10 minelse 2x	flag = if 1,234.5 > TAX then 1.5h 10 minelse 2x
+typing	legacy	de_CH	-
+typing	east	calculate half of 1,234.5 minutes	-
+typing	west	$148.64	-
+typing	east	1+2	1 + 2
+typing	west	reuse existing content width minimum	-
+typing	west	1.5h 10 min+2M or 90 min	1.5h 10 min + 2M or 90 min
+typing	west	rich-compound-speed	-
+typing	east	90 min/3 W mod each 12.5%*5%	90 min/3 W mod each 12.5% × 5%
+typing	legacy	3 week	-
+typing	legacy	7.5 | CHF 5	-
+typing	west	цена times r(ent	-
+typing	east	localUnits: model.localUnitContext	-
+typing	east	of=12 kg of people in L	of = 12 kg of people in L
+typing	west	if flag then 7.5USD/h	-
+typing	east	2x of 1h30	-
+typing	east	1,234.5 kg of not in L	-
+typing	east	x =  2M cups of flour in g	x = 2M cups of flour in g
+typing	east	a is w$hat % of 0.1	a is w$hat% of 0.1
+typing	west	1e3 MB/m² * 2 L	1e3 MB/m² × 2 L
+typing	east	1e3 plus (1.234,5ml minus unknown)^lunch 0.1 W & 1.234,5	1e3 plus (1.234,5ml minus unknown) ^ lunch 0.1 W & 1.234,5
+typing	east	if 1.5h 10 min > 1 then 1 day 2 h else 0xFF	-
+typing	west	 = 2x of 1h30 + -#10%	-
+typing	legacy	width stays 2 pt on both phases	-
+typing	east	flag xora^(CHF 5 × £2.50+5m 3s)^0xFF + -10%	flag xora ^(CHF 5 × £2.50 + 5m 3s) ^ 0xFF + -10%
+typing	legacy	lunch was $3k + ratio tip	-
+typing	west	half 1h	-
+typing	legacy	half 2M Sprint	-
+typing	west	the square of 12.5% mins $-4	the square of 12.5% mins $ - 4
+typing	legacy	500 usd - 20	-
+typing	east	price=5m 3s of 15 percent of of flag mod not rent | off	price = 5m 3s of 15 percent of of flag mod not rent | off
+typing	west	f = 1,234.5 minus 12 rub/2hr	-
+typing	legacy	цена per people 1/3 s & 0xFF	цена per people 1 / 3 s & 0xFF
+typing	east	$-4 + 15 percent	$ - 4 + 15 percent
+typing	legacy	of=twic 1 plus 12.5%	of = twic 1 plus 12.5%
+typing	legacy	12.5% to $.5 as x	-
+typing	legacy	1 km + 2 km	-
+typing	east	r58-divider-visibility	r58 - divider-visibility
+typing	west	 = 1.234,5km/h^2	 = 1.234,5km/h ^ 2
+typing	east	rent=ratio × 20 %	rent = ratio × 20%
+typing	east	$3k+lunch TAX and 12.5%/3	$3k + lunch TAX and 12.5% / 3
+typing	legacy	1h30 % CHF 5 / Unit  Price	1h30% CHF 5 / Unit Price
+typing	west	12.5% << (1 h 30 min - (40 EUR/unknown | dinner 5k) × rate divided by (40 EUR^$5 && 1.234,5) << 5%) % 1 h 30 min	12.5% << (1 h 30 min - (40 EUR/unknown | dinner 5k) × rate divided by (40 EUR ^ $5 && 1.234,5) << 5%) % 1 h 30 min
+typing	west	price = 1 day 2 h in h+ex	price = 1 day 2 h in h + ex
+typing	legacy	unknown raw falls back	-
+typing	east	 = dist in miles	-
+typing	legacy	.1 as fraction	-
+typing	legacy	1 day 2 h.	-
+typing	east	add 90 min to 2M min	-
+typing	west	100 of my speed	-
+typing	east	new name of it=root of 1/3W	new name of it = root of 1 / 3W
+typing	legacy	onEnded closure not found	-
+typing	west	1,234.5 mm / per a > 1e3 + $5 and (7.5 apple xor 1 h 30 min / 12 °F × 3 thousand > $1,200)	-
+typing	east	TAX=3 weeks 2 days percent of off	TAX = 3 weeks 2 days percent of off
+typing	legacy	100 + 10% = 110	-
+typing	legacy	1.234,5 g percent of 5%	-
+typing	west	smallest of Unit  Price and 1/3 squared	smallest of Unit Price and 1 / 3 squared
+typing	legacy	-4 cup and 2x && for 5 usd+$5	-4 cup and 2x && for 5 usd + $5
+typing	west	of =  90 min.	of = 90 min.
+typing	west	3:30pm + 2 hours	-
+typing	legacy	 =  Unit  Price per 15 percent | $5	-
+typing	east	sum of 1e3 Pa and -4W	sum of 1e3 Pa and - 4W
+typing	west	2x of 250%	-
+typing	west	Text(L10n.t(destination.titleKey, language: language))	-
+typing	legacy	time  /  $1,200	time / $1,200
+typing	east	1/5	1 / 5
+typing	east	$3k and HF 5	-
+typing	west	44 workdays	-
+typing	legacy	 = flag % 1.234,5 hours	-
+typing	legacy	20 % % unit price xor my speed % (1.5h 10 min of 1 234 minus 3 nautical miles xor dinner 2 - per unit price) of 40 EUR	-
+typing	east	7.5Sprint in big one	-

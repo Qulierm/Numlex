@@ -4,14 +4,14 @@ import { el, icon, isMac } from "./dom.ts";
 import { answerText, Editor, rowAt } from "./editor.ts";
 import { newId } from "./identity.ts";
 import { openMenu } from "./menu.ts";
+import { openSettings, showMessage, statisticNames } from "./preferences.ts";
 import {
+  applyLook,
   environment,
-  MAX_ANSWERS,
-  MIN_ANSWERS,
-  openSettings,
+  limits,
+  options,
   readSettings,
   type Settings,
-  showMessage,
 } from "./settings.ts";
 import { Sidebar } from "./sidebar.ts";
 import { setLanguage, t } from "./strings.ts";
@@ -22,13 +22,28 @@ root.classList.toggle("mac", isMac);
 
 const { library, issue, ratesFetchedAt } = await backend.open();
 let settings = readSettings(library.settings);
+// Before anything is drawn.
+setLanguage(settings.language);
 let folder: string | null = null;
 
 const notebook = document.querySelector<HTMLElement>("#notebook")!;
 const announcer = document.querySelector<HTMLElement>("#announcer")!;
 const totalTitle = el("span");
 const totalValue = el("output");
-const totalBar = el("div", { class: "total-bar" }, totalTitle, totalValue);
+const totalBar = el("button", {
+  class: "total-bar",
+  "aria-haspopup": "menu",
+  onclick: (event: MouseEvent) => {
+    const names = statisticNames();
+    const items = options("statistic").map((statistic) => ({
+      title: names[statistic],
+      isChecked: settings.statistic === statistic,
+      run: () => apply({ ...settings, statistic }),
+    }));
+    openMenu(event, items, totalBar);
+  },
+}, totalTitle, totalValue);
+const [MIN_ANSWERS, MAX_ANSWERS] = limits("answersWidth");
 const handle = el("div", {
   class: "resize-handle",
   role: "separator",
@@ -48,6 +63,7 @@ const selected = (): Sheet => library.sheets.find((sheet) => sheet.id === librar
 let isSending = false;
 let isStale = false;
 let isModified = false;
+let totals: [string, string] = ["", ""];
 
 async function answer() {
   if (isSending) {
@@ -71,21 +87,23 @@ async function request() {
   const { content, lineIds, links } = sheet;
   const modifiedAt = isModified ? sheet.modifiedAt : null;
   isModified = false;
+  const typed = editor.typedLines;
   const view = await backend.edit({
     sheet: sheet.id,
     content,
     lineIds,
     links,
     modifiedAt,
+    typed,
     environment: environment(settings),
   });
   if (!sheet.isTitleCustom && view.title && view.title !== sheet.title) {
     sheet.title = view.title;
-    sidebar.show(library, folder);
+    sidebar.show(library, folder, settings.sort);
   }
   if (isStale) return;
-  editor.answer(view);
-  showSum(view.sum);
+  showTotal(view);
+  editor.answer(view, typed);
   announce();
 }
 
@@ -100,16 +118,31 @@ function edited() {
     sheet.modifiedAt = Date.now();
     isModified = true;
     sheet.content = content;
-    if (hadLines !== content.split("\n").length || !wasFirst || !isRecent) sidebar.show(library, folder);
+    if (hadLines !== content.split("\n").length || !wasFirst || !isRecent) sidebar.show(library, folder, settings.sort);
   }
   sheet.lineIds = [...lineIds];
   sheet.links = [...links];
   void answer();
 }
 
-function showSum(sum: string | null) {
-  totalBar.hidden = !settings.showTotal || sum === null;
-  totalValue.textContent = totalValue.title = sum ?? "";
+function showTotal({ total, shortTotal }: backend.View) {
+  totalBar.hidden = !settings.showTotal || total === null;
+  totals = [total ?? "", shortTotal ?? ""];
+  totalValue.title = totals[0];
+  fitTotal();
+}
+
+/** A long total moves under its title, then loses decimals, then gets smaller. */
+function fitTotal() {
+  const [total, short] = totals;
+  const room = () => Math.min(1, totalValue.clientWidth / totalValue.scrollWidth);
+  totalValue.style.fontSize = "";
+  for (const [text, isStacked] of [[total, false], [total, true], [short, true]] as const) {
+    totalValue.textContent = text;
+    totalBar.classList.toggle("stacked", isStacked);
+    if (room() === 1) return;
+  }
+  totalValue.style.fontSize = `${Math.max(11, Math.floor(settings.fontSize * room()))}px`;
 }
 
 // The answers stand outside the text, so a screen reader hears the current one.
@@ -127,6 +160,8 @@ function announce() {
 const editor = new Editor(notebook, {
   edited,
   moved: announce,
+  continuesAnswers: () => settings.continueAnswer,
+  converted: (text) => (settings.convertOnPaste ? backend.paste(text, environment(settings)) : undefined),
   answerMenu(line, event) {
     const row = rowAt(editor.view.state, line);
     const text = row?.copy ?? row?.text;
@@ -142,7 +177,7 @@ const save = () => {
 };
 
 function changed() {
-  sidebar.show(library, folder);
+  sidebar.show(library, folder, settings.sort);
   save();
 }
 
@@ -153,7 +188,7 @@ function newSheet(into: string | null) {
     id: newId(),
     title: `${t("sheet")} ${number}`,
     isTitleCustom: false,
-    content: "",
+    content: settings.newSheetStart === "heading" ? "# " : "",
     lineIds: [newId()],
     links: [],
     folder: into,
@@ -180,11 +215,15 @@ function toggleSidebar() {
   editor.view.focus();
 }
 
+function showSettings() {
+  openSettings(() => settings, apply);
+}
+
 const sidebar = new Sidebar(document.querySelector("#sidebar")!, {
   newSheet,
   select,
   toggleSidebar,
-  openSettings: () => openSettings(settings, apply),
+  openSettings: showSettings,
   rename(sheet, title) {
     sheet.isTitleCustom = title !== "";
     if (title) sheet.title = title;
@@ -212,7 +251,7 @@ const sidebar = new Sidebar(document.querySelector("#sidebar")!, {
     folder = id;
     const here = library.sheets.filter((sheet) => sheet.folder === id);
     if (here.length > 0 && selected().folder !== id) select(newest(here).id);
-    else sidebar.show(library, folder);
+    else sidebar.show(library, folder, settings.sort);
   },
   newFolder() {
     const created = { id: newId(), title: t("newFolder") };
@@ -236,19 +275,15 @@ const sidebar = new Sidebar(document.querySelector("#sidebar")!, {
 const prefersDark = matchMedia("(prefers-color-scheme: dark)");
 
 function draw() {
-  const { appearance, fontSize, answersWidth } = settings;
-  const isDark = appearance === "auto" ? prefersDark.matches : appearance === "dark";
-  root.dataset.theme = isDark ? "dark" : "light";
-  root.style.setProperty("--font-size", `${fontSize}px`);
-  root.style.setProperty("--answers", `${answersWidth}px`);
-  root.classList.toggle("no-sidebar", !settings.sidebar);
-  root.classList.toggle("no-line-numbers", !settings.lineNumbers);
+  const { appearance, answersWidth, statistic } = settings;
+  applyLook(root, settings, appearance === "auto" ? prefersDark.matches : appearance === "dark");
   handle.setAttribute("aria-valuenow", String(answersWidth));
   handle.setAttribute("aria-label", t("resizeAnswers"));
   showSidebar.title = t("showSheets");
   showSidebar.setAttribute("aria-label", t("showSheets"));
-  totalTitle.textContent = t("total");
-  editor.view.requestMeasure();
+  totalTitle.textContent = statistic === "sum" ? t("total") : statisticNames()[statistic];
+  fitTotal();
+  editor.restyled();
 }
 
 function apply(next: Settings) {
@@ -291,8 +326,8 @@ notebook.append(handle, totalBar);
 
 window.addEventListener("keydown", (event) => {
   if (!(isMac ? event.metaKey : event.ctrlKey) || event.altKey || event.shiftKey) return;
-  if (document.querySelector("dialog")) return;
-  const shortcut = { n: () => newSheet(folder), ",": () => openSettings(settings, apply), "\\": toggleSidebar }[event.key];
+  if (document.querySelector("dialog[open]")) return;
+  const shortcut = { n: () => newSheet(folder), ",": showSettings, "\\": toggleSidebar }[event.key];
   if (!shortcut) return;
   event.preventDefault();
   shortcut();
@@ -304,14 +339,15 @@ window.addEventListener("contextmenu", (event) => {
 prefersDark.addEventListener("change", draw);
 window.addEventListener("focus", () => void answer());
 
-setLanguage(settings.language);
 draw();
 if (library.sheets.length === 0) {
   newSheet(null);
 } else {
   const last = library.sheets.find((sheet) => sheet.id === library.selected) ?? newest(library.sheets);
   folder = last.folder;
-  select(last.id);
+  // An empty sheet is as good as a new one.
+  if (settings.launch === "new" && last.content.trim() !== "") newSheet(null);
+  else select(last.id);
 }
 if (issue?.kind === "recovered") {
   showMessage(t("recoveredTitle"), t("recoveredMessage").replace("{file}", issue.backup));

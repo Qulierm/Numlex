@@ -6,6 +6,8 @@
 mod lines;
 #[path = "golden/sheets.rs"]
 mod sheets;
+#[path = "golden/typing.rs"]
+mod typing;
 #[path = "golden/units.rs"]
 mod units;
 #[path = "golden/view.rs"]
@@ -140,4 +142,17 @@ fn views_match_swift() {
     let units = units::Fixture::new();
     let recorded = recording("view.tsv", include_str!("golden/view.tsv"));
     sheets::compare(&recorded, |sheet| view::answer(&units, sheet));
+}
+
+#[test]
+fn typing_matches_swift() {
+    let units = numlex_core::units::UnitContext::default();
+    let recorded = recording("typing.tsv", include_str!("golden/typing.tsv"));
+    compare(&recorded, |_, format, input| typing::typed(format, input, &units));
+}
+
+#[test]
+fn notations_match_swift() {
+    let recorded = recording("notations.tsv", include_str!("golden/notations.tsv"));
+    compare(&recorded, typing::notation);
 }

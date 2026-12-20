@@ -1,10 +1,13 @@
 //! Everything between the engine and the window. The window sends requests as
 //! JSON and gets JSON back, so it can also run against [`Shell`] in a browser.
 
+pub mod environment;
+pub mod fonts;
 pub mod rates;
 pub mod store;
 pub mod view;
 
+use environment::{Environment, Preview};
 use numlex_core::random::RandomSampleStore;
 use numlex_core::rates::Rates;
 use rates::{Document, Snapshot};
@@ -16,7 +19,7 @@ use std::sync::mpsc::{channel, Receiver, RecvTimeoutError, Sender};
 use std::thread;
 use std::time::{Duration, Instant};
 use store::{Issue, Library, Link, Store, VERSION};
-use view::{view, Environment};
+use view::view;
 
 #[derive(Debug, Deserialize)]
 #[serde(tag = "request", rename_all = "camelCase", rename_all_fields = "camelCase")]
@@ -32,8 +35,17 @@ pub enum Request {
         line_ids: Vec<String>,
         links: Vec<Link>,
         modified_at: Option<f64>,
+        /// Lines that were just typed, counted from 0.
+        #[serde(default)]
+        typed: Vec<usize>,
         environment: Environment,
     },
+    /// How answers look and which constants and units are usable.
+    Preview { environment: Environment },
+    /// Converts the numbers of pasted text to the format in use.
+    Paste { text: String, environment: Environment },
+    /// Every installed font.
+    Fonts,
     /// New exchange rates; answers whether they were usable.
     Rates { document: Document },
 }
@@ -48,7 +60,7 @@ struct Opened<'a> {
 }
 
 enum Message {
-    Request(Request, Sender<Result<Value, String>>),
+    Request(Box<Request>, Sender<Result<Value, String>>),
     /// Writes everything to disk and answers when it is there.
     Flush(Sender<()>),
 }
@@ -67,9 +79,13 @@ impl Shell {
     }
 
     pub fn call(&self, request: Request) -> Result<Value, String> {
+        // Reading all fonts takes a moment; typing goes on meanwhile.
+        if let Request::Fonts = request {
+            return serde_json::to_value(fonts::families()).map_err(|error| error.to_string());
+        }
         let (reply, answer) = channel();
         let stopped = |_| "the engine has stopped".to_owned();
-        self.messages.send(Message::Request(request, reply)).map_err(|_| stopped(()))?;
+        self.messages.send(Message::Request(Box::new(request), reply)).map_err(|_| stopped(()))?;
         answer.recv().map_err(|_| stopped(()))?
     }
 
@@ -116,7 +132,7 @@ impl Worker {
             };
             match message {
                 Ok(Message::Request(request, reply)) => {
-                    let _ = reply.send(self.answer(request));
+                    let _ = reply.send(self.answer(*request));
                 }
                 Ok(Message::Flush(done)) => {
                     self.save();
@@ -163,7 +179,12 @@ impl Worker {
                 }
                 Ok(json!(received.is_some()))
             }
-            Request::Edit { sheet, content, line_ids, links, modified_at, environment } => {
+            Request::Preview { environment } => {
+                serde_json::to_value(Preview::new(&environment, &self.rates)).map_err(|error| error.to_string())
+            }
+            Request::Paste { text, environment } => Ok(json!(environment.localize(&text))),
+            Request::Fonts => Err("fonts are read by the caller".into()),
+            Request::Edit { sheet, content, line_ids, links, modified_at, typed, environment } => {
                 let sheets = &mut self.store.library.sheets;
                 let sheet = sheets.iter_mut().find(|s| s.id == sheet).ok_or("no such sheet")?;
                 if sheet.content != content {
@@ -178,7 +199,7 @@ impl Worker {
                 if let Some(time) = modified_at {
                     sheet.modified_at = time;
                 }
-                let view = view(sheet, &environment, &self.rates, &self.samples);
+                let view = view(sheet, &typed, &environment, &self.rates, &self.samples);
                 if let Some(title) = view.title.as_ref().filter(|_| !sheet.is_title_custom) {
                     sheet.title.clone_from(title);
                 }
@@ -238,6 +259,89 @@ mod tests {
         assert_eq!(view["links"][0], json!({ "location": 6, "text": "6", "line": 1 }));
         assert_eq!(view["links"][1], json!({ "location": 8, "text": null, "line": 9 }));
         assert_eq!(view["rows"][2]["note"], json!({ "kind": "broken", "line": 9 }));
+    }
+
+    fn ask(worker: &mut Worker, content: &str, request: Value, environment: Value) -> Value {
+        let ids: Vec<String> = (0..content.split('\n').count()).map(|i| format!("l{i}")).collect();
+        let mut all = json!({
+            "request": "edit", "sheet": "s", "content": content, "lineIds": ids, "links": [], "modifiedAt": null,
+            "environment": {
+                "today": [2026, 3, 15], "decimalSeparator": ".", "groupingSeparator": ",",
+                "region": "standard", "decimalPlaces": 10, "showThousands": true, "compact": false
+            }
+        });
+        for (key, value) in environment.as_object().unwrap() {
+            all["environment"][key] = value.clone();
+        }
+        for (key, value) in request.as_object().unwrap() {
+            all[key] = value.clone();
+        }
+        worker.answer(serde_json::from_value(all).unwrap()).unwrap()
+    }
+
+    #[test]
+    fn typed_lines_are_formatted() {
+        let typing = json!({ "typing": { "padOperators": true, "groupNumbers": true } });
+        let view = ask(&mut worker(), "1+1\n1000+1", json!({ "typed": [1] }), typing);
+        assert_eq!(
+            view["edits"],
+            json!([
+                { "from": 5, "to": 5, "insert": "," },
+                { "from": 8, "to": 8, "insert": " " },
+                { "from": 9, "to": 9, "insert": " " },
+            ])
+        );
+        let view = ask(&mut worker(), "1+1", json!({ "typed": [0] }), json!({}));
+        assert_eq!(view["edits"], json!([]));
+    }
+
+    #[test]
+    fn the_total_follows_its_settings() {
+        let total = |options: Value| {
+            let links = json!({ "links": [{ "source": "l0", "labelLine": 1, "location": 10 }] });
+            ask(&mut worker(), "10\nx = 20\n\u{fffc} + 30", links, json!({ "total": options }))["total"].clone()
+        };
+        assert_eq!(total(json!({})), "70");
+        assert_eq!(total(json!({ "statistic": "count" })), "3");
+        assert_eq!(total(json!({ "statistic": "median" })), "20");
+        assert_eq!(total(json!({ "includeVariables": false })), "50");
+        assert_eq!(total(json!({ "includeLinked": false, "statistic": "average" })), "30");
+    }
+
+    #[test]
+    fn long_answers_have_a_short_form() {
+        let view = ask(&mut worker(), "10 / 3\n0.001234\n5", json!({}), json!({}));
+        assert_eq!(view["rows"][0]["short"], "3.33");
+        assert_eq!([&view["rows"][1]["short"], &view["rows"][2]["short"]], [&json!(null), &json!(null)]);
+        assert_eq!(view["shortTotal"], "8.33");
+    }
+
+    #[test]
+    fn constants_units_and_notations_are_used() {
+        let environment = json!({
+            "constants": [{ "name": "rent", "value": "$900" }, { "name": "bad", "value": "5 +" }],
+            "units": [{ "name": "rope", "definition": "12 feet" }],
+            "presentation": { "notation": "fraction", "maxDenominator": 8, "negative": "parentheses", "currency": "after" },
+        });
+        let links = json!({ "links": [{ "source": "l0", "labelLine": 1, "location": 33 }] });
+        let content = "0.5\n2 * rent\n1 rope in feet\n-0.5\n\u{fffc}";
+        let view = ask(&mut worker(), content, links, environment.clone());
+        let texts: Vec<_> = view["rows"].as_array().unwrap().iter().map(|row| row["text"].clone()).collect();
+        assert_eq!(texts, ["1/2", "1,800.00$", "12 ft", "(1/2)", "1/2"]);
+        assert_eq!(view["links"][0]["text"], "1/2");
+
+        let preview = ask(&mut worker(), "", json!({ "request": "preview" }), environment);
+        assert_eq!(preview["constants"][0], json!({ "status": "active", "text": "900.00$" }));
+        assert_eq!(preview["constants"][1], json!({ "status": "invalidValue", "text": null }));
+        assert_eq!(preview["units"][0]["status"], "active");
+        assert_eq!(preview["isPatternValid"], false);
+    }
+
+    #[test]
+    fn pasted_numbers_take_the_format_in_use() {
+        let region = json!({ "region": "westernEurope" });
+        let text = ask(&mut worker(), "", json!({ "request": "paste", "text": "1,234.56 km" }), region);
+        assert_eq!(text, "1.234,56 km");
     }
 
     #[test]

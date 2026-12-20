@@ -42,10 +42,13 @@ pub fn full(result: &LineResult, decimal_places: usize, format: &NumberFormat) -
     })
 }
 
-/// The sum of all plain results, for the bar under the answers. Rows that are
-/// totals themselves do not count twice.
-pub fn sum(lines: &[SheetLine]) -> Option<f64> {
-    let amounts = lines.iter().filter(|line| !line.is_total).filter_map(|line| match &line.result {
+/// What a line adds to the total of its sheet. Rows that are totals
+/// themselves do not count twice.
+pub fn amount(line: &SheetLine) -> Option<f64> {
+    if line.is_total {
+        return None;
+    }
+    match &line.result {
         LineResult::Answer(Answer::Number { kind: NumericKind::TimecodeSeconds, .. }) => None,
         LineResult::Answer(
             Answer::Number { value, .. } | Answer::Variable { value, .. } | Answer::Money { value, .. },
@@ -54,8 +57,13 @@ pub fn sum(lines: &[SheetLine]) -> Option<f64> {
             Some(*value as f64)
         }
         _ => None,
-    });
-    amounts.fold(None, |sum, amount| Some(sum.unwrap_or(0.0) + amount)).filter(|sum| sum.is_finite())
+    }
+}
+
+/// The sum of all plain results, for the bar under the answers.
+pub fn sum(amounts: &[f64]) -> Option<f64> {
+    // `sum()` starts at -0.
+    (!amounts.is_empty()).then(|| amounts.iter().fold(0.0, |a, b| a + b)).filter(|sum: &f64| sum.is_finite())
 }
 
 pub(crate) fn is_currency_code(label: &str) -> bool {
@@ -72,47 +80,27 @@ pub(crate) fn unit_text(unit: &str, value: f64) -> String {
 
 /// Regional money presentation; legacy keeps the fixed en_US form.
 pub(crate) fn money(value: f64, code: &str, format: &NumberFormat) -> String {
-    if format.legacy {
-        return currency::format_money(value, code);
+    currency::with_symbol(value < 0.0, &money_body(value.abs(), code, format), code)
+}
+
+/// The amount alone, with as many decimals as the currency has.
+pub(crate) fn money_body(magnitude: f64, code: &str, format: &NumberFormat) -> String {
+    if !magnitude.is_finite() {
+        return format::display_value(magnitude, 2, format);
     }
-    if !value.is_finite() {
-        return format::display_value(value, 2, &NumberFormat::legacy());
+    if magnitude >= format::SCIENTIFIC_THRESHOLD {
+        let text = format::scientific(magnitude);
+        return text.replace('.', &format.decimal_separator.to_string());
     }
-    let upper = code.to_ascii_uppercase();
-    let sign = if value < 0.0 { "-" } else { "" };
-    let magnitude = value.abs();
-    let body = if magnitude >= format::SCIENTIFIC_THRESHOLD {
-        let raw = format::scientific(magnitude);
-        match raw.split_once('e') {
-            Some((mantissa, exponent)) if format.decimal_separator != '.' => format!(
-                "{}e{exponent}",
-                mantissa.replace('.', &format.decimal_separator.to_string())
-            ),
-            _ => raw,
-        }
+    let rounded = format::round_half_even(magnitude, currency::minor_digits(&code.to_ascii_uppercase()));
+    let (integer, fraction) = rounded.split_once('.').unwrap_or((&rounded, ""));
+    let integer = if format.display_grouping || format.legacy {
+        format::group(integer, format.grouping_separator)
     } else {
-        let digits = if currency::minor_digits(&upper) == 0 {
-            0
-        } else {
-            2
-        };
-        let rounded = format::round_half_even(magnitude, digits);
-        let (integer, fraction) = rounded.split_once('.').unwrap_or((&rounded, ""));
-        let integer = if format.display_grouping {
-            format::group(integer, format.grouping_separator)
-        } else {
-            integer.to_owned()
-        };
-        if digits > 0 {
-            format!("{integer}{}{fraction}", format.decimal_separator)
-        } else {
-            integer
-        }
+        integer.to_owned()
     };
-    match currency::symbol(&upper) {
-        Some(symbol) => format!("{sign}{symbol}{body}"),
-        None => format!("{sign}{body} {upper}"),
-    }
+    let point = if fraction.is_empty() { String::new() } else { format.decimal_separator.to_string() };
+    format!("{integer}{point}{fraction}")
 }
 
 pub(crate) fn integer(value: i64, radix: u32, format: &NumberFormat) -> String {

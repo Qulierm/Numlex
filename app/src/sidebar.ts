@@ -1,6 +1,7 @@
 import type { Folder, Library, Sheet } from "./backend.ts";
 import { el, icon, shortcut } from "./dom.ts";
 import { type Item, openMenu } from "./menu.ts";
+import type { Settings } from "./settings.ts";
 import { currentLanguage, lineCount, t } from "./strings.ts";
 
 export interface Actions {
@@ -22,6 +23,7 @@ export class Sidebar {
   readonly #actions: Actions;
   #library!: Library;
   #folder: string | null = null;
+  #sort: Settings["sort"] = "edited";
   /** The sheet or folder whose title is being edited. */
   #renaming: string | null = null;
 
@@ -30,8 +32,9 @@ export class Sidebar {
     this.#actions = actions;
   }
 
-  show(library: Library, folder: string | null) {
+  show(library: Library, folder: string | null, sort: Settings["sort"]) {
     this.#library = library;
+    this.#sort = sort;
     this.#folder = folder;
     this.#draw();
   }
@@ -52,7 +55,7 @@ export class Sidebar {
     const { newSheet, newFolder, openSettings, toggleSidebar } = this.#actions;
     const sheets = this.#library.sheets
       .filter((sheet) => sheet.folder === this.#folder)
-      .sort((a, b) => b.modifiedAt - a.modifiedAt);
+      .sort(this.#order());
     const tool = (name: "sidebar" | "settings" | "plus", title: string, run: () => void, key = "") =>
       el("button", { class: "tool", title: key ? `${title} (${shortcut(key)})` : title, "aria-label": title, onclick: run }, icon(name));
     this.#root.replaceChildren(
@@ -60,7 +63,7 @@ export class Sidebar {
         tool("settings", t("settings"), openSettings, ","),
         tool("sidebar", t("hideSheets"), toggleSidebar, "\\"),
       ),
-      el("button", { class: "key new-sheet", onclick: () => newSheet(this.#folder) },
+      el("button", { class: "button new-sheet", onclick: () => newSheet(this.#folder) },
         icon("plus"), el("span", {}, t("newSheet")), el("kbd", {}, shortcut("N"))),
       el("nav", { class: "sheets", "aria-label": t("showSheets") },
         ...sheets.map((sheet) => this.#sheet(sheet)),
@@ -69,11 +72,18 @@ export class Sidebar {
       el("nav", { class: "folders", "aria-label": t("moveToFolder") },
         this.#tab(null),
         ...this.#library.folders.map((folder) => this.#tab(folder)),
-        tool("plus", t("newFolder"), newFolder),
+        el("button", { class: "folder new", onclick: newFolder }, icon("plus"), el("span", {}, t("newFolder"))),
       ),
     );
     this.#root.querySelector(".sheets")!.scrollTop = scroll;
     if (focused) this.#root.querySelector<HTMLElement>(`[data-id="${focused.dataset.id}"]`)?.focus();
+  }
+
+  #order(): (a: Sheet, b: Sheet) => number {
+    if (this.#sort === "created") return (a, b) => b.createdAt - a.createdAt;
+    if (this.#sort === "edited") return (a, b) => b.modifiedAt - a.modifiedAt;
+    const { compare } = new Intl.Collator(currentLanguage(), { numeric: true });
+    return (a, b) => compare(a.title, b.title) || b.createdAt - a.createdAt;
   }
 
   #sheet(sheet: Sheet): HTMLElement {
@@ -100,7 +110,7 @@ export class Sidebar {
     },
       el("span", { class: "title" }, sheet.title),
       el("span", { class: "detail" },
-        el("time", {}, date(sheet.modifiedAt)),
+        el("time", {}, date(this.#sort === "created" ? sheet.createdAt : sheet.modifiedAt)),
         el("span", {}, lineCount(sheet.content.split("\n").length)),
       ),
     );

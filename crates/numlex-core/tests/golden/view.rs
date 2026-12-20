@@ -67,6 +67,7 @@ pub fn answer(units: &crate::units::Fixture, recorded: &str) -> String {
             spans.join(", ")
         ));
     }
-    rows.push(format!("total {}", display::sum(&sheet.lines).map_or("-".into(), shortest)));
+    let amounts: Vec<f64> = sheet.lines.iter().filter_map(display::amount).collect();
+    rows.push(format!("total {}", display::sum(&amounts).map_or("-".into(), shortest)));
     rows.join("\n")
 }

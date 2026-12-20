@@ -41,6 +41,8 @@ export interface Row {
   text?: string;
   /** The answer in full where `text` is shortened. */
   copy?: string;
+  /** With fewer decimals, where there is no room for all. */
+  short?: string;
   note?: { kind: "ratesUnavailable" } | { kind: "broken"; line: number };
   isTotal: boolean;
   isDivider: boolean;
@@ -52,8 +54,12 @@ export interface Row {
 export interface View {
   rows: Row[];
   links: { location: number; text: string | null; line: number }[];
-  sum: string | null;
+  total: string | null;
+  /** With fewer decimals, where there is no room for all. */
+  shortTotal: string | null;
   title: string | null;
+  /** Formatting of the lines just typed, as changes to the sent text. */
+  edits: { from: number; to: number; insert: string }[];
 }
 
 export interface Environment {
@@ -64,6 +70,52 @@ export interface Environment {
   decimalPlaces: number;
   showThousands: boolean;
   compact: boolean;
+  presentation: {
+    notation: string;
+    pattern: string;
+    maxDenominator: number;
+    negative: string;
+    currency: string;
+  };
+  localUnits: string | null;
+  typing: {
+    padOperators: boolean;
+    replaceAsterisk: boolean;
+    replaceBacktick: boolean;
+    quickOperators: boolean;
+    groupNumbers: boolean;
+  };
+  total: { statistic: string; includeLinked: boolean; includeVariables: boolean };
+  constants: { name: string; value: string }[];
+  units: { name: string; definition: string }[];
+}
+
+export interface RowPreview {
+  status: string;
+  text: string | null;
+}
+
+/** Typical answers, and what became of the constants and units. */
+export interface Preview {
+  number: string;
+  large: string;
+  negative: string;
+  money: string;
+  time: string;
+  call: string;
+  isPatternValid: boolean;
+  constants: RowPreview[];
+  units: RowPreview[];
+}
+
+export interface Face {
+  weight: number;
+  italic: boolean;
+}
+
+export interface Family {
+  name: string;
+  faces: Face[];
 }
 
 export interface Edit {
@@ -72,6 +124,8 @@ export interface Edit {
   lineIds: readonly string[];
   links: readonly Link[];
   modifiedAt: number | null;
+  /** Lines to format, counted from 0. */
+  typed: number[];
   environment: Environment;
 }
 
@@ -88,6 +142,11 @@ export const open = () =>
   send<{ library: Library; issue: Issue; ratesFetchedAt: number }>({ request: "open" });
 export const save = (library: Library) => send<null>({ request: "save", library });
 export const edit = (edit: Edit) => send<View>({ request: "edit", ...edit });
+export const preview = (environment: Environment) => send<Preview>({ request: "preview", environment });
+/** The text with its numbers in the format in use. */
+export const paste = (text: string, environment: Environment) =>
+  send<string>({ request: "paste", text, environment });
+export const fonts = () => send<Family[]>({ request: "fonts" });
 
 const HOUR = 3_600_000;
 const MINUTE = 60_000;

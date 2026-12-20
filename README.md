@@ -15,7 +15,9 @@ answers, links between lines, settings and six languages.
 | Single lines: variables, mixed units, percentages, money, integers, conditions, arithmetic in words, calendar dates | ported |
 | Sheets: headings, comments, tags, inline totals, subtotals, grand totals, tag aggregates, linked answers | ported |
 | Time zones, clock times, timecodes, work calendar, finance, weather, places, coordinates | not started |
-| Window, storage, exchange rates, settings, six languages | works |
+| Window, storage, exchange rates, six languages | works |
+| Settings: formatting while typing, paste, number formats, total, fonts and colors, constants, custom units | works |
+| Settings for dates, tax, Quick Calculator, app icon, updates | wait for their features |
 | Export, import, installers, updates | not started |
 
 ## Layout
@@ -52,8 +54,8 @@ npm --prefix app run dev
 ## Design
 
 The layout, the way of working and the colors of the text follow the macOS app.
-The controls are our own: buttons are calculator keys that go down when pressed,
-and the choice made in the settings is the key that stays down.
+The controls are our own and strict, after Headless UI: flat translucent fills,
+thin lines and no color, so the only color in the window is the text of a sheet.
 
 ## Tests
 
@@ -78,6 +80,11 @@ swift run Golden corpus.txt units > golden/units.tsv
 swift run Golden lines.txt lines > golden/lines.tsv
 swift run Golden sheets.txt sheets > golden/sheets.tsv
 swift run Golden sheets.txt view > golden/view.tsv
+swift run Golden lines.txt typing > typing.tsv
+swift run Golden lines.txt notations > notations.tsv
+for name in typing notations; do
+  python3 tools/golden/typing.py $name.tsv 9999999 > golden/$name.tsv
+done
 NUMLEX_GOLDEN=$PWD/golden cargo test
 ```
 
