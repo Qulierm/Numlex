@@ -48,6 +48,8 @@ pub enum Request {
     Fonts,
     /// New exchange rates; answers whether they were usable.
     Rates { document: Document },
+    /// Forgets all random draws, so the next pass draws again.
+    Recalc,
 }
 
 #[derive(Serialize)]
@@ -178,6 +180,10 @@ impl Worker {
                     self.rates_fetched_at = snapshot.fetched_at;
                 }
                 Ok(json!(received.is_some()))
+            }
+            Request::Recalc => {
+                self.samples.clear();
+                Ok(json!(null))
             }
             Request::Preview { environment } => {
                 serde_json::to_value(Preview::new(&environment, &self.rates)).map_err(|error| error.to_string())

@@ -20,6 +20,7 @@ import {
   WidgetType,
 } from "@codemirror/view";
 import type { Row, Sheet, View } from "./backend.ts";
+import { conversionPlan, totalPlan } from "./commands.ts";
 import { addLinks, identity, identityHistory, lineId, MARKER, sound } from "./identity.ts";
 import { t } from "./strings.ts";
 
@@ -87,6 +88,8 @@ function decorate(state: EditorState, view: View, before: DecorationSet): Decora
         decoration: Decoration.replace({ widget }),
       });
     }
+    const highlight = view.rows[n - 1]?.highlight;
+    if (highlight) builder.add(line.from, line.from, Decoration.line({ class: `highlight-${highlight}` }));
     ranges.sort((a, b) => a.from - b.from || a.decoration.startSide - b.decoration.startSide);
     if (/^\s*\/\//.test(line.text)) builder.add(line.from, line.to, Decoration.mark({ class: "comment" }));
     for (const { from, to, decoration } of ranges) builder.add(from, to, decoration);
@@ -122,13 +125,14 @@ class AnswerMarker extends GutterMarker {
     this.elementClass = row.isDivider ? "divider-row" : row.isTotal ? "total-row" : "";
   }
   override eq(other: AnswerMarker) {
-    return JSON.stringify([this.row.text, this.row.short, this.row.note, this.elementClass])
-      === JSON.stringify([other.row.text, other.row.short, other.row.note, other.elementClass]);
+    return JSON.stringify([this.row.text, this.row.short, this.row.note, this.elementClass, this.row.highlight])
+      === JSON.stringify([other.row.text, other.row.short, other.row.note, other.elementClass, other.row.highlight]);
   }
   override toDOM() {
     const answer = document.createElement("div");
     const text = answerText(this.row);
     answer.className = this.row.note ? "answer note" : "answer";
+    if (this.row.highlight) answer.classList.add(`highlight-${this.row.highlight}`);
     answer.textContent = text;
     if (changed.delete(this.row)) answer.classList.add("new");
     if (text) answer.title = this.row.copy ?? text;
@@ -262,7 +266,9 @@ export class Editor {
           return true;
         },
         dblclick: (view, block) => {
-          insertLink(view, view.state.doc.lineAt(block.from).number);
+          const line = view.state.doc.lineAt(block.from).number;
+          if (rowAt(view.state, line)?.isLinkable) insertLink(view, line);
+          else this.addSubtotal(false, line);
           return true;
         },
         contextmenu: (view, block, event) => {
@@ -401,9 +407,57 @@ export class Editor {
     return true;
   }
 
+  /** The stable identity of a line, counted from 1. */
+  lineId(line: number): string | undefined {
+    return this.identity.lineIds[line - 1];
+  }
+
   deleteLine(line: number) {
     this.view.dispatch({ selection: { anchor: this.view.state.doc.line(line).from } });
     deleteLine(this.view);
     this.view.focus();
+  }
+
+  /** Turns an empty line or empty assignment into a subtotal command. */
+  addSubtotal(grand = false, target?: number): boolean {
+    const { state } = this.view;
+    const lineNumber = target ?? state.doc.lineAt(state.selection.main.head).number;
+    if (grand) {
+      let subtotals = 0;
+      for (let n = 1; n < lineNumber; n++) {
+        const row = rowAt(state, n);
+        if (row?.isSubtotal && row.text !== undefined) subtotals++;
+      }
+      if (subtotals < 2) return false;
+    }
+    const line = state.doc.line(lineNumber);
+    const plan = totalPlan(line.text, grand ? "grand total" : "subtotal");
+    if (!plan) return false;
+    this.view.dispatch({
+      changes: { from: line.from + plan.from, to: line.from + plan.to, insert: plan.insert },
+      selection: { anchor: line.from + plan.caret },
+      userEvent: "input.command",
+      scrollIntoView: true,
+    });
+    this.view.focus();
+    return true;
+  }
+
+  /** Replaces a subtotal or grand-total command with its literal value. */
+  convertTotal(lineNumber: number): boolean {
+    const { state } = this.view;
+    const row = rowAt(state, lineNumber);
+    if (!row || !(row.isSubtotal || row.isGrandTotal) || !row.literal) return false;
+    const line = state.doc.line(lineNumber);
+    const plan = conversionPlan(line.text, row.literal);
+    if (!plan) return false;
+    this.view.dispatch({
+      changes: { from: line.from + plan.from, to: line.from + plan.to, insert: plan.insert },
+      selection: { anchor: line.from + plan.caret },
+      userEvent: "input.command",
+      scrollIntoView: true,
+    });
+    this.view.focus();
+    return true;
   }
 }

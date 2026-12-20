@@ -4,7 +4,7 @@ import { el, icon, isMac } from "./dom.ts";
 import { answerText, Editor, rowAt } from "./editor.ts";
 import { newId } from "./identity.ts";
 import { fadeIn } from "./motion.ts";
-import { openMenu } from "./menu.ts";
+import { openMenu, type Item } from "./menu.ts";
 import { openSettings, showMessage, statisticNames } from "./preferences.ts";
 import {
   applyLook,
@@ -111,6 +111,18 @@ document.body.append(sidebarEdge);
 
 const selected = (): Sheet => library.sheets.find((sheet) => sheet.id === library.selected)!;
 
+/** Stores or removes one line's background highlight. */
+async function setHighlight(line: number, color: string | null) {
+  const sheet = selected();
+  const id = editor.lineId(line);
+  if (!id) return;
+  const highlights = sheet.highlights ?? [];
+  const rest = highlights.filter((highlight) => highlight.lineId !== id);
+  sheet.highlights = color ? [...rest, { lineId: id, color }] : rest;
+  await save();
+  await answer();
+}
+
 // Requests go one at a time and the newest text wins, so answers never arrive
 // out of order.
 
@@ -177,6 +189,8 @@ function edited() {
   }
   sheet.lineIds = [...lineIds];
   sheet.links = [...links];
+  const live = new Set(sheet.lineIds);
+  sheet.highlights = (sheet.highlights ?? []).filter((highlight) => live.has(highlight.lineId));
   void answer();
 }
 
@@ -235,13 +249,38 @@ const editor = new Editor(notebook, {
     const text = row?.copy ?? row?.text;
     const remove = { title: t("deleteLine"), isDestructive: true, run: () => editor.deleteLine(line) };
     const copy = { title: t("copyAnswer"), run: () => void navigator.clipboard.writeText(text ?? "") };
-    openMenu(event, text ? [copy, remove] : [remove]);
+    const items: Item[] = text ? [copy, remove] : [remove];
+    if (row?.literal && (row.isSubtotal || row.isGrandTotal)) {
+      items.unshift({ title: t("convertToNormalLine"), run: () => { editor.convertTotal(line); } });
+    }
+    if (row) {
+      const highlight = (color: string | null) => () => { void setHighlight(line, color); };
+      const palette: [string, string][] = [
+        ["yellow", "Yellow"], ["orange", "Orange"], ["green", "Green"],
+        ["blue", "Blue"], ["purple", "Purple"], ["pink", "Pink"],
+      ];
+      items.unshift({
+        title: t("highlight"),
+        items: [
+          { title: t("highlightNone"), isChecked: !row.highlight, run: highlight(null) },
+          ...palette.map(([color, name]) => ({
+            title: t(`highlight${name}` as "highlightYellow"),
+            color: `var(--highlight-${color})`,
+            isChecked: row.highlight === color,
+            run: highlight(color),
+          })),
+        ],
+      });
+    }
+    openMenu(event, items);
   },
 });
 
 const save = () => {
   library.settings = settings;
-  backend.save(library).catch((error) => console.error("The sheets were not saved:", error));
+  return backend.save(library).catch((error) => {
+    console.error("The sheets were not saved:", error);
+  });
 };
 
 function changed() {
@@ -262,6 +301,7 @@ function newSheet(into: string | null) {
     folder: into,
     createdAt: now,
     modifiedAt: now,
+    highlights: [],
   };
   library.sheets.push(sheet);
   folder = into;
@@ -288,6 +328,19 @@ function showSettings() {
   openSettings(() => settings, apply);
 }
 
+function removeSheet(sheet: Sheet) {
+  const at = library.sheets.indexOf(sheet);
+  library.sheets.splice(at, 1);
+  editor.forget(sheet.id);
+  if (library.selected !== sheet.id) return changed();
+  const here = library.sheets.filter((other) => other.folder === folder);
+  if (here.length > 0) return select(newest(here).id);
+  if (library.sheets.length === 0) return newSheet(null);
+  const next = newest(library.sheets);
+  folder = next.folder;
+  select(next.id);
+}
+
 const sidebar = new Sidebar(document.querySelector("#sidebar")!, {
   newSheet,
   select,
@@ -305,16 +358,7 @@ const sidebar = new Sidebar(document.querySelector("#sidebar")!, {
     changed();
   },
   remove(sheet) {
-    const at = library.sheets.indexOf(sheet);
-    library.sheets.splice(at, 1);
-    editor.forget(sheet.id);
-    if (library.selected !== sheet.id) return changed();
-    const here = library.sheets.filter((other) => other.folder === folder);
-    if (here.length > 0) return select(newest(here).id);
-    if (library.sheets.length === 0) return newSheet(null);
-    const next = newest(library.sheets);
-    folder = next.folder;
-    select(next.id);
+    removeSheet(sheet);
   },
   showFolder(id) {
     folder = id;
@@ -381,10 +425,33 @@ function apply(next: Settings) {
   void answer();
 }
 
+async function recalcRandom() {
+  await backend.recalc();
+  await answer();
+}
+
 window.addEventListener("keydown", (event) => {
-  if (!(isMac ? event.metaKey : event.ctrlKey) || event.altKey || event.shiftKey) return;
+  if (!(isMac ? event.metaKey : event.ctrlKey) || event.altKey) return;
   if (document.querySelector("dialog[open]")) return;
-  const shortcut = { n: () => newSheet(folder), ",": showSettings, "\\": toggleSidebar }[event.key];
+  const key = event.key.toLowerCase();
+  if (event.shiftKey) {
+    if (key === "t") {
+      event.preventDefault();
+      editor.addSubtotal(true);
+    }
+    return;
+  }
+  const shortcut = {
+    n: () => newSheet(folder),
+    t: () => editor.addSubtotal(false),
+    r: () => void recalcRandom(),
+    d: () => {
+      const sheet = library.sheets.find((sheet) => sheet.id === library.selected);
+      if (sheet) removeSheet(sheet);
+    },
+    ",": showSettings,
+    "\\": toggleSidebar,
+  }[key];
   if (!shortcut) return;
   event.preventDefault();
   shortcut();

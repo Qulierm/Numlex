@@ -188,7 +188,16 @@
     "lines": {
       "one": "{n} line",
       "other": "{n} lines"
-    }
+    },
+    "convertToNormalLine": "Convert to Normal Line",
+    "highlight": "Highlight",
+    "highlightNone": "None",
+    "highlightYellow": "Yellow",
+    "highlightOrange": "Orange",
+    "highlightGreen": "Green",
+    "highlightBlue": "Blue",
+    "highlightPurple": "Purple",
+    "highlightPink": "Pink"
   },
   "ru": {
     "newSheet": "Новый лист",
@@ -380,7 +389,16 @@
       "one": "{n} строка",
       "few": "{n} строки",
       "other": "{n} строк"
-    }
+    },
+    "convertToNormalLine": "Преобразовать в обычную строку",
+    "highlight": "Подсветка",
+    "highlightNone": "Нет",
+    "highlightYellow": "Жёлтый",
+    "highlightOrange": "Оранжевый",
+    "highlightGreen": "Зелёный",
+    "highlightBlue": "Синий",
+    "highlightPurple": "Фиолетовый",
+    "highlightPink": "Розовый"
   },
   "de": {
     "newSheet": "Neues Blatt",
@@ -571,7 +589,16 @@
     "lines": {
       "one": "{n} Zeile",
       "other": "{n} Zeilen"
-    }
+    },
+    "convertToNormalLine": "In normale Zeile umwandeln",
+    "highlight": "Hervorheben",
+    "highlightNone": "Keine",
+    "highlightYellow": "Gelb",
+    "highlightOrange": "Orange",
+    "highlightGreen": "Grün",
+    "highlightBlue": "Blau",
+    "highlightPurple": "Lila",
+    "highlightPink": "Pink"
   },
   "fr": {
     "newSheet": "Nouvelle feuille",
@@ -762,7 +789,16 @@
     "lines": {
       "one": "{n} ligne",
       "other": "{n} lignes"
-    }
+    },
+    "convertToNormalLine": "Convertir en ligne normale",
+    "highlight": "Surligner",
+    "highlightNone": "Aucun",
+    "highlightYellow": "Jaune",
+    "highlightOrange": "Orange",
+    "highlightGreen": "Vert",
+    "highlightBlue": "Bleu",
+    "highlightPurple": "Violet",
+    "highlightPink": "Rose"
   },
   "it": {
     "newSheet": "Nuovo foglio",
@@ -953,7 +989,16 @@
     "lines": {
       "one": "{n} riga",
       "other": "{n} righe"
-    }
+    },
+    "convertToNormalLine": "Converti in riga normale",
+    "highlight": "Evidenzia",
+    "highlightNone": "Nessun",
+    "highlightYellow": "Giallo",
+    "highlightOrange": "Arancione",
+    "highlightGreen": "Verde",
+    "highlightBlue": "Blu",
+    "highlightPurple": "Viola",
+    "highlightPink": "Rosa"
   },
   "zh": {
     "newSheet": "新建工作表",
@@ -1143,6 +1188,15 @@
     "unitsIntro": "单位可以是其他单位的倍数，例如 12 feet；若是独立单位，则写 new unit。",
     "lines": {
       "other": "{n} 行"
-    }
+    },
+    "convertToNormalLine": "转换为普通行",
+    "highlight": "高亮",
+    "highlightNone": "无",
+    "highlightYellow": "黄色",
+    "highlightOrange": "橙色",
+    "highlightGreen": "绿色",
+    "highlightBlue": "蓝色",
+    "highlightPurple": "紫色",
+    "highlightPink": "粉色"
   }
 }

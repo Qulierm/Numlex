@@ -10,6 +10,11 @@ export interface Link {
   location: number;
 }
 
+export interface Highlight {
+  lineId: string;
+  color: string;
+}
+
 export interface Sheet {
   id: string;
   title: string;
@@ -20,6 +25,7 @@ export interface Sheet {
   folder: string | null;
   createdAt: number;
   modifiedAt: number;
+  highlights: Highlight[];
 }
 
 export interface Folder {
@@ -49,6 +55,12 @@ export interface Row {
   isLinkable: boolean;
   isAmount: boolean;
   spans: [role: string, start: number, end: number][];
+  isSubtotal: boolean;
+  isGrandTotal: boolean;
+  /** The full literal shown when converting this total row to a normal line. */
+  literal?: string;
+  /** The line's highlight color. */
+  highlight?: string;
 }
 
 export interface View {
@@ -141,6 +153,8 @@ async function send<T>(request: object): Promise<T> {
 export const open = () =>
   send<{ library: Library; issue: Issue; ratesFetchedAt: number }>({ request: "open" });
 export const save = (library: Library) => send<null>({ request: "save", library });
+/** Starts a new epoch for random values. */
+export const recalc = () => send<null>({ request: "recalc" });
 export const edit = (edit: Edit) => send<View>({ request: "edit", ...edit });
 export const preview = (environment: Environment) => send<Preview>({ request: "preview", environment });
 /** The text with its numbers in the format in use. */

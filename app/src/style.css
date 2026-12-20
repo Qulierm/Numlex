@@ -31,6 +31,12 @@
   --heading-marker: #7a7a7e;
   --tag-marker: #747478;
   --divider: #b0b0b4;
+  --highlight-yellow: #fcf3c9;
+  --highlight-orange: #fce8d5;
+  --highlight-green: #def0e0;
+  --highlight-blue: #dce9f8;
+  --highlight-purple: #ece4f6;
+  --highlight-pink: #f7e2ec;
   --link: linear-gradient(rgb(195 220 255 / 0.98), rgb(195 220 255 / 0.72));
   --link-text: rgb(0 0 0 / 0.85);
   --broken: #424248;
@@ -68,6 +74,12 @@
   --heading-marker: #b9b9bb;
   --tag-marker: #a0a0a4;
   --divider: #6e6e72;
+  --highlight-yellow: #3a3621;
+  --highlight-orange: #3a2e21;
+  --highlight-green: #223225;
+  --highlight-blue: #202b38;
+  --highlight-purple: #2f2937;
+  --highlight-pink: #382631;
   color-scheme: dark;
 }
 
@@ -593,6 +605,14 @@ button {
 .tag-marker { color: var(--tag-marker); }
 .tag { color: var(--tag); }
 .divider { color: var(--divider); }
+
+/* Highlighted lines are filled on both the text and answer sides. */
+.highlight-yellow { background: var(--highlight-yellow); }
+.highlight-orange { background: var(--highlight-orange); }
+.highlight-green { background: var(--highlight-green); }
+.highlight-blue { background: var(--highlight-blue); }
+.highlight-purple { background: var(--highlight-purple); }
+.highlight-pink { background: var(--highlight-pink); }
 
 .link {
   padding: 0 8px;

@@ -59,6 +59,17 @@ pub struct Row {
     pub is_amount: bool,
     /// Role, start, end.
     pub spans: Vec<(&'static str, usize, usize)>,
+    /// A subtotal row.
+    pub is_subtotal: bool,
+    /// A grand-total row.
+    pub is_grand_total: bool,
+    /// The ungrouped literal of a subtotal or grand total, for converting the
+    /// command row to a normal line.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub literal: Option<String>,
+    /// The row's highlight color, when it has one.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub highlight: Option<String>,
 }
 
 #[derive(Debug, PartialEq, Serialize)]
@@ -114,13 +125,40 @@ pub fn view(
         .lines
         .iter()
         .zip(spans)
-        .map(|(line, spans)| {
+        .enumerate()
+        .map(|(index, (line, spans))| {
+            let highlight = sheet
+                .line_ids
+                .get(index)
+                .and_then(|id| sheet.highlights.iter().find(|h| h.line_id == *id))
+                .map(|h| h.color.as_str())
+                .filter(|color| {
+                    matches!(
+                        *color,
+                        "yellow" | "orange" | "green" | "blue" | "purple" | "pink"
+                    )
+                })
+                .map(str::to_owned);
             let text = presentation.row(&line.result, places, format);
             let copy = presentation.full(&line.result, places, format).filter(|copy| Some(copy) != text.as_ref());
             let short = value(&line.result)
                 .filter(|value| keeps_digits(*value))
                 .and_then(|_| presentation.row(&line.result, places.min(SHORT_PLACES), format))
                 .filter(|short| Some(short) != text.as_ref());
+            let is_subtotal = line.metadata == SheetLineMetadata::Subtotal;
+            let is_grand_total = line.metadata == SheetLineMetadata::GrandTotal;
+            let literal = match &line.result {
+                LineResult::Answer(Answer::Number { value, .. })
+                    if (is_subtotal || is_grand_total) && value.is_finite() =>
+                {
+                    let mut text = numlex_core::format::shortest(*value);
+                    if format.decimal_separator == ',' {
+                        text = text.replace('.', ",");
+                    }
+                    Some(text)
+                }
+                _ => None,
+            };
             Row {
                 copy,
                 short,
@@ -130,6 +168,10 @@ pub fn view(
                 is_amount: is_amount(&line.result) && !line.is_dynamic,
                 is_linkable: is_linkable(&line.result) && !line.is_dynamic,
                 spans: spans.iter().map(|s| (role(s.role), s.range.start, s.range.end)).collect(),
+                is_subtotal,
+                is_grand_total,
+                literal,
+                highlight,
                 text,
             }
         })

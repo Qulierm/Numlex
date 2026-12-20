@@ -19,6 +19,14 @@ pub struct Link {
     pub location: usize,
 }
 
+/// A persistent background color for one line.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Highlight {
+    pub line_id: String,
+    pub color: String,
+}
+
 /// Times are milliseconds since 1970.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -38,6 +46,9 @@ pub struct Sheet {
     pub created_at: f64,
     #[serde(default)]
     pub modified_at: f64,
+    /// Per-line background colors, keyed by stable line ID.
+    #[serde(default)]
+    pub highlights: Vec<Highlight>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
