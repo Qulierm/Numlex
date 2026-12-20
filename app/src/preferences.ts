@@ -40,7 +40,11 @@ let section: Section = "general";
 const MAX_ROWS = 100;
 
 /** `current` gives the settings as they are, `apply` makes new ones work. */
-export function openSettings(current: () => Settings, apply: (settings: Settings) => void) {
+export function openSettings(
+  current: () => Settings,
+  apply: (settings: Settings) => void,
+  regionChange?: (old: ReturnType<typeof environment>, next: ReturnType<typeof environment>) => Promise<string[]>,
+) {
   let settings = current();
   let families: Family[] = [];
   let showPreview: ((preview: Preview) => void)[] = [];
@@ -168,6 +172,54 @@ export function openSettings(current: () => Settings, apply: (settings: Settings
     return row(title, output);
   };
 
+  const regionNames: Record<Settings["region"], string> = {
+    system: t("regionSystem"),
+    standard: t("regionStandard"),
+    northAmerica: t("regionNorthAmerica"),
+    westernEurope: t("regionWesternEurope"),
+    easternEurope: t("regionEasternEurope"),
+  };
+  const regionDetails: Record<Settings["region"], string> = {
+    system: "",
+    standard: "1,234.56",
+    northAmerica: "1,234.56",
+    westernEurope: "1.234,56",
+    easternEurope: "1 234,56",
+  };
+  const chooseRegion = async (value: Settings["region"]) => {
+    if (value === settings.region) return;
+    let examples: string[] = [];
+    if (regionChange) {
+      try {
+        examples = await regionChange(environment(settings), environment({ ...settings, region: value }));
+      } catch {
+        examples = [];
+      }
+    }
+    if (examples.length === 0) {
+      set({ region: value });
+      return;
+    }
+    const warning = el("dialog", { class: "message region-warning", "aria-label": t("regionConfirmTitle") },
+      el("h2", {}, t("regionConfirmTitle")),
+      el("p", {}, t("regionConfirmBody")),
+      el("pre", {}, examples.join("\n")),
+      el("footer", {},
+        el("button", { class: "button", onclick: () => warning.close() }, t("regionCancel")),
+        el("button", {
+          class: "button primary",
+          onclick: () => {
+            warning.close();
+            set({ region: value });
+          },
+        }, t("regionApply")),
+      ),
+    );
+    warning.addEventListener("close", () => warning.remove());
+    document.body.append(warning);
+    warning.showModal();
+  };
+
   // Pages
 
   const pages: Record<Section, () => (HTMLElement | false)[]> = {
@@ -232,19 +284,12 @@ export function openSettings(current: () => Settings, apply: (settings: Settings
 
     numbers: () => [
       group("",
-        row(t("region"), pick(t("region"), "region", {
-          system: t("regionSystem"),
-          standard: t("regionStandard"),
-          northAmerica: t("regionNorthAmerica"),
-          westernEurope: t("regionWesternEurope"),
-          easternEurope: t("regionEasternEurope"),
-        }, {
-          system: "",
-          standard: "1,234.56",
-          northAmerica: "1,234.56",
-          westernEurope: "1.234,56",
-          easternEurope: "1 234,56",
-        })),
+        row(t("region"), picker(t("region"), options("region").map((value) => ({
+          title: regionNames[value],
+          detail: regionDetails[value] || undefined,
+          isChosen: settings.region === value,
+          choose: () => { void chooseRegion(value); },
+        })))),
         sample(t("example"), ({ large, call }) => `${large}   ${call}`),
       ),
       group(t("answers"),

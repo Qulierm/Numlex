@@ -450,7 +450,18 @@ function toggleSidebar() {
 }
 
 function showSettings() {
-  openSettings(() => settings, apply);
+  openSettings(() => settings, apply, async (old, next) => {
+    const sheet = selected();
+    if (!sheet || sheet.content.trim() === "") return [];
+    return backend.regionPreview({
+      sheet: sheet.id,
+      content: sheet.content,
+      lineIds: sheet.lineIds,
+      links: sheet.links,
+      old,
+      new: next,
+    });
+  });
 }
 
 function removeSheet(sheet: Sheet) {

@@ -188,6 +188,14 @@ pub struct Prepared<'a> {
 }
 
 impl Prepared<'_> {
+    pub fn format(&self) -> &NumberFormat {
+        &self.format
+    }
+
+    pub fn places(&self) -> usize {
+        self.decimal_places
+    }
+
     pub fn context<'a>(&'a self, random: Option<&'a RandomContext>) -> Context<'a> {
         Context {
             format: &self.format,

@@ -175,6 +175,15 @@ export const preview = (environment: Environment) => send<Preview>({ request: "p
 /** The text with its numbers in the format in use. */
 export const paste = (text: string, environment: Environment) =>
   send<string>({ request: "paste", text, environment });
+/** The selected sheet's answers that differ between two regional formats. */
+export const regionPreview = (preview: {
+  sheet: string;
+  content: string;
+  lineIds: readonly string[];
+  links: readonly Link[];
+  old: Environment;
+  new: Environment;
+}) => send<string[]>({ request: "regionPreview", ...preview });
 export const fonts = () => send<Family[]>({ request: "fonts" });
 
 /** Opens an https address in the system browser. */

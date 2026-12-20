@@ -726,6 +726,16 @@ dialog p {
   -webkit-user-select: text;
 }
 
+dialog pre {
+  margin: 10px 0 0;
+  font: 11px/1.5 ui-monospace, "SF Mono", Menlo, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--secondary);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
 dialog footer {
   display: flex;
   justify-content: flex-end;

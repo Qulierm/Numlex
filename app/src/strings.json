@@ -216,7 +216,11 @@
     "importFailedTitle": "The sheet could not be imported",
     "importFailedMessage": "The file is damaged or is not a Numlex sheet. Nothing was changed.",
     "exportFileErrorTitle": "Could not save the sheet",
-    "exportFileErrorMessage": "The file could not be written. Nothing was changed."
+    "exportFileErrorMessage": "The file could not be written. Nothing was changed.",
+    "regionConfirmTitle": "Change number format?",
+    "regionConfirmBody": "Changing the region can re-interpret the numbers in this sheet. Answers that change:",
+    "regionApply": "Apply",
+    "regionCancel": "Cancel"
   },
   "ru": {
     "newSheet": "Новый лист",
@@ -436,7 +440,11 @@
     "importFailedTitle": "Не удалось импортировать лист",
     "importFailedMessage": "Файл повреждён или это не лист Numlex. Ничего не изменено.",
     "exportFileErrorTitle": "Не удалось сохранить лист",
-    "exportFileErrorMessage": "Не удалось записать файл. Ничего не изменено."
+    "exportFileErrorMessage": "Не удалось записать файл. Ничего не изменено.",
+    "regionConfirmTitle": "Сменить формат чисел?",
+    "regionConfirmBody": "Смена региона может переинтерпретировать числа в этом листе. Меняющиеся ответы:",
+    "regionApply": "Применить",
+    "regionCancel": "Отмена"
   },
   "de": {
     "newSheet": "Neues Blatt",
@@ -655,7 +663,11 @@
     "importFailedTitle": "Das Blatt konnte nicht importiert werden",
     "importFailedMessage": "Die Datei ist beschädigt oder kein Numlex-Blatt. Es wurde nichts geändert.",
     "exportFileErrorTitle": "Das Blatt konnte nicht gespeichert werden",
-    "exportFileErrorMessage": "Die Datei konnte nicht geschrieben werden. Es wurde nichts geändert."
+    "exportFileErrorMessage": "Die Datei konnte nicht geschrieben werden. Es wurde nichts geändert.",
+    "regionConfirmTitle": "Zahlenformat ändern?",
+    "regionConfirmBody": "Die Region kann die Zahlen in diesem Blatt neu deuten. Antworten, die sich ändern:",
+    "regionApply": "Anwenden",
+    "regionCancel": "Abbrechen"
   },
   "fr": {
     "newSheet": "Nouvelle feuille",
@@ -874,7 +886,11 @@
     "importFailedTitle": "Impossible d’importer la feuille",
     "importFailedMessage": "Le fichier est endommagé ou n’est pas une feuille Numlex. Rien n’a été modifié.",
     "exportFileErrorTitle": "Impossible d’enregistrer la feuille",
-    "exportFileErrorMessage": "Le fichier n’a pas pu être écrit. Rien n’a été modifié."
+    "exportFileErrorMessage": "Le fichier n’a pas pu être écrit. Rien n’a été modifié.",
+    "regionConfirmTitle": "Changer le format des nombres ?",
+    "regionConfirmBody": "Changer de région peut réinterpréter les nombres de cette feuille. Réponses modifiées :",
+    "regionApply": "Appliquer",
+    "regionCancel": "Annuler"
   },
   "it": {
     "newSheet": "Nuovo foglio",
@@ -1093,7 +1109,11 @@
     "importFailedTitle": "Impossibile importare il foglio",
     "importFailedMessage": "Il file è danneggiato o non è un foglio Numlex. Nulla è stato modificato.",
     "exportFileErrorTitle": "Impossibile salvare il foglio",
-    "exportFileErrorMessage": "Non è stato possibile scrivere il file. Nulla è cambiato."
+    "exportFileErrorMessage": "Non è stato possibile scrivere il file. Nulla è cambiato.",
+    "regionConfirmTitle": "Cambiare il formato numerico?",
+    "regionConfirmBody": "La regione può ridefinire i numeri in questo foglio. Risultati che cambiano:",
+    "regionApply": "Applica",
+    "regionCancel": "Annulla"
   },
   "zh": {
     "newSheet": "新建工作表",
@@ -1311,6 +1331,10 @@
     "importFailedTitle": "无法导入工作表",
     "importFailedMessage": "文件已损坏或不是 Numlex 工作表。未做任何更改。",
     "exportFileErrorTitle": "无法保存工作表",
-    "exportFileErrorMessage": "文件写入失败。未做任何更改。"
+    "exportFileErrorMessage": "文件写入失败。未做任何更改。",
+    "regionConfirmTitle": "更改数字格式？",
+    "regionConfirmBody": "更改地区可能重新解释本表中的数字。发生变化的结果：",
+    "regionApply": "应用",
+    "regionCancel": "取消"
   }
 }

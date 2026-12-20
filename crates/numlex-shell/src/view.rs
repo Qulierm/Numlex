@@ -1,7 +1,7 @@
 //! A sheet as the window draws it.
 
 use crate::environment::{Environment, Statistic};
-use crate::store::Sheet;
+use crate::store::{Link, Sheet};
 use numlex_core::answer::Answer;
 use numlex_core::display;
 use numlex_core::highlight::{self, Role};
@@ -98,6 +98,76 @@ pub struct Shown {
     pub text: Option<String>,
     /// The line it pointed at.
     pub line: usize,
+}
+
+/// The lines whose answers change between two regional number formats.
+pub fn region_examples(
+    sheet: &str,
+    content: &str,
+    line_ids: &[String],
+    links: &[Link],
+    old: &Environment,
+    new: &Environment,
+    rates: &Rates,
+    samples: &Rc<RandomSampleStore>,
+) -> Vec<String> {
+    let old_prepared = old.prepare(rates);
+    let new_prepared = new.prepare(rates);
+    let random = RandomContext::new(Some(sheet), samples.clone());
+    let references: Vec<AnswerReference> = links
+        .iter()
+        .map(|link| AnswerReference {
+            source_line_id: link.source.clone(),
+            label_line: link.label_line,
+            location: link.location,
+        })
+        .collect();
+    let mut old_names = old_prepared.names.clone();
+    let before = reference::resolve(
+        content,
+        line_ids,
+        &references,
+        &mut old_names,
+        &old_prepared.context(Some(&random)),
+    );
+    let mut new_names = new_prepared.names.clone();
+    let after = reference::resolve(
+        content,
+        line_ids,
+        &references,
+        &mut new_names,
+        &new_prepared.context(Some(&random)),
+    );
+    let lines: Vec<&str> = content.split('\n').collect();
+    let mut examples = Vec::new();
+    for (index, line) in lines.iter().enumerate() {
+        let (Some(before_line), Some(after_line)) = (before.lines.get(index), after.lines.get(index))
+        else {
+            continue;
+        };
+        if before_line.result == after_line.result {
+            continue;
+        }
+        let source = line.trim();
+        if source.is_empty() {
+            continue;
+        }
+        let render = |prepared: &crate::environment::Prepared<'_>, result: &LineResult| {
+            prepared
+                .presentation
+                .full(result, prepared.places(), prepared.format())
+                .unwrap_or_else(|| "—".into())
+        };
+        examples.push(format!(
+            "{source}: {} → {}",
+            render(&old_prepared, &before_line.result),
+            render(&new_prepared, &after_line.result)
+        ));
+        if examples.len() == 5 {
+            break;
+        }
+    }
+    examples
 }
 
 /// Answers the sheet and formats its `typed` lines, counted from 0.

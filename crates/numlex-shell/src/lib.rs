@@ -50,6 +50,15 @@ pub enum Request {
     Rates { document: Document },
     /// Forgets all random draws, so the next pass draws again.
     Recalc,
+    /// Evaluates a sheet under two regional formats and lists changed answers.
+    RegionPreview {
+        sheet: String,
+        content: String,
+        line_ids: Vec<String>,
+        links: Vec<Link>,
+        old: Environment,
+        new: Environment,
+    },
 }
 
 #[derive(Serialize)]
@@ -184,6 +193,19 @@ impl Worker {
             Request::Recalc => {
                 self.samples.clear();
                 Ok(json!(null))
+            }
+            Request::RegionPreview { sheet, content, line_ids, links, old, new } => {
+                serde_json::to_value(view::region_examples(
+                    &sheet,
+                    &content,
+                    &line_ids,
+                    &links,
+                    &old,
+                    &new,
+                    &self.rates,
+                    &self.samples,
+                ))
+                .map_err(|error| error.to_string())
             }
             Request::Preview { environment } => {
                 serde_json::to_value(Preview::new(&environment, &self.rates)).map_err(|error| error.to_string())
