@@ -46,18 +46,75 @@ pub fn fixed(value: f64, places: usize) -> String {
     format!("{value:.places$}")
 }
 
+/// Exactly `digits` decimals, with halves of the decimal text rounded to the
+/// even digit: 0.125 is 0.12 and 2.675 is 2.68.
+pub fn round_half_even(value: f64, digits: usize) -> String {
+    let text = shortest_decimal(value.abs());
+    let (int, frac) = text.split_once('.').unwrap_or((&text, ""));
+    let mut kept: Vec<u8> = int.bytes().chain(frac.bytes().take(digits)).collect();
+    kept.resize(int.len() + digits, b'0');
+    let rest = frac.get(digits..).unwrap_or("");
+    let odd = kept.last().is_some_and(|d| d % 2 == 1);
+    let half = rest.strip_prefix('5').map(|tail| odd || tail.bytes().any(|d| d != b'0'));
+    if half.unwrap_or(rest.as_bytes().first() > Some(&b'5')) {
+        let nines = kept.iter().rev().take_while(|d| **d == b'9').count();
+        let keep = kept.len() - nines;
+        kept[keep..].fill(b'0');
+        match keep.checked_sub(1) {
+            Some(i) => kept[i] += 1,
+            None => kept.insert(0, b'1'),
+        }
+    }
+    let sign = if value < 0.0 { "-" } else { "" };
+    let (int, frac) = kept.split_at(kept.len() - digits);
+    let text = |d: &[u8]| String::from_utf8_lossy(d).into_owned();
+    let point = if digits > 0 { "." } else { "" };
+    format!("{sign}{}{point}{}", text(int), text(frac))
+}
+
 /// The shortest text that reads back as the same value, in Swift's spelling:
 /// `14.0`, `1e+16`, `1e-05`. Past 2^53 not every integer exists, so Swift
 /// switches to the exponent there.
 pub fn shortest(value: f64) -> String {
     let magnitude = value.abs();
     if magnitude != 0.0 && !(1e-4..=9_007_199_254_740_992.0).contains(&magnitude) {
-        let text = format!("{value:e}");
+        let text = shortest_digits(value);
         let (mantissa, exponent) = text.split_once('e').unwrap_or((&text, "0"));
         let sign = if exponent.starts_with('-') { '-' } else { '+' };
         return format!("{mantissa}e{sign}{:0>2}", exponent.trim_start_matches('-'));
     }
-    format!("{value:?}")
+    let plain = shortest_decimal(value);
+    if plain.contains('.') || !value.is_finite() { plain } else { plain + ".0" }
+}
+
+/// `1.25e-7`. Of two shortest texts equally close to the value Rust takes the
+/// larger, Swift the even one: 926420244419873.25 ends in .2, not .3.
+fn shortest_digits(value: f64) -> String {
+    let text = format!("{value:e}");
+    let Some((mantissa, exponent)) = text.split_once('e') else { return text };
+    let digits = mantissa.bytes().filter(u8::is_ascii_digit).count();
+    if digits < 15 || mantissa.as_bytes()[mantissa.len() - 1] % 2 == 0 {
+        return text;
+    }
+    // A tie is exactly one 5 past the last kept digit.
+    let exact = format!("{value:.*e}", digits + 40);
+    let (kept, rest) = exact.split_at(mantissa.len());
+    let rest = rest.split('e').next().unwrap_or("");
+    let tie = rest.strip_prefix('5').is_some_and(|zeros| zeros.bytes().all(|d| d == b'0'));
+    if tie { format!("{kept}e{exponent}") } else { text }
+}
+
+/// The same digits without an exponent: `1234.5`, `0.00012`.
+fn shortest_decimal(value: f64) -> String {
+    let text = format!("{value}");
+    let digits = text.bytes().filter(u8::is_ascii_digit).count();
+    if digits < 15 || !text.contains('.') {
+        return text;
+    }
+    let Some(last) = shortest_digits(value).split('e').next().and_then(|m| m.chars().last()) else {
+        return text;
+    };
+    format!("{}{last}", &text[..text.len() - 1])
 }
 
 /// Trailing zeros of the fraction only: `10` keeps its zero.
@@ -127,4 +184,24 @@ pub fn round_result(value: f64) -> f64 {
         return value;
     }
     format!("{value:.14e}").parse().unwrap_or(value)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::round_half_even;
+
+    #[test]
+    fn rounds_halves_to_even() {
+        for (value, digits, text) in
+            [(0.125, 2, "0.12"), (0.375, 2, "0.38"), (2.675, 2, "2.68"), (9.995, 2, "10.00"), (0.5, 0, "0"), (99.6, 0, "100"), (-1.0, 3, "-1.000")]
+        {
+            assert_eq!(round_half_even(value, digits), text);
+        }
+    }
+
+    #[test]
+    fn ties_go_to_the_even_digit() {
+        assert_eq!(super::shortest(926_420_244_419_873.25), "926420244419873.2");
+        assert_eq!(super::shortest(926_420_244_419_873.75), "926420244419873.8");
+    }
 }

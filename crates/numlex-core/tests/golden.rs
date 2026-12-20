@@ -1,6 +1,9 @@
 //! Compares this engine with answers recorded from the Swift app.
 //! Every row is `api <tab> format <tab> input <tab> answer`. The repository
-//! holds a sample; `NUMLEX_GOLDEN=<file>` checks a full recording instead.
+//! holds samples; `NUMLEX_GOLDEN=<dir>` checks full recordings instead.
+
+#[path = "golden/units.rs"]
+mod units;
 
 use numlex_core::format::{display_value, shortest};
 use numlex_core::normalize::normalize;
@@ -58,29 +61,15 @@ fn answer(api: &str, format: &NumberFormat, input: &str, vars: &Variables) -> St
     }
 }
 
-#[test]
-fn matches_the_swift_engine() {
-    let vars: Variables = [
-        ("price", Scalar::plain(10.0)),
-        ("a", Scalar::plain(3.0)),
-        ("rate", Scalar::Number(0.1, NumericKind::Percent)),
-        ("flag", Scalar::Bool(true)),
-    ]
-    .into_iter()
-    .map(|(name, value)| (name.to_owned(), value))
-    .collect();
-
+/// Recorded rows: `api, format, input, answer`.
+fn compare(recorded: &str, answer: impl Fn(&str, &NumberFormat, &str) -> String) {
     let mut mismatches = Vec::new();
     let mut total = 0;
-    let recorded = match std::env::var("NUMLEX_GOLDEN") {
-        Ok(path) => std::fs::read_to_string(path).expect("NUMLEX_GOLDEN"),
-        Err(_) => include_str!("golden/expressions.tsv").to_owned(),
-    };
     for row in recorded.lines() {
         let fields: Vec<&str> = row.split('\t').collect();
         let [api, format, input, expected] = fields[..] else { panic!("bad row {row:?}") };
         total += 1;
-        let got = answer(api, &format_named(format), &unescape(input), &vars).replace('\t', "\\t");
+        let got = answer(api, &format_named(format), &unescape(input)).replace('\t', "\\t");
         if got != expected {
             mismatches.push(format!("{api} {format} {input:?}: swift {expected:?}, rust {got:?}"));
         }
@@ -90,6 +79,36 @@ fn matches_the_swift_engine() {
         mismatches.is_empty(),
         "{} of {total} answers differ:\n{}",
         mismatches.len(),
-        mismatches.iter().take(40).cloned().collect::<Vec<_>>().join("\n")
+        mismatches.iter().take(60).cloned().collect::<Vec<_>>().join("\n")
     );
+}
+
+/// `NUMLEX_GOLDEN=<dir>` holds full recordings to use instead of the samples.
+fn recording(name: &str, sample: &str) -> String {
+    match std::env::var("NUMLEX_GOLDEN") {
+        Ok(dir) => std::fs::read_to_string(format!("{dir}/{name}")).expect(name),
+        Err(_) => sample.to_owned(),
+    }
+}
+
+#[test]
+fn expressions_match_swift() {
+    let vars: Variables = [
+        ("price", Scalar::plain(10.0)),
+        ("a", Scalar::plain(3.0)),
+        ("rate", Scalar::Number(0.1, NumericKind::Percent)),
+        ("flag", Scalar::Bool(true)),
+    ]
+    .into_iter()
+    .map(|(name, value)| (name.to_owned(), value))
+    .collect();
+    let recorded = recording("expressions.tsv", include_str!("golden/expressions.tsv"));
+    compare(&recorded, |api, format, input| answer(api, format, input, &vars));
+}
+
+#[test]
+fn units_match_swift() {
+    let units = units::Fixture::new();
+    let recorded = recording("units.tsv", include_str!("golden/units.tsv"));
+    compare(&recorded, |api, format, input| units.answer(api, format, input));
 }

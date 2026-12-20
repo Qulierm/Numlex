@@ -7,4 +7,5 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+unicode-normalization = "0.1"
 unicode-segmentation = "1"

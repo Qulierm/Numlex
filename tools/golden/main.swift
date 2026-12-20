@@ -22,7 +22,8 @@ func row(_ api: String, _ ctx: String, _ input: String, _ body: () throws -> Str
     }
     print("\(api)\t\(ctx)\t\(esc(input))\t\(esc(out))")
 }
-for line in corpus {
+let mode = CommandLine.arguments.count > 2 ? CommandLine.arguments[2] : "expressions"
+if mode == "expressions" { for line in corpus {
     for (name, ctx) in contexts where name == "legacy" || name == "west" || name == "east" {
         row("normalize", name, line) { normalizeExprCorrect(line, context: ctx) }
         row("numeric", name, line) {
@@ -41,6 +42,7 @@ for line in corpus {
         return "\(r.value) \(r.kind) \(r.shape)"
     }
 }
+}
 var values: [Double] = [0, -0.0, 1, -1, 999, 1000, 1234.5, 999999, 1e6, 2.5e9, 1.5e15, 1e15, 1e16, 5e22, -2.5e200,
                         0.1 + 0.2, 1.0 / 3, 10.0 / 3, 9460730472580.8, 1e-5, 1.5e-7, 2.5e-200, 0.005, 1.005, -0.04,
                         123456789.987654321, 9.9999999e15, 1e100, 1e308, 5e-324, 0.0001, 0.00012345]
@@ -51,8 +53,10 @@ for _ in 0..<400 {
     let unit = Double(next() >> 11) / Double(1 << 53)
     values.append((unit - 0.5) * pow(10, Double(Int(next() % 40)) - 15))
 }
+if mode == "units" { recordUnits(corpus) } else {
 for v in values {
     for (name, ctx) in contexts { for p in [0, 2, 7, 10] {
         row("display\(p)", name, "\(v)") { formatDisplayValue(v, decimalPlaces: p, context: ctx) }
     } }
+}
 }
