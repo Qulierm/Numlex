@@ -5,7 +5,8 @@ The [native macOS app](https://github.com/Qulierm/Numlex) stays a separate
 product in Swift, and its answers are the reference for this one.
 
 **Status: early port, not usable yet.** There is no window so far, only the
-engine, and it answers single lines rather than whole sheets.
+engine. It answers single lines and whole sheets, including totals and linked
+answers.
 
 | Part | State |
 | --- | --- |
@@ -13,9 +14,9 @@ engine, and it answers single lines rather than whole sheets.
 | Tokenizer, expression parser, functions, booleans | ported |
 | Units, custom units, quantity algebra, conversion lines, currency symbols | ported |
 | Single lines: variables, mixed units, percentages, money, integers, conditions, arithmetic in words, calendar dates | ported |
+| Sheets: headings, comments, tags, inline totals, subtotals, grand totals, tag aggregates, linked answers | ported |
 | Time zones, clock times, timecodes, work calendar, finance, weather, places, coordinates | not started |
-| Sheets, totals, linked answers, storage | not started |
-| Interface (Tauri) | not started |
+| Storage, settings, six languages, interface (Tauri) | not started |
 
 ## Layout
 
@@ -40,12 +41,19 @@ left out. Then:
 ```sh
 python3 tools/golden/corpus.py <numlex>/Tests/NumlexTestKit corpus.txt
 (cat corpus.txt; python3 tools/golden/lines.py 40000) > lines.txt
+python3 tools/golden/sheets.py > sheets.txt
 mkdir golden
 swift run Golden corpus.txt > golden/expressions.tsv
 swift run Golden corpus.txt units > golden/units.tsv
 swift run Golden lines.txt lines > golden/lines.tsv
+swift run Golden sheets.txt sheets > golden/sheets.tsv
 NUMLEX_GOLDEN=$PWD/golden cargo test
 ```
+
+`tools/golden/sheets.py 17 stress` makes a larger seed-17 sheet corpus for
+longer checks; its cases are recorded the same way. A few Swift 5.0.1 quirks
+in the token routes are deliberately mirrored so the recordings stay exact;
+the comments beside those paths in `reference.rs` explain why.
 
 ## License
 

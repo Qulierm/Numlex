@@ -4,6 +4,8 @@
 
 #[path = "golden/lines.rs"]
 mod lines;
+#[path = "golden/sheets.rs"]
+mod sheets;
 #[path = "golden/units.rs"]
 mod units;
 
@@ -122,4 +124,10 @@ fn lines_match_swift() {
     let sheets = lines::Fixture::new();
     let recorded = recording("lines.tsv", include_str!("golden/lines.tsv"));
     compare(&recorded, |sheet, format, input| sheets.answer(sheet, format, input));
+}
+
+#[test]
+fn sheets_match_swift() {
+    let recorded = recording("sheets.tsv", include_str!("golden/sheets.tsv"));
+    sheets::compare(&recorded);
 }

@@ -36,6 +36,8 @@ pub struct Context<'a> {
     pub random: Option<&'a RandomContext>,
     /// Shows lone quantities in these units.
     pub local_units: Option<UnitSystem>,
+    /// How many decimals token displays use. Answers keep full precision.
+    pub decimal_places: usize,
 }
 
 /// `None` for prose. An assignment adds its name to `names`.
@@ -135,9 +137,15 @@ fn assigned_value(line: &str, names: &Names, context: &Context) -> Option<(Strin
     if is_assignment(right) {
         return None;
     }
-    let is_compound = name.contains(' ') || names.uses_compound(right);
     let value = typed_value(right, names, context).or_else(|| {
-        let (value, code) = evaluate_named(right, names, context).filter(|_| is_compound)?;
+        // Swift evaluates a named right-hand side only when the left side or
+        // the right side actually names a compound value; otherwise a random
+        // call in the right side must not run before the assignment falls
+        // through to its error.
+        if !(name.contains(' ') || names.uses_compound(right)) {
+            return None;
+        }
+        let (value, code) = evaluate_named(right, names, context)?;
         Some(Ok(match code {
             Some(code) => Value::Money { value, code },
             None => Value::plain(value),

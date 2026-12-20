@@ -350,6 +350,58 @@ fn division_as_percent(line: &str) -> Option<&str> {
     matches!(last, Some('/' | '÷')).then_some(head)
 }
 
+/// The detailed result of the phrase table alone. Token lines resolve
+/// percent phrases with this entry: their operand failures are reported as
+/// invalid references, while a dangling phrase keeps the generic message.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) enum PercentForms {
+    NotMine,
+    Dangling,
+    Malformed,
+    RatesUnavailable,
+    Answered(Answer),
+}
+
+pub(crate) fn evaluate_forms(
+    line: &str,
+    names: &Names,
+    context: &Context,
+    rates: &Rates,
+    units: &UnitContext,
+) -> PercentForms {
+    let format = context.format;
+    let pieces = pieces(line);
+    if pieces.is_empty() || mixed::has_shape(line, names, &Context { units, ..*context }) {
+        return PercentForms::NotMine;
+    }
+    let mut is_unfinished = false;
+    for form in forms(names) {
+        match fit(&form, &pieces, names) {
+            Fit::No => {}
+            Fit::Unfinished => is_unfinished = true,
+            Fit::Yes(operands) => {
+                let read = operands.iter().map(|p| read_operand(p, names, format, rates));
+                let operands = match read.collect::<Result<Vec<_>, _>>() {
+                    Ok(operands) => operands,
+                    Err("Rates unavailable") => {
+                        return PercentForms::RatesUnavailable;
+                    }
+                    Err(_) => return PercentForms::Malformed,
+                };
+                return match (form.rule)(&operands) {
+                    Some(answer) => PercentForms::Answered(answer),
+                    None => PercentForms::NotMine,
+                };
+            }
+        }
+    }
+    if is_unfinished {
+        PercentForms::Dangling
+    } else {
+        PercentForms::NotMine
+    }
+}
+
 /// `None` when the line is no percent phrase.
 pub fn evaluate(
     line: &str,
@@ -363,23 +415,10 @@ pub fn evaluate(
         let operand = read_operand(&Piece::span(division), names, format, rates);
         return Some(operand.map_or_else(Answer::error, |o| Answer::of_kind(o.value, NumericKind::Percent)));
     }
-    let pieces = pieces(line);
-    if pieces.is_empty() || mixed::has_shape(line, names, &Context { units, ..*context }) {
-        return None;
+    match evaluate_forms(line, names, context, rates, units) {
+        PercentForms::NotMine => None,
+        PercentForms::Dangling | PercentForms::Malformed => Some(Answer::invalid()),
+        PercentForms::RatesUnavailable => Some(Answer::error("Rates unavailable")),
+        PercentForms::Answered(answer) => Some(answer),
     }
-    let mut is_unfinished = false;
-    for form in forms(names) {
-        match fit(&form, &pieces, names) {
-            Fit::No => {}
-            Fit::Unfinished => is_unfinished = true,
-            Fit::Yes(operands) => {
-                let read = operands.iter().map(|p| read_operand(p, names, format, rates));
-                return match read.collect::<Result<Vec<_>, _>>() {
-                    Ok(operands) => (form.rule)(&operands),
-                    Err(message) => Some(Answer::error(message)),
-                };
-            }
-        }
-    }
-    is_unfinished.then(Answer::invalid)
 }

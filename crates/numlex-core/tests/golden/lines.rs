@@ -114,6 +114,7 @@ impl Fixture {
                 "uk" => Some(UnitSystem::Uk),
                 _ => None,
             },
+            decimal_places: 2,
         };
         let mut after = before.clone();
         let mut text = vec![answer_text(line::evaluate(input, &mut after, &context))];
