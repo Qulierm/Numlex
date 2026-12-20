@@ -27,6 +27,16 @@ pub struct Highlight {
     pub color: String,
 }
 
+/// Per-line rounding and notation overrides for an answer.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AnswerFormat {
+    pub line_id: String,
+    pub decimal_places: usize,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub notation: Option<String>,
+}
+
 /// Times are milliseconds since 1970.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -49,6 +59,9 @@ pub struct Sheet {
     /// Per-line background colors, keyed by stable line ID.
     #[serde(default)]
     pub highlights: Vec<Highlight>,
+    /// Per-line format overrides, keyed by stable line ID.
+    #[serde(default)]
+    pub answer_display: Vec<AnswerFormat>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

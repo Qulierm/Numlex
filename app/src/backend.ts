@@ -15,6 +15,12 @@ export interface Highlight {
   color: string;
 }
 
+export interface AnswerFormat {
+  lineId: string;
+  decimalPlaces: number;
+  notation?: string;
+}
+
 export interface Sheet {
   id: string;
   title: string;
@@ -26,6 +32,7 @@ export interface Sheet {
   createdAt: number;
   modifiedAt: number;
   highlights: Highlight[];
+  answerDisplay: AnswerFormat[];
 }
 
 export interface Folder {
@@ -61,6 +68,14 @@ export interface Row {
   literal?: string;
   /** The line's highlight color. */
   highlight?: string;
+  /** Whether the answer menu offers rounding and number formats. */
+  allowsPrecision: boolean;
+  allowsNotation: boolean;
+  allowsFraction: boolean;
+  allowsCustom: boolean;
+  /** This line's own format override, when it has one. */
+  overrideDecimalPlaces?: number;
+  overrideNotation?: string;
 }
 
 export interface View {

@@ -197,7 +197,18 @@
     "highlightGreen": "Green",
     "highlightBlue": "Blue",
     "highlightPurple": "Purple",
-    "highlightPink": "Pink"
+    "highlightPink": "Pink",
+    "numberFormat": "Number Format",
+    "formatDefault": "Default",
+    "formatAutomatic": "Automatic",
+    "formatDecimal": "Decimal",
+    "formatScientific": "Scientific",
+    "formatEngineering": "Engineering",
+    "formatFraction": "Fraction",
+    "formatTimespan": "Timespan",
+    "formatCustom": "Custom",
+    "customPatternInvalid": "Set a valid custom pattern in Settings to use Custom.",
+    "resetFormatting": "Reset Formatting to Defaults"
   },
   "ru": {
     "newSheet": "Новый лист",
@@ -398,7 +409,18 @@
     "highlightGreen": "Зелёный",
     "highlightBlue": "Синий",
     "highlightPurple": "Фиолетовый",
-    "highlightPink": "Розовый"
+    "highlightPink": "Розовый",
+    "numberFormat": "Формат числа",
+    "formatDefault": "По умолчанию",
+    "formatAutomatic": "Автоматически",
+    "formatDecimal": "Десятичный",
+    "formatScientific": "Научный",
+    "formatEngineering": "Инженерный",
+    "formatFraction": "Дробь",
+    "formatTimespan": "Промежуток",
+    "formatCustom": "Свой",
+    "customPatternInvalid": "Укажите корректный шаблон в настройках, чтобы использовать «Свой».",
+    "resetFormatting": "Сбросить форматирование"
   },
   "de": {
     "newSheet": "Neues Blatt",
@@ -598,7 +620,18 @@
     "highlightGreen": "Grün",
     "highlightBlue": "Blau",
     "highlightPurple": "Lila",
-    "highlightPink": "Pink"
+    "highlightPink": "Pink",
+    "numberFormat": "Zahlenformat",
+    "formatDefault": "Standard",
+    "formatAutomatic": "Automatisch",
+    "formatDecimal": "Dezimal",
+    "formatScientific": "Wissenschaftlich",
+    "formatEngineering": "Technisch",
+    "formatFraction": "Bruch",
+    "formatTimespan": "Zeitspanne",
+    "formatCustom": "Eigene",
+    "customPatternInvalid": "Gib in den Einstellungen ein gültiges Muster an, um „Eigene“ zu nutzen.",
+    "resetFormatting": "Formatierung zurücksetzen"
   },
   "fr": {
     "newSheet": "Nouvelle feuille",
@@ -798,7 +831,18 @@
     "highlightGreen": "Vert",
     "highlightBlue": "Bleu",
     "highlightPurple": "Violet",
-    "highlightPink": "Rose"
+    "highlightPink": "Rose",
+    "numberFormat": "Format numérique",
+    "formatDefault": "Par défaut",
+    "formatAutomatic": "Automatique",
+    "formatDecimal": "Décimal",
+    "formatScientific": "Scientifique",
+    "formatEngineering": "Ingénierie",
+    "formatFraction": "Fraction",
+    "formatTimespan": "Durée",
+    "formatCustom": "Personnalisé",
+    "customPatternInvalid": "Définis un motif valide dans les Réglages pour utiliser Personnalisé.",
+    "resetFormatting": "Réinitialiser la mise en forme"
   },
   "it": {
     "newSheet": "Nuovo foglio",
@@ -998,7 +1042,18 @@
     "highlightGreen": "Verde",
     "highlightBlue": "Blu",
     "highlightPurple": "Viola",
-    "highlightPink": "Rosa"
+    "highlightPink": "Rosa",
+    "numberFormat": "Formato numerico",
+    "formatDefault": "Predefinito",
+    "formatAutomatic": "Automatico",
+    "formatDecimal": "Decimale",
+    "formatScientific": "Scientifico",
+    "formatEngineering": "Ingegneristico",
+    "formatFraction": "Frazione",
+    "formatTimespan": "Intervallo",
+    "formatCustom": "Personalizzato",
+    "customPatternInvalid": "Imposta un modello valido nelle Impostazioni per usare Personalizzato.",
+    "resetFormatting": "Ripristina formattazione"
   },
   "zh": {
     "newSheet": "新建工作表",
@@ -1197,6 +1252,17 @@
     "highlightGreen": "绿色",
     "highlightBlue": "蓝色",
     "highlightPurple": "紫色",
-    "highlightPink": "粉色"
+    "highlightPink": "粉色",
+    "numberFormat": "数字格式",
+    "formatDefault": "默认",
+    "formatAutomatic": "自动",
+    "formatDecimal": "十进制",
+    "formatScientific": "科学计数法",
+    "formatEngineering": "工程计数法",
+    "formatFraction": "分数",
+    "formatTimespan": "时间跨度",
+    "formatCustom": "自定义",
+    "customPatternInvalid": "请在设置中填写有效的自定义模式以使用自定义格式。",
+    "resetFormatting": "恢复默认格式"
   }
 }

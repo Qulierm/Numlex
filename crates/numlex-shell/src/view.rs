@@ -70,6 +70,16 @@ pub struct Row {
     /// The row's highlight color, when it has one.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub highlight: Option<String>,
+    /// Whether the answer menu offers decimal places and notations.
+    pub allows_precision: bool,
+    pub allows_notation: bool,
+    pub allows_fraction: bool,
+    pub allows_custom: bool,
+    /// This line's own format override, when it has one.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub override_decimal_places: Option<usize>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub override_notation: Option<String>,
 }
 
 #[derive(Debug, PartialEq, Serialize)]
@@ -101,7 +111,8 @@ pub fn view(
     let prepared = environment.prepare(rates);
     let random = RandomContext::new(Some(&sheet.id), samples.clone());
     let context = prepared.context(Some(&random));
-    let (names, presentation, places) = (&prepared.names, &prepared.presentation, environment.decimal_places);
+    let (names, presentation, global_places) =
+        (&prepared.names, &prepared.presentation, environment.decimal_places);
     let format = context.format;
     let references: Vec<AnswerReference> = sheet
         .links
@@ -127,6 +138,33 @@ pub fn view(
         .zip(spans)
         .enumerate()
         .map(|(index, (line, spans))| {
+            let id = sheet.line_ids.get(index);
+            let answer_format = id.and_then(|id| {
+                sheet
+                    .answer_display
+                    .iter()
+                    .find(|format| format.line_id == *id)
+            });
+            let places = answer_format
+                .map(|format| format.decimal_places.clamp(0, 10))
+                .unwrap_or(global_places);
+            let notation = answer_format
+                .and_then(|format| format.notation.as_deref())
+                .filter(|notation| {
+                    matches!(
+                        *notation,
+                        "automatic"
+                            | "decimal"
+                            | "scientific"
+                            | "engineering"
+                            | "fraction"
+                            | "timespan"
+                            | "custom"
+                    )
+                });
+            let row_presentation = notation
+                .map(|notation| prepared.presentation_with(notation))
+                .unwrap_or_else(|| presentation.clone());
             let highlight = sheet
                 .line_ids
                 .get(index)
@@ -139,11 +177,15 @@ pub fn view(
                     )
                 })
                 .map(str::to_owned);
-            let text = presentation.row(&line.result, places, format);
-            let copy = presentation.full(&line.result, places, format).filter(|copy| Some(copy) != text.as_ref());
+            let text = row_presentation.row(&line.result, places, format);
+            let copy = row_presentation
+                .full(&line.result, places, format)
+                .filter(|copy| Some(copy) != text.as_ref());
             let short = value(&line.result)
                 .filter(|value| keeps_digits(*value))
-                .and_then(|_| presentation.row(&line.result, places.min(SHORT_PLACES), format))
+                .and_then(|_| {
+                    row_presentation.row(&line.result, places.min(SHORT_PLACES), format)
+                })
                 .filter(|short| Some(short) != text.as_ref());
             let is_subtotal = line.metadata == SheetLineMetadata::Subtotal;
             let is_grand_total = line.metadata == SheetLineMetadata::GrandTotal;
@@ -172,6 +214,12 @@ pub fn view(
                 is_grand_total,
                 literal,
                 highlight,
+                allows_precision: allows_precision(&line.result),
+                allows_notation: allows_notation(&line.result),
+                allows_fraction: allows_fraction(&line.result),
+                allows_custom: prepared.custom_pattern_valid(),
+                override_decimal_places: answer_format.map(|format| format.decimal_places),
+                override_notation: notation.map(str::to_owned),
                 text,
             }
         })
@@ -181,7 +229,7 @@ pub fn view(
     let presented = |location: usize| {
         let link = sheet.links.iter().find(|l| l.location == location)?;
         let source = sheet.line_ids.iter().position(|id| *id == link.source)?;
-        presentation.full(&resolved.lines.get(source)?.result, places, format)
+        presentation.full(&resolved.lines.get(source)?.result, global_places, format)
     };
     let label = |location: usize| sheet.links.iter().find(|l| l.location == location).map_or(0, |l| l.label_line);
     let links: Vec<Shown> = resolved
@@ -222,8 +270,8 @@ pub fn view(
     };
     View {
         rows,
-        total: total(places),
-        short_total: total(places.min(SHORT_PLACES)),
+        total: total(global_places),
+        short_total: total(global_places.min(SHORT_PLACES)),
         edits: typing::format_lines(
             &sheet.content,
             typed,
@@ -264,6 +312,78 @@ fn statistic(sheet: &Sheet, lines: &[SheetLine], environment: &Environment) -> O
         Statistic::Sum => display::sum(&amounts).map(Value::Amount),
         Statistic::Average => statistics::average(&amounts).map(Value::Amount),
         Statistic::Median => statistics::median(&amounts).map(Value::Amount),
+    }
+}
+
+fn is_currency_code(code: &str) -> bool {
+    code.len() == 3 && numlex_core::units::CURRENCY_CODES.iter().any(|c| c.eq_ignore_ascii_case(code))
+}
+
+/// Whether the answer menu offers per-answer decimal places.
+fn allows_precision(result: &LineResult) -> bool {
+    match result {
+        LineResult::Answer(Answer::Number { unit: Some(code), .. }) if is_currency_code(code) => false,
+        LineResult::Answer(Answer::Number { kind, .. }) => matches!(
+            kind,
+            numlex_core::number::NumericKind::Plain
+                | numlex_core::number::NumericKind::Percent
+                | numlex_core::number::NumericKind::Multiplier
+        ),
+        LineResult::Answer(Answer::Variable { kind, .. }) => matches!(
+            kind,
+            numlex_core::number::NumericKind::Plain
+                | numlex_core::number::NumericKind::Percent
+                | numlex_core::number::NumericKind::Multiplier
+        ),
+        _ => false,
+    }
+}
+
+/// Whether the answer menu offers a number notation.
+fn allows_notation(result: &LineResult) -> bool {
+    match result {
+        LineResult::Answer(Answer::Number { unit, kind, fraction, .. }) => {
+            if unit.as_deref().is_some_and(is_currency_code) {
+                return true;
+            }
+            fraction.is_none()
+                && matches!(
+                    kind,
+                    numlex_core::number::NumericKind::Plain
+                        | numlex_core::number::NumericKind::Percent
+                        | numlex_core::number::NumericKind::Multiplier
+                )
+        }
+        LineResult::Answer(Answer::Variable { kind, fraction, .. }) => {
+            fraction.is_none()
+                && matches!(
+                    kind,
+                    numlex_core::number::NumericKind::Plain
+                        | numlex_core::number::NumericKind::Percent
+                        | numlex_core::number::NumericKind::Multiplier
+                )
+        }
+        LineResult::Answer(Answer::Integer { radix, .. }) => *radix == 10,
+        LineResult::Answer(Answer::IntegerVariable { value, radix, .. }) => *radix == 10 || *value < 0,
+        LineResult::Answer(Answer::Money { .. }) => true,
+        _ => false,
+    }
+}
+
+/// Whether the notation menu offers the fraction mode.
+fn allows_fraction(result: &LineResult) -> bool {
+    match result {
+        LineResult::Answer(Answer::Number { unit, kind, fraction, .. }) => {
+            !unit.as_deref().is_some_and(is_currency_code)
+                && fraction.is_none()
+                && *kind == numlex_core::number::NumericKind::Plain
+        }
+        LineResult::Answer(Answer::Variable { kind, fraction, .. }) => {
+            fraction.is_none() && *kind == numlex_core::number::NumericKind::Plain
+        }
+        LineResult::Answer(Answer::Integer { radix, .. }) => *radix == 10,
+        LineResult::Answer(Answer::IntegerVariable { value, radix, .. }) => *radix == 10 || *value < 0,
+        _ => false,
     }
 }
 

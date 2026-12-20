@@ -123,6 +123,49 @@ async function setHighlight(line: number, color: string | null) {
   await answer();
 }
 
+/** Sets this line's decimal places; the entry is keyed by stable line ID. */
+async function setRounding(line: number, places: number) {
+  const sheet = selected();
+  const id = editor.lineId(line);
+  if (!id) return;
+  const formats = sheet.answerDisplay ?? [];
+  const existing = formats.find((format) => format.lineId === id);
+  if (existing) existing.decimalPlaces = Math.min(10, Math.max(0, places));
+  else formats.push({ lineId: id, decimalPlaces: Math.min(10, Math.max(0, places)) });
+  sheet.answerDisplay = formats;
+  await save();
+  await answer();
+}
+
+/** Sets (or clears) this line's notation; null resumes the global notation. */
+async function setNotation(line: number, notation: string | null) {
+  const sheet = selected();
+  const id = editor.lineId(line);
+  if (!id) return;
+  const formats = sheet.answerDisplay ?? [];
+  const at = formats.findIndex((format) => format.lineId === id);
+  if (notation) {
+    if (at >= 0) formats[at]!.notation = notation;
+    else formats.push({ lineId: id, decimalPlaces: settings.decimalPlaces, notation });
+  } else if (at >= 0) {
+    delete formats[at]!.notation;
+    if (formats[at]!.decimalPlaces === settings.decimalPlaces) formats.splice(at, 1);
+  }
+  sheet.answerDisplay = [...formats];
+  await save();
+  await answer();
+}
+
+/** Removes both overrides of one line. */
+async function resetFormatting(line: number) {
+  const sheet = selected();
+  const id = editor.lineId(line);
+  if (!id) return;
+  sheet.answerDisplay = (sheet.answerDisplay ?? []).filter((format) => format.lineId !== id);
+  await save();
+  await answer();
+}
+
 // Requests go one at a time and the newest text wins, so answers never arrive
 // out of order.
 
@@ -191,6 +234,7 @@ function edited() {
   sheet.links = [...links];
   const live = new Set(sheet.lineIds);
   sheet.highlights = (sheet.highlights ?? []).filter((highlight) => live.has(highlight.lineId));
+  sheet.answerDisplay = (sheet.answerDisplay ?? []).filter((format) => live.has(format.lineId));
   void answer();
 }
 
@@ -253,6 +297,45 @@ const editor = new Editor(notebook, {
     if (row?.literal && (row.isSubtotal || row.isGrandTotal)) {
       items.unshift({ title: t("convertToNormalLine"), run: () => { editor.convertTotal(line); } });
     }
+    if (row && (row.allowsPrecision || row.allowsNotation)) {
+      if (row.allowsPrecision) {
+        const current = row.overrideDecimalPlaces ?? settings.decimalPlaces;
+        items.unshift({
+          title: t("rounding"),
+          items: Array.from({ length: 11 }, (_, places) => ({
+            title: `${places} dp`,
+            isChecked: current === places,
+            run: () => { void setRounding(line, places); },
+          })),
+        });
+      }
+      if (row.allowsNotation) {
+        const choices: [string | null, string][] = [[null, t("formatDefault")]];
+        choices.push(
+          ["automatic", t("formatAutomatic")],
+          ["decimal", t("formatDecimal")],
+          ["scientific", t("formatScientific")],
+          ["engineering", t("formatEngineering")],
+        );
+        if (row.allowsFraction) choices.push(["fraction", t("formatFraction")]);
+        choices.push(["timespan", t("formatTimespan")]);
+        if (row.allowsCustom) choices.push(["custom", t("formatCustom")]);
+        items.unshift({
+          title: t("numberFormat"),
+          items: choices.map(([notation, title]) => ({
+            title,
+            isChecked: (row.overrideNotation ?? null) === notation,
+            run: () => { void setNotation(line, notation); },
+          })),
+        });
+      }
+      if (row.overrideDecimalPlaces !== undefined || row.overrideNotation !== undefined) {
+        items.unshift({
+          title: t("resetFormatting"),
+          run: () => { void resetFormatting(line); },
+        });
+      }
+    }
     if (row) {
       const highlight = (color: string | null) => () => { void setHighlight(line, color); };
       const palette: [string, string][] = [
@@ -302,6 +385,7 @@ function newSheet(into: string | null) {
     createdAt: now,
     modifiedAt: now,
     highlights: [],
+    answerDisplay: [],
   };
   library.sheets.push(sheet);
   folder = into;

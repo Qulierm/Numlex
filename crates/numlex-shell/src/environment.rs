@@ -181,6 +181,8 @@ pub struct Prepared<'a> {
     pub presentation: Presentation,
     /// Whether answers differ from the automatic notation.
     pub is_presented: bool,
+    max_denominator: u32,
+    pattern: Option<Pattern>,
     constant_rows: Vec<ConstantStatus>,
     unit_rows: Vec<CustomUnitStatus>,
 }
@@ -197,12 +199,38 @@ impl Prepared<'_> {
             decimal_places: self.decimal_places,
         }
     }
+
+    /// The global look with one line's notation override applied.
+    pub fn presentation_with(&self, notation: &str) -> Presentation {
+        let mut presentation = self.presentation.clone();
+        presentation.notation = match notation {
+            "automatic" => Notation::Automatic,
+            "decimal" => Notation::Decimal,
+            "scientific" => Notation::Scientific,
+            "engineering" => Notation::Engineering,
+            "fraction" => Notation::Fraction { max_denominator: self.max_denominator },
+            "timespan" => Notation::Timespan,
+            "custom" => self
+                .pattern
+                .clone()
+                .map(|pattern| Notation::Custom(Box::new(pattern)))
+                .unwrap_or(Notation::Automatic),
+            _ => presentation.notation,
+        };
+        presentation
+    }
+
+    pub fn custom_pattern_valid(&self) -> bool {
+        self.pattern.is_some()
+    }
 }
 
 impl Environment {
     pub fn prepare<'a>(&self, rates: &'a Rates) -> Prepared<'a> {
         let (year, month, day) = self.today;
         let presentation = self.presentation.read();
+        let max_denominator = self.presentation.max_denominator.clamp(2, 10_000);
+        let pattern = Pattern::parse(&self.presentation.pattern);
         let mut prepared = Prepared {
             format: self.format(),
             units: UnitContext::default(),
@@ -217,6 +245,8 @@ impl Environment {
             names: Names::default(),
             is_presented: presentation != Presentation::default(),
             presentation,
+            max_denominator,
+            pattern,
             constant_rows: Vec::new(),
             unit_rows: Vec::new(),
         };
