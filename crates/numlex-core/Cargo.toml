@@ -1,0 +1,10 @@
+[package]
+name = "numlex-core"
+description = "Parser, evaluator and models of the Numlex notepad calculator"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+unicode-segmentation = "1"
