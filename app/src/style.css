@@ -1431,3 +1431,8 @@ dialog.closing::backdrop {
     border-top: 1px solid #bbb;
   }
 }
+
+.folder.drop-target {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}

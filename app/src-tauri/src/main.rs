@@ -281,6 +281,34 @@ fn print_main(window: tauri::WebviewWindow) -> Result<(), String> {
 }
 
 #[tauri::command(async)]
+fn prepare_drag_file(name: String, content: String) -> Result<String, String> {
+    let directory = std::env::temp_dir().join("numlex-drag");
+    std::fs::create_dir_all(&directory).map_err(|error| error.to_string())?;
+    let safe: String = name
+        .chars()
+        .map(|c| if c == '/' || c == '\\' || c == ':' || c.is_control() { '-' } else { c })
+        .take(120)
+        .collect();
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|time| time.as_nanos())
+        .unwrap_or(0);
+    let path = directory.join(format!("{stamp}-{safe}"));
+    std::fs::write(&path, content).map_err(|error| error.to_string())?;
+    Ok(path.to_string_lossy().into_owned())
+}
+
+#[tauri::command(async)]
+fn remove_drag_file(path: String) -> Result<(), String> {
+    let directory = std::env::temp_dir().join("numlex-drag");
+    let path = PathBuf::from(path);
+    if path.starts_with(&directory) {
+        std::fs::remove_file(path).map_err(|error| error.to_string())?;
+    }
+    Ok(())
+}
+
+#[tauri::command(async)]
 fn pick_sheet_file() -> Result<Option<serde_json::Value>, String> {
     let Some(path) = rfd::FileDialog::new()
         .add_filter("Numlex sheet", &["nlx", "json"])
@@ -429,6 +457,7 @@ fn main() {
             }
         })
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+        .plugin(tauri_plugin_drag::init())
         .plugin(
             tauri_plugin_window_state::Builder::default()
                 .with_filter(|label| label != "quick")
@@ -443,6 +472,8 @@ fn main() {
             configure_quick,
             hide_quick_command,
             print_main,
+            prepare_drag_file,
+            remove_drag_file,
             pick_sheet_file,
             save_sheet_file
         ])

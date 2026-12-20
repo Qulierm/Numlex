@@ -1,4 +1,7 @@
+import * as backend from "./backend.ts";
 import type { Folder, Library, Sheet } from "./backend.ts";
+import { startDrag } from "@crabnebula/tauri-plugin-drag";
+import { exportSheet, suggestedFilename } from "./sheetfile.ts";
 import { el, icon, shortcut } from "./dom.ts";
 import { animate } from "./motion.ts";
 import { type Item, openMenu } from "./menu.ts";
@@ -30,6 +33,9 @@ export class Sidebar {
   #sort: Settings["sort"] = "edited";
   /** The sheet or folder whose title is being edited. */
   #renaming: string | null = null;
+  /** The sheet being dragged inside the window, in a browser. */
+  #dragging: string | null = null;
+  #dropTargets = new WeakMap<HTMLElement, () => void>();
 
   constructor(root: HTMLElement, actions: Actions) {
     this.#root = root;
@@ -124,6 +130,43 @@ export class Sidebar {
     return (a, b) => compare(a.title, b.title) || b.createdAt - a.createdAt;
   }
 
+  async #dragToFinder(sheet: Sheet) {
+    try {
+      const path = await backend.prepareDragFile(suggestedFilename(sheet.title), exportSheet(sheet));
+      let finished = false;
+      const end = (position?: { x: number; y: number }) => {
+        if (finished) return;
+        finished = true;
+        if (position) this.#dropAtCursor(sheet, position);
+        setTimeout(() => void backend.removeDragFile(path).catch(() => {}), 60_000);
+      };
+      await startDrag(
+        { item: [path], icon: dragIcon(), mode: "copy" },
+        (payload) => end(payload.cursorPos as { x: number; y: number }),
+      );
+      end();
+    } catch (error) {
+      console.error("The sheet could not be dragged:", error);
+    }
+  }
+
+  #dropAtCursor(sheet: Sheet, position: { x: number; y: number }) {
+    const x = window.screenX + position.x;
+    const y = window.screenY + position.y;
+    for (const tab of this.#root.querySelectorAll<HTMLElement>(".folders .folder")) {
+      const box = tab.getBoundingClientRect();
+      const left = window.screenX + box.left;
+      const top = window.screenY + box.top;
+      if (x < left || x > left + box.width || y < top || y > top + box.height) continue;
+      const id = tab.dataset.id === "general" ? null : tab.dataset.id ?? null;
+      if (id !== sheet.folder) {
+        const target = id === null ? null : this.#library.folders.find((folder) => folder.id === id)?.id ?? null;
+        this.#actions.move(sheet, target);
+      }
+      return;
+    }
+  }
+
   #sheet(sheet: Sheet): HTMLElement {
     const { select, remove, move } = this.#actions;
     const places: Item[] = [null, ...this.#library.folders]
@@ -142,9 +185,23 @@ export class Sidebar {
       class: "sheet",
       "data-id": sheet.id,
       "aria-current": sheet.id === this.#library.selected ? "true" : undefined,
+      draggable: true,
       onclick: () => select(sheet.id),
       ondblclick: () => this.rename(sheet.id),
       oncontextmenu: (event: MouseEvent) => openMenu(event, menu),
+      ondragstart: (event: DragEvent) => {
+        if (backend.inApp) {
+          event.preventDefault();
+          void this.#dragToFinder(sheet);
+          return;
+        }
+        this.#dragging = sheet.id;
+        event.dataTransfer?.setData("application/x-numlex-sheet", sheet.id);
+        if (event.dataTransfer) event.dataTransfer.effectAllowed = "move";
+      },
+      ondragend: () => {
+        this.#dragging = null;
+      },
     },
       el("span", { class: "title" }, sheet.title),
       el("span", { class: "detail" },
@@ -170,13 +227,34 @@ export class Sidebar {
         { title: t("deleteFolder"), isDestructive: true, run: () => removeFolder(folder) },
       );
     }
-    return el("button", {
+    const tab = el("button", {
       class: "folder",
       "data-id": id ?? "general",
       "aria-current": id === this.#folder ? "true" : undefined,
       onclick: () => showFolder(id),
       oncontextmenu: (event: MouseEvent) => openMenu(event, menu),
+      ondragover: (event: DragEvent) => {
+        if (!this.#dragging) return;
+        event.preventDefault();
+        if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
+      },
+      ondragenter: (event: DragEvent) => {
+        if (!this.#dragging) return;
+        event.preventDefault();
+        tab.classList.add("drop-target");
+      },
+      ondragleave: () => tab.classList.remove("drop-target"),
+      ondrop: (event: DragEvent) => {
+        event.preventDefault();
+        tab.classList.remove("drop-target");
+        const dragged = this.#dragging ?? event.dataTransfer?.getData("application/x-numlex-sheet");
+        const sheet = this.#library.sheets.find((candidate) => candidate.id === dragged);
+        if (sheet && sheet.folder !== id) this.#actions.move(sheet, id);
+        this.#dragging = null;
+      },
     }, icon(folder ? "folder" : "list"), el("span", { class: "title" }, folder?.title ?? t("folderGeneral")));
+    this.#dropTargets.set(tab, () => {});
+    return tab;
   }
 
   #field(title: string, rename: (title: string) => void): HTMLElement {
@@ -215,4 +293,26 @@ function date(milliseconds: number): string {
     ? { hour: "numeric", minute: "2-digit" }
     : { day: "numeric", month: "short", year };
   return time.toLocaleString(currentLanguage(), options);
+}
+
+function dragIcon(): string {
+  const canvas = document.createElement("canvas");
+  canvas.width = 64;
+  canvas.height = 64;
+  const context = canvas.getContext("2d");
+  if (context) {
+    context.fillStyle = "#ffffff";
+    context.strokeStyle = "rgba(0, 0, 0, 0.25)";
+    context.lineWidth = 2;
+    context.beginPath();
+    context.roundRect(4, 4, 56, 56, 12);
+    context.fill();
+    context.stroke();
+    context.fillStyle = "#111111";
+    context.font = "700 28px system-ui, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText("nL", 32, 33);
+  }
+  return canvas.toDataURL("image/png");
 }
