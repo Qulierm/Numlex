@@ -8,5 +8,7 @@ publish.workspace = true
 
 [dependencies]
 fancy-regex = "0.16"
+serde_json = "1"
+sha2 = "0.11"
 unicode-normalization = "0.1"
 unicode-segmentation = "1"

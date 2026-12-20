@@ -39,6 +39,7 @@ pub fn answer(units: &crate::units::Fixture, recorded: &str) -> String {
         format: &format,
         units: &units.units,
         rates: &units.rates,
+        financial: None,
         today: Date::new(2026, 3, 15),
         random: Some(&random),
         local_units: None,

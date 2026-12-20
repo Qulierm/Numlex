@@ -201,6 +201,7 @@ impl Prepared<'_> {
             format: &self.format,
             units: &self.units,
             rates: self.rates,
+            financial: None,
             today: self.today,
             random,
             local_units: self.local_units,

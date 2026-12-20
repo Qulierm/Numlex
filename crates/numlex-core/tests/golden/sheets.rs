@@ -232,6 +232,7 @@ impl Fixture {
             format: &format,
             units: &self.units.units,
             rates: &self.units.rates,
+            financial: None,
             today: Date::new(2026, 3, 15),
             random: Some(&random),
             local_units: local_units(profile),

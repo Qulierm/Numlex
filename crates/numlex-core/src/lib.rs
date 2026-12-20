@@ -13,6 +13,7 @@ pub mod dates;
 pub mod display;
 pub mod duration;
 pub mod duration_display;
+pub mod financial;
 pub mod format;
 pub mod functions;
 pub mod highlight;

@@ -1640,6 +1640,46 @@ fn eval_token_line(
         }
     }
 
+    // Package 2: financial phrases with token money operands
+    // (`<token> after 3 years at 7%`, `<token> invested <token2>
+    // returned`, `<token> in 1990 dollars`). The resolver maps a
+    // marker-only operand to its resolved money quantity by exact
+    // position; the lane itself owns the phrase grammar and formulas.
+    if marker_chars.len() <= 2 {
+        let leading_bytes = work
+            .bytes()
+            .take_while(|byte| *byte == b' ' || *byte == b'\t')
+            .count();
+        let leading_utf16 = sheet::utf16_len(&work[..leading_bytes]);
+        let trimmed_line = trim(&work[leading_bytes..]);
+        let token_positions: Vec<usize> = marker_chars.iter().map(|(_, utf)| *utf).collect();
+        let token_resolver = |text: &str, offset: usize| -> crate::financial::MoneyResolution {
+            let absolute = leading_utf16 + offset;
+            if let Some(k) = token_positions.iter().position(|position| *position == absolute) {
+                return match quantities.get(k).and_then(Option::as_ref) {
+                    None => crate::financial::MoneyResolution::None,
+                    Some(q) => match q.unit.as_deref() {
+                        Some(unit) if is_currency_code(unit) => {
+                            crate::financial::MoneyResolution::Money {
+                                value: q.v,
+                                code: unit.to_owned(),
+                            }
+                        }
+                        _ => crate::financial::MoneyResolution::Malformed,
+                    },
+                };
+            }
+            crate::financial::environment_money(text, names, format, context.rates)
+        };
+        match crate::financial::try_line(trimmed_line, names, context, Some(&token_resolver)) {
+            crate::financial::Outcome::Result(answer) => return LineResult::Answer(answer),
+            crate::financial::Outcome::Error(message) => {
+                return LineResult::Answer(Answer::Error(message.into()));
+            }
+            crate::financial::Outcome::NotMine => {}
+        }
+    }
+
     // Percentage phrases with quantities standing in named slots.
     {
         let percent_names: Vec<String> = (0..marker_chars.len())
