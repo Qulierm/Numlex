@@ -201,6 +201,8 @@ export const configureQuick = (menuBarIcon: boolean, shortcut: string, placement
   inApp ? invoke<boolean>("configure_quick", { menuBarIcon, shortcut, placement, labels }) : Promise.resolve(true);
 export const hideQuick = () =>
   inApp ? invoke<void>("hide_quick_command") : Promise.resolve();
+export const printPage = () =>
+  inApp ? invoke<void>("print_main") : Promise.resolve(window.print());
 export const quick = (input: string, environment: Environment) =>
   send<Row | null>({ request: "quick", input, environment });
 export const save = (library: Library) => send<null>({ request: "save", library });

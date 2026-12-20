@@ -1309,3 +1309,125 @@ dialog.closing::backdrop {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Print and PDF export */
+
+.export-dialog {
+  width: min(520px, calc(100vw - 40px));
+}
+
+.export-section {
+  margin: 14px 0;
+}
+
+.export-section h3 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.export-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+}
+
+.export-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--secondary);
+}
+
+.export-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+  font-size: 14px;
+}
+
+.export-status {
+  min-height: 18px;
+  color: var(--danger);
+  font-size: 12px;
+}
+
+.print-sheet {
+  display: none;
+}
+
+@media print {
+  html, body {
+    background: #fff !important;
+    color: #111 !important;
+  }
+  body > *:not(.print-sheet) {
+    display: none !important;
+  }
+  .print-sheet {
+    display: block !important;
+    padding: 0;
+    color: #111;
+    background: #fff;
+    font-family: var(--font-family);
+  }
+  .print-title {
+    margin: 0 0 18px;
+    font-size: 1.5em;
+    font-weight: 700;
+  }
+  .print-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .print-row {
+    display: grid;
+    grid-template-columns: 2.2em minmax(0, 1fr) minmax(8em, 32%);
+    gap: 0.8em;
+    align-items: baseline;
+    break-inside: avoid;
+  }
+  .print-row.no-number {
+    grid-template-columns: minmax(0, 1fr) minmax(8em, 32%);
+  }
+  .print-number {
+    color: #888;
+    text-align: right;
+    font-size: 0.85em;
+  }
+  .print-input, .print-answer {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font: inherit;
+  }
+  .print-answer {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .print-sheet .number { color: #1d4f91; }
+  .print-sheet .operator { color: #6b6b6b; }
+  .print-sheet .variable { color: #0c6b58; }
+  .print-sheet .unit { color: #7a4e00; }
+  .print-sheet .specifier { color: #5c4a8a; }
+  .print-sheet .label { color: #555; }
+  .print-sheet .money { color: #8a3d8f; }
+  .print-sheet .comment { color: #777; }
+  .print-sheet .heading { color: #111; font-weight: 700; }
+  .print-sheet .heading-marker { color: #111; font-weight: 700; }
+  .print-sheet .tag-marker, .print-sheet .tag { color: #777; }
+  .print-total {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 18px;
+    padding-top: 8px;
+    border-top: 1px solid #bbb;
+  }
+}

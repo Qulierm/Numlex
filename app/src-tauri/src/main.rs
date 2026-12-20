@@ -275,6 +275,11 @@ fn new_window(app: tauri::AppHandle) -> Result<(), String> {
     .map_err(|error| error.to_string())
 }
 
+#[tauri::command]
+fn print_main(window: tauri::WebviewWindow) -> Result<(), String> {
+    window.print().map_err(|error| error.to_string())
+}
+
 #[tauri::command(async)]
 fn pick_sheet_file() -> Result<Option<serde_json::Value>, String> {
     let Some(path) = rfd::FileDialog::new()
@@ -330,6 +335,7 @@ fn build_menu(app: &AppHandle, labels: &HashMap<String, String>) -> tauri::Resul
     let new_window = item("new-window", "New Window")?;
     let import_sheet = item("import-sheet", "Import Sheet (.nlx)")?;
     let export_sheet = item("export-sheet", "Export Sheet (.nlx)")?;
+    let export_pdf = item("export-pdf", "Export Sheet as PDF…")?;
     let print_sheet = item("print-sheet", "Print…")?;
     let settings = item("settings", "Settings")?;
     let delete_sheet = item("delete-sheet", "Delete Sheet")?;
@@ -356,6 +362,7 @@ fn build_menu(app: &AppHandle, labels: &HashMap<String, String>) -> tauri::Resul
         .separator()
         .item(&import_sheet)
         .item(&export_sheet)
+        .item(&export_pdf)
         .item(&print_sheet)
         .separator()
         .item(&settings)
@@ -435,6 +442,7 @@ fn main() {
             set_menu_labels,
             configure_quick,
             hide_quick_command,
+            print_main,
             pick_sheet_file,
             save_sheet_file
         ])

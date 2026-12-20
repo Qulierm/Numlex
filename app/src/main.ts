@@ -1,11 +1,12 @@
 import * as backend from "./backend.ts";
-import type { Sheet } from "./backend.ts";
+import type { Sheet, View } from "./backend.ts";
 import { el, icon, isMac } from "./dom.ts";
 import { answerText, Editor, rowAt } from "./editor.ts";
 import { newId } from "./identity.ts";
 import { fadeIn } from "./motion.ts";
 import { openMenu, type Item } from "./menu.ts";
 import { openSettings, showMessage, statisticNames } from "./preferences.ts";
+import { openPrintDialog } from "./printing.ts";
 import { exportSheet, parseSheetFile, suggestedFilename } from "./sheetfile.ts";
 import welcomeIcon from "./welcome.png";
 import {
@@ -33,6 +34,7 @@ setLanguage(settings.language);
 void backend.setMenuLabels(menuLabels());
 void configureQuick(settings);
 let folder: string | null = null;
+let currentView: View | null = null;
 
 function configureQuick(next: Settings) {
   void backend.configureQuick(
@@ -60,6 +62,7 @@ function menuLabels(): Record<string, string> {
     "new-window": t("newWindow"),
     "import-sheet": t("importSheet"),
     "export-sheet": t("exportSheetNLX"),
+    "export-pdf": t("exportSheetPDF"),
     "print-sheet": t("printSheet"),
     "settings": t("settings"),
     "delete-sheet": t("deleteSheet"),
@@ -241,6 +244,14 @@ async function syncFromStore() {
   }
 }
 
+async function printSheet() {
+  while (isSending) await new Promise((resolve) => setTimeout(resolve, 20));
+  await answer();
+  const sheet = selected();
+  if (!currentView) return;
+  await openPrintDialog(sheet, currentView, settings);
+}
+
 /** Asks for an .nlx file and appends it to General. */
 async function importSheetFile() {
   let file: { name: string; content: string } | null;
@@ -351,6 +362,7 @@ async function request() {
     sidebar.show(library, folder, settings.sort);
   }
   if (isStale) return;
+  currentView = view;
   showTotal(view);
   editor.answer(view, typed);
   announce();
@@ -704,6 +716,7 @@ window.addEventListener("keydown", (event) => {
     r: () => void recalcRandom(),
     i: () => void importSheetFile(),
     e: () => void exportSheetFile(),
+    p: () => void printSheet(),
     d: () => {
       const sheet = library.sheets.find((sheet) => sheet.id === library.selected);
       if (sheet) removeSheet(sheet);
@@ -738,7 +751,8 @@ function toggleMinimal() {
     case "new-window": void openNewWindow(); break;
     case "import-sheet": void importSheetFile(); break;
     case "export-sheet": void exportSheetFile(); break;
-    case "print-sheet": window.print(); break;
+    case "export-pdf": void printSheet(); break;
+    case "print-sheet": void printSheet(); break;
     case "settings": showSettings(); break;
     case "delete-sheet": {
       const sheet = library.sheets.find((candidate) => candidate.id === library.selected);

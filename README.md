@@ -20,7 +20,7 @@ answers, links between lines, settings and six languages.
 | Windows (several, shared sheets), application menu, Quick Calculator, storage, exchange rates, six languages | works |
 | Settings: formatting while typing, paste, number formats, total, fonts and colors, constants, custom units, dates and times, tax, app icon, Quick Calculator | works |
 | Settings for updates | wait for the update feature |
-| Installers, updates, PDF export | not started |
+| Installers, updates | not started |
 
 [NOT_IMPLEMENTED.md](NOT_IMPLEMENTED.md) lists every missing feature and setting, in
 Russian.
