@@ -6,6 +6,7 @@ import { newId } from "./identity.ts";
 import { fadeIn } from "./motion.ts";
 import { openMenu, type Item } from "./menu.ts";
 import { openSettings, showMessage, statisticNames } from "./preferences.ts";
+import { exportSheet, parseSheetFile, suggestedFilename } from "./sheetfile.ts";
 import {
   applyLook,
   defaultSettings,
@@ -166,6 +167,44 @@ async function resetFormatting(line: number) {
   sheet.answerDisplay = (sheet.answerDisplay ?? []).filter((format) => format.lineId !== id);
   await save();
   await answer();
+}
+
+/** Asks for an .nlx file and appends it to General. */
+async function importSheetFile() {
+  let file: { name: string; content: string } | null;
+  try {
+    file = await backend.pickSheetFile();
+  } catch {
+    showMessage(t("importFailedTitle"), t("importFailedMessage"));
+    return;
+  }
+  if (!file) return;
+  const imported = parseSheetFile(file.content);
+  if (!imported) {
+    showMessage(t("importFailedTitle"), t("importFailedMessage"));
+    return;
+  }
+  const now = Date.now();
+  const sheet: Sheet = {
+    id: newId(),
+    ...imported,
+    folder: null,
+    createdAt: now,
+    modifiedAt: now,
+  };
+  library.sheets.push(sheet);
+  folder = null;
+  select(sheet.id);
+}
+
+/** Saves the selected sheet as a portable .nlx file. */
+async function exportSheetFile() {
+  const sheet = selected();
+  try {
+    await backend.saveSheetFile(suggestedFilename(sheet.title), exportSheet(sheet));
+  } catch {
+    showMessage(t("exportFileErrorTitle"), t("exportFileErrorMessage"));
+  }
 }
 
 // Requests go one at a time and the newest text wins, so answers never arrive
@@ -542,6 +581,8 @@ window.addEventListener("keydown", (event) => {
     n: () => newSheet(folder),
     t: () => editor.addSubtotal(false),
     r: () => void recalcRandom(),
+    i: () => void importSheetFile(),
+    e: () => void exportSheetFile(),
     d: () => {
       const sheet = library.sheets.find((sheet) => sheet.id === library.selected);
       if (sheet) removeSheet(sheet);

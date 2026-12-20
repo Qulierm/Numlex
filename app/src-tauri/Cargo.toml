@@ -14,3 +14,4 @@ numlex-shell = { path = "../../crates/numlex-shell" }
 serde_json = "1"
 tauri = { version = "2", features = [] }
 tauri-plugin-window-state = "2"
+rfd = "0.18"

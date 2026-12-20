@@ -181,6 +181,44 @@ export const fonts = () => send<Family[]>({ request: "fonts" });
 export const openUrl = (url: string) =>
   inApp ? invoke<void>("open_url", { url }) : Promise.resolve(window.open(url, "_blank", "noopener,noreferrer"));
 
+export interface PickedSheet {
+  name: string;
+  content: string;
+}
+
+/** Opens a native picker (or a browser file input) and reads the file. */
+export async function pickSheetFile(): Promise<PickedSheet | null> {
+  if (inApp) return invoke<PickedSheet | null>("pick_sheet_file");
+  return new Promise((resolve) => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = ".nlx,.json,application/json";
+    input.onchange = async () => {
+      const file = input.files?.[0];
+      if (!file) return resolve(null);
+      try {
+        resolve({ name: file.name, content: await file.text() });
+      } catch {
+        resolve(null);
+      }
+    };
+    input.oncancel = () => resolve(null);
+    input.click();
+  });
+}
+
+/** Asks where to save a sheet file and writes it. Null means cancelled. */
+export async function saveSheetFile(name: string, content: string): Promise<string | null> {
+  if (inApp) return invoke<string | null>("save_sheet_file", { name, content });
+  const url = URL.createObjectURL(new Blob([content], { type: "application/json" }));
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = name;
+  anchor.click();
+  URL.revokeObjectURL(url);
+  return name;
+}
+
 const HOUR = 3_600_000;
 const MINUTE = 60_000;
 

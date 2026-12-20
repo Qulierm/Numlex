@@ -2,6 +2,7 @@
 
 use numlex_shell::{Request, Shell};
 use std::path::PathBuf;
+use std::process::Command;
 use tauri::{Manager, RunEvent, State};
 
 #[tauri::command(async)]
@@ -15,13 +16,45 @@ fn open_url(url: String) -> Result<(), String> {
         return Err("only https links open".into());
     }
     let status = if cfg!(target_os = "macos") {
-        std::process::Command::new("open").arg(&url).status()
+        Command::new("open").arg(&url).status()
     } else if cfg!(target_os = "windows") {
-        std::process::Command::new("cmd").args(["/C", "start", "", &url]).status()
+        Command::new("cmd").args(["/C", "start", "", &url]).status()
     } else {
-        std::process::Command::new("xdg-open").arg(&url).status()
+        Command::new("xdg-open").arg(&url).status()
     };
     status.map(|_| ()).map_err(|error| error.to_string())
+}
+
+#[tauri::command(async)]
+fn pick_sheet_file() -> Result<Option<serde_json::Value>, String> {
+    let Some(path) = rfd::FileDialog::new()
+        .add_filter("Numlex sheet", &["nlx", "json"])
+        .pick_file()
+    else {
+        return Ok(None);
+    };
+    let content = std::fs::read_to_string(&path).map_err(|error| error.to_string())?;
+    let name = path
+        .file_name()
+        .map(|name| name.to_string_lossy().into_owned())
+        .unwrap_or_else(|| "sheet.nlx".into());
+    Ok(Some(serde_json::json!({ "name": name, "content": content })))
+}
+
+#[tauri::command(async)]
+fn save_sheet_file(name: String, content: String) -> Result<Option<String>, String> {
+    let Some(mut path) = rfd::FileDialog::new()
+        .set_file_name(&name)
+        .add_filter("Numlex sheet", &["nlx"])
+        .save_file()
+    else {
+        return Ok(None);
+    };
+    if path.extension().is_none() {
+        path.set_extension("nlx");
+    }
+    std::fs::write(&path, content).map_err(|error| error.to_string())?;
+    Ok(Some(path.to_string_lossy().into_owned()))
 }
 
 /// `--data-dir <dir>` or `NUMLEX_DATA_DIR` keeps test runs away from the
@@ -38,7 +71,12 @@ fn data_directory() -> Option<PathBuf> {
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_window_state::Builder::default().build())
-        .invoke_handler(tauri::generate_handler![request, open_url])
+        .invoke_handler(tauri::generate_handler![
+            request,
+            open_url,
+            pick_sheet_file,
+            save_sheet_file
+        ])
         .setup(|app| {
             let directory = data_directory().map_or_else(|| app.path().app_data_dir(), Ok)?;
             app.manage(Shell::start(directory));

@@ -210,7 +210,13 @@
     "customPatternInvalid": "Set a valid custom pattern in Settings to use Custom.",
     "resetFormatting": "Reset Formatting to Defaults",
     "documentation": "Documentation",
-    "welcomeGetStarted": "Get Started"
+    "welcomeGetStarted": "Get Started",
+    "importSheet": "Import sheet (.nlx)",
+    "exportSheetNLX": "Export Sheet (.nlx)…",
+    "importFailedTitle": "The sheet could not be imported",
+    "importFailedMessage": "The file is damaged or is not a Numlex sheet. Nothing was changed.",
+    "exportFileErrorTitle": "Could not save the sheet",
+    "exportFileErrorMessage": "The file could not be written. Nothing was changed."
   },
   "ru": {
     "newSheet": "Новый лист",
@@ -424,7 +430,13 @@
     "customPatternInvalid": "Укажите корректный шаблон в настройках, чтобы использовать «Свой».",
     "resetFormatting": "Сбросить форматирование",
     "documentation": "Документация",
-    "welcomeGetStarted": "Начать"
+    "welcomeGetStarted": "Начать",
+    "importSheet": "Импорт листа (.nlx)",
+    "exportSheetNLX": "Экспортировать лист (.nlx)…",
+    "importFailedTitle": "Не удалось импортировать лист",
+    "importFailedMessage": "Файл повреждён или это не лист Numlex. Ничего не изменено.",
+    "exportFileErrorTitle": "Не удалось сохранить лист",
+    "exportFileErrorMessage": "Не удалось записать файл. Ничего не изменено."
   },
   "de": {
     "newSheet": "Neues Blatt",
@@ -637,7 +649,13 @@
     "customPatternInvalid": "Gib in den Einstellungen ein gültiges Muster an, um „Eigene“ zu nutzen.",
     "resetFormatting": "Formatierung zurücksetzen",
     "documentation": "Dokumentation",
-    "welcomeGetStarted": "Loslegen"
+    "welcomeGetStarted": "Loslegen",
+    "importSheet": "Blatt importieren (.nlx)",
+    "exportSheetNLX": "Blatt exportieren (.nlx)…",
+    "importFailedTitle": "Das Blatt konnte nicht importiert werden",
+    "importFailedMessage": "Die Datei ist beschädigt oder kein Numlex-Blatt. Es wurde nichts geändert.",
+    "exportFileErrorTitle": "Das Blatt konnte nicht gespeichert werden",
+    "exportFileErrorMessage": "Die Datei konnte nicht geschrieben werden. Es wurde nichts geändert."
   },
   "fr": {
     "newSheet": "Nouvelle feuille",
@@ -850,7 +868,13 @@
     "customPatternInvalid": "Définis un motif valide dans les Réglages pour utiliser Personnalisé.",
     "resetFormatting": "Réinitialiser la mise en forme",
     "documentation": "Documentation",
-    "welcomeGetStarted": "Commencer"
+    "welcomeGetStarted": "Commencer",
+    "importSheet": "Importer (.nlx)",
+    "exportSheetNLX": "Exporter la feuille (.nlx)…",
+    "importFailedTitle": "Impossible d’importer la feuille",
+    "importFailedMessage": "Le fichier est endommagé ou n’est pas une feuille Numlex. Rien n’a été modifié.",
+    "exportFileErrorTitle": "Impossible d’enregistrer la feuille",
+    "exportFileErrorMessage": "Le fichier n’a pas pu être écrit. Rien n’a été modifié."
   },
   "it": {
     "newSheet": "Nuovo foglio",
@@ -1063,7 +1087,13 @@
     "customPatternInvalid": "Imposta un modello valido nelle Impostazioni per usare Personalizzato.",
     "resetFormatting": "Ripristina formattazione",
     "documentation": "Documentazione",
-    "welcomeGetStarted": "Inizia"
+    "welcomeGetStarted": "Inizia",
+    "importSheet": "Importa (.nlx)",
+    "exportSheetNLX": "Esporta foglio (.nlx)…",
+    "importFailedTitle": "Impossibile importare il foglio",
+    "importFailedMessage": "Il file è danneggiato o non è un foglio Numlex. Nulla è stato modificato.",
+    "exportFileErrorTitle": "Impossibile salvare il foglio",
+    "exportFileErrorMessage": "Non è stato possibile scrivere il file. Nulla è cambiato."
   },
   "zh": {
     "newSheet": "新建工作表",
@@ -1275,6 +1305,12 @@
     "customPatternInvalid": "请在设置中填写有效的自定义模式以使用自定义格式。",
     "resetFormatting": "恢复默认格式",
     "documentation": "文档",
-    "welcomeGetStarted": "开始使用"
+    "welcomeGetStarted": "开始使用",
+    "importSheet": "导入 (.nlx)",
+    "exportSheetNLX": "导出工作表（.nlx）…",
+    "importFailedTitle": "无法导入工作表",
+    "importFailedMessage": "文件已损坏或不是 Numlex 工作表。未做任何更改。",
+    "exportFileErrorTitle": "无法保存工作表",
+    "exportFileErrorMessage": "文件写入失败。未做任何更改。"
   }
 }
