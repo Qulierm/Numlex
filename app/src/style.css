@@ -1,24 +1,26 @@
-/* The colors of the text follow the Swift app. Everything else is flat and has
-   no color: thin lines, and translucent fills that get stronger for what is
-   pointed at or chosen. */
+/* The colors are those of the Swift app (`Design.swift`). The controls are flat:
+   thin lines, and translucent fills that get stronger for what is pointed at
+   or chosen. */
 
 :root {
-  --text: #09090b;
+  --text: #1c1c1e;
   --secondary: rgb(9 9 11 / 0.68);
   --tertiary: rgb(9 9 11 / 0.56);
   --editor: #ffffff;
-  --surface-neutral: #f7f7f8;
-  --surface-sand: #f8f6f1;
-  --surface-slate: #f3f6f8;
-  --surface-sage: #f4f7f4;
-  --surface-blush: #f9f5f5;
+  --surface-neutral: #ececee;
+  --surface-sand: #f2eee7;
+  --surface-slate: #eaedf0;
+  --surface-sage: #e9eeea;
+  --surface-blush: #f1ebeb;
   --panel: var(--surface-neutral);
   --raised: #ffffff;
   --line: rgb(9 9 11 / 0.09);
   --fill: rgb(9 9 11 / 0.05);
   --fill-strong: rgb(9 9 11 / 0.09);
-  --selection: rgb(9 9 11 / 0.14);
-  --focus: rgb(9 9 11 / 0.45);
+  --hover: rgb(0 0 0 / 0.025);
+  --chosen: rgb(0 0 0 / 0.04);
+  --accent: #3478f7;
+  --selection: rgb(52 120 247 / 0.22);
   --danger: #c9252d;
   --preset-standardText: var(--text);
   --preset-cyan: #0070f3;
@@ -29,8 +31,10 @@
   --heading-marker: #7a7a7e;
   --tag-marker: #747478;
   --divider: #b0b0b4;
-  --link: rgb(0 112 243 / 0.1);
-  --link-text: #0059c2;
+  --link: linear-gradient(rgb(195 220 255 / 0.98), rgb(195 220 255 / 0.72));
+  --link-text: rgb(0 0 0 / 0.85);
+  --broken: #424248;
+  --broken-text: #a8a8b0;
   --sidebar: 235px;
   --strip: 14px;
   color-scheme: light;
@@ -40,21 +44,22 @@
 }
 
 [data-theme="dark"] {
-  --text: #f4f4f5;
+  --text: #ffffff;
   --secondary: rgb(255 255 255 / 0.7);
   --tertiary: rgb(255 255 255 / 0.54);
-  --editor: #1e1e20;
-  --surface-neutral: #262629;
-  --surface-sand: #2a2823;
-  --surface-slate: #23282d;
-  --surface-sage: #242a26;
-  --surface-blush: #2c2627;
+  --editor: #1e1e1e;
+  --surface-neutral: #262628;
+  --surface-sand: #2c2a26;
+  --surface-slate: #25282c;
+  --surface-sage: #262b27;
+  --surface-blush: #2c2727;
   --raised: #2c2c30;
   --line: rgb(255 255 255 / 0.11);
   --fill: rgb(255 255 255 / 0.07);
   --fill-strong: rgb(255 255 255 / 0.13);
-  --selection: rgb(255 255 255 / 0.2);
-  --focus: rgb(255 255 255 / 0.5);
+  --hover: rgb(255 255 255 / 0.05);
+  --chosen: rgb(255 255 255 / 0.1);
+  --selection: rgb(52 120 247 / 0.42);
   --danger: #ff6961;
   --preset-cyan: #99ceff;
   --preset-green: #6cda76;
@@ -64,8 +69,6 @@
   --heading-marker: #b9b9bb;
   --tag-marker: #a0a0a4;
   --divider: #6e6e72;
-  --link: rgb(153 206 255 / 0.14);
-  --link-text: #bfe0ff;
   color-scheme: dark;
 }
 
@@ -121,7 +124,7 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid var(--focus);
+  outline: 2px solid var(--accent);
   outline-offset: -1px;
 }
 
@@ -216,13 +219,14 @@ button {
 }
 
 .new-sheet {
+  position: relative;
   flex: none;
-  justify-content: flex-start;
   min-height: 32px;
 }
 
 .new-sheet kbd {
-  margin-inline-start: auto;
+  position: absolute;
+  inset-inline-end: 10px;
   font: inherit;
   font-size: 12px;
   font-weight: 400;
@@ -251,12 +255,12 @@ button {
 
 .sheet:hover,
 .folder:hover {
-  background: var(--fill);
+  background: var(--hover);
 }
 
 .sheet[aria-current],
 .folder[aria-current] {
-  background: var(--fill-strong);
+  background: var(--chosen);
 }
 
 .title {
@@ -316,7 +320,7 @@ button {
   width: 100%;
   min-width: 0;
   padding: 1px 4px;
-  border: 1px solid var(--focus);
+  border: 1px solid var(--accent);
   border-radius: 4px;
   outline: 0;
   background: var(--editor);
@@ -368,7 +372,7 @@ button {
 
 #notebook .cm-content {
   padding: var(--strip) 0 24px;
-  caret-color: var(--text);
+  caret-color: var(--accent);
   cursor: text;
 }
 
@@ -385,7 +389,7 @@ button {
 }
 
 #notebook .cm-cursor {
-  border-left: 2px solid var(--text);
+  border-left: 2px solid var(--accent);
   margin-left: -1px;
 }
 
@@ -439,9 +443,8 @@ button {
 }
 
 .answer:not(:empty):hover {
-  background: var(--fill-strong);
-  box-shadow: 0 0 0 4px var(--fill-strong);
-  border-radius: 1px;
+  box-shadow: 0 0 0 2px var(--accent);
+  border-radius: 5px;
 }
 
 .answer.note {
@@ -535,15 +538,15 @@ button {
 .divider { color: var(--divider); }
 
 .link {
-  padding: 0 6px;
-  border-radius: 5px;
+  padding: 0 8px;
+  border-radius: 7px;
   background: var(--link);
   color: var(--link-text);
 }
 
 .link.broken {
-  background: var(--fill-strong);
-  color: var(--secondary);
+  background: var(--broken);
+  color: var(--broken-text);
 }
 
 /* Menus and dialogs */
@@ -801,7 +804,7 @@ dialog:focus {
 }
 
 .segment:has(:focus-visible) {
-  outline: 2px solid var(--focus);
+  outline: 2px solid var(--accent);
 }
 
 .segment input {
@@ -876,7 +879,7 @@ dialog:focus {
 }
 
 .field:focus {
-  outline: 2px solid var(--focus);
+  outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
 
@@ -1013,12 +1016,12 @@ dialog:focus {
 }
 
 [role="switch"]:checked {
-  background: var(--text);
+  background: var(--accent);
 }
 
 [role="switch"]:checked::before {
   translate: 16px 0;
-  background: var(--editor);
+  background: #fff;
 }
 
 [role="switch"]:focus-visible {

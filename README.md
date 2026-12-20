@@ -53,9 +53,9 @@ npm --prefix app run dev
 
 ## Design
 
-The layout, the way of working and the colors of the text follow the macOS app.
-The controls are our own and strict, after Headless UI: flat translucent fills,
-thin lines and no color, so the only color in the window is the text of a sheet.
+The layout, the way of working and the colors follow the macOS app. The controls
+are our own and strict, after Headless UI: flat translucent fills and thin
+lines.
 
 ## Tests
 
