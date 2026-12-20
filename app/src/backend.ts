@@ -201,6 +201,8 @@ export const configureQuick = (menuBarIcon: boolean, shortcut: string, placement
   inApp ? invoke<boolean>("configure_quick", { menuBarIcon, shortcut, placement, labels }) : Promise.resolve(true);
 export const hideQuick = () =>
   inApp ? invoke<void>("hide_quick_command") : Promise.resolve();
+export interface UpdateInfo { available: boolean; version: string; url: string | null; current: string }
+export const checkUpdates = () => invoke<UpdateInfo>("check_updates");
 export const printPage = () =>
   inApp ? invoke<void>("print_main") : Promise.resolve(window.print());
 export const prepareDragFile = (name: string, content: string) =>

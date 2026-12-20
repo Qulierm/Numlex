@@ -282,6 +282,7 @@ export function openSettings(
       ),
       quickSection(),
       taxSection(),
+      updatesSection(),
       migrate ? group(t("importMacTitle"),
         row(t("importMac"), el("button", {
           class: "button",
@@ -447,6 +448,20 @@ export function openSettings(
     }[code] ?? "";
     if (!key) return null;
     return [...parts, key].join("+");
+  }
+
+  function updatesSection() {
+    const button = el("button", {
+      class: "button",
+      onclick: () => {
+        button.disabled = true;
+        void checkForUpdates().finally(() => { button.disabled = false; });
+      },
+    }, t("updatesCheckNow"));
+    return group(t("updatesGroup"),
+      toggle(t("updatesAuto"), "updatesAuto", t("updatesAutoCap")),
+      row(t("updatesCheckNow"), button),
+    );
   }
 
   function quickSection() {
@@ -859,6 +874,44 @@ export function openSettings(
     holidayRegions = found.holidayRegions;
     if (section === "dates" && dialog.open) draw();
   }).catch((error) => console.error("No temporal options:", error));
+}
+
+let notifiedUpdate = "";
+
+/** Checks the update feed; a silent background check only speaks when an update exists. */
+export async function checkForUpdates(silent = false) {
+  if (!backend.inApp) {
+    if (!silent) showMessage(t("updatesCheckTitle"), t("updatesUnavailable"));
+    return;
+  }
+  try {
+    const info = await backend.checkUpdates();
+    if (!info.available) {
+      if (!silent) showMessage(t("updatesCheckTitle"), t("updatesUpToDate"));
+      return;
+    }
+    if (silent && notifiedUpdate === info.version) return;
+    notifiedUpdate = info.version;
+    const dialog = el("dialog", { class: "message", "aria-label": t("updatesAvailableTitle") },
+      el("h2", {}, t("updatesAvailableTitle")),
+      el("p", {}, t("updatesAvailable").replace("{n}", info.version)),
+      el("footer", {},
+        el("button", { class: "button", onclick: () => dialog.close() }, t("updatesLater")),
+        info.url && el("button", {
+          class: "button primary",
+          onclick: () => {
+            dialog.close();
+            void backend.openUrl(info.url!);
+          },
+        }, t("updatesDownload")),
+      ),
+    );
+    dialog.addEventListener("close", () => dialog.remove());
+    document.body.append(dialog);
+    dialog.showModal();
+  } catch {
+    if (!silent) showMessage(t("updatesCheckTitle"), t("updatesCheckFailed"));
+  }
 }
 
 export const statisticNames = (): Record<Settings["statistic"], string> => ({

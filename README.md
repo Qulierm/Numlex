@@ -18,9 +18,8 @@ answers, links between lines, settings and six languages.
 | Finance: investments, loans, sales tax, income tax, inflation | ported |
 | Weather, places, coordinates | not started |
 | Windows (several, shared sheets), application menu, Quick Calculator, sheet dragging (folder and Finder), storage, exchange rates, six languages | works |
-| Settings: formatting while typing, paste, number formats, total, fonts and colors, constants, custom units, dates and times, tax, app icon, Quick Calculator | works |
-| Settings for updates | wait for the update feature |
-| Installers, updates | not started |
+| Settings: formatting while typing, paste, number formats, total, fonts and colors, constants, custom units, dates and times, tax, app icon, Quick Calculator, updates | works |
+| Installers | not started |
 
 [NOT_IMPLEMENTED.md](NOT_IMPLEMENTED.md) lists every missing feature and setting, in
 Russian.
@@ -48,6 +47,10 @@ npm run tauri dev
 
 `npm run tauri build` makes the app. `--data-dir <dir>` or `NUMLEX_DATA_DIR`
 keeps a test run away from your own sheets.
+
+Update checks read a small JSON manifest with `version` and `url` fields from
+`https://numlex.tech/desktop/latest.json`; set `NUMLEX_UPDATE_URL` to use another
+HTTPS manifest.
 
 The window also works in a browser, with the same engine behind it:
 

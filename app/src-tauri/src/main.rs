@@ -280,6 +280,56 @@ fn print_main(window: tauri::WebviewWindow) -> Result<(), String> {
     window.print().map_err(|error| error.to_string())
 }
 
+#[derive(serde::Serialize)]
+struct UpdateInfo {
+    available: bool,
+    version: String,
+    url: Option<String>,
+    current: String,
+}
+
+fn version_parts(version: &str) -> Vec<u64> {
+    version
+        .trim()
+        .trim_start_matches('v')
+        .split('.')
+        .map(|part| part.split(['-', '+']).next().and_then(|n| n.parse().ok()).unwrap_or(0))
+        .collect()
+}
+
+#[tauri::command(async)]
+fn check_updates() -> Result<UpdateInfo, String> {
+    let endpoint = std::env::var("NUMLEX_UPDATE_URL")
+        .ok()
+        .filter(|url| url.starts_with("https://"))
+        .unwrap_or_else(|| "https://numlex.tech/desktop/latest.json".into());
+    let response = ureq::get(&endpoint)
+        .timeout(std::time::Duration::from_secs(8))
+        .call()
+        .map_err(|error| error.to_string())?;
+    let text = response.into_string().map_err(|error| error.to_string())?;
+    let manifest: serde_json::Value =
+        serde_json::from_str(&text).map_err(|error| error.to_string())?;
+    let version = manifest
+        .get("version")
+        .and_then(|value| value.as_str())
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .ok_or_else(|| "the update feed has no version".to_owned())?;
+    let url = manifest
+        .get("url")
+        .and_then(|value| value.as_str())
+        .filter(|value| value.starts_with("https://"))
+        .map(str::to_owned);
+    let current = env!("CARGO_PKG_VERSION").to_owned();
+    Ok(UpdateInfo {
+        available: version_parts(version) > version_parts(&current),
+        version: version.to_owned(),
+        url,
+        current,
+    })
+}
+
 #[tauri::command(async)]
 fn prepare_drag_file(name: String, content: String) -> Result<String, String> {
     let directory = std::env::temp_dir().join("numlex-drag");
@@ -472,6 +522,7 @@ fn main() {
             configure_quick,
             hide_quick_command,
             print_main,
+            check_updates,
             prepare_drag_file,
             remove_drag_file,
             pick_sheet_file,

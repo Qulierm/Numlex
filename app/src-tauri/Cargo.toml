@@ -11,11 +11,13 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 numlex-shell = { path = "../../crates/numlex-shell" }
+serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tauri = { version = "2", features = ["tray-icon", "image-png"] }
 tauri-plugin-window-state = "2"
 tauri-plugin-global-shortcut = "2"
 rfd = "0.18"
+ureq = { version = "2", default-features = false, features = ["tls"] }
 tauri-plugin-drag = "2.2.0"
 
 [target.'cfg(target_os = "macos")'.dependencies]

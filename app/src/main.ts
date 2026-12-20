@@ -5,7 +5,7 @@ import { answerText, Editor, rowAt } from "./editor.ts";
 import { newId } from "./identity.ts";
 import { fadeIn } from "./motion.ts";
 import { openMenu, type Item } from "./menu.ts";
-import { openSettings, showMessage, statisticNames } from "./preferences.ts";
+import { checkForUpdates, openSettings, showMessage, statisticNames } from "./preferences.ts";
 import { openPrintDialog } from "./printing.ts";
 import { exportSheet, parseSheetFile, suggestedFilename } from "./sheetfile.ts";
 import welcomeIcon from "./welcome.png";
@@ -33,6 +33,7 @@ void backend.setAppIcon(settings.appIcon === "light");
 setLanguage(settings.language);
 void backend.setMenuLabels(menuLabels());
 void configureQuick(settings);
+if (backend.inApp && settings.updatesAuto) setTimeout(() => void checkForUpdates(true), 2500);
 let folder: string | null = null;
 let currentView: View | null = null;
 

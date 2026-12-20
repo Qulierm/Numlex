@@ -312,7 +312,19 @@
     "exportInvalidRange": "Enter valid lines between 1 and %d.",
     "exportEmptyRange": "Nothing to export for these lines and filters.",
     "exportCancel": "Cancel",
-    "exportConfirmPrint": "Print"
+    "exportConfirmPrint": "Print",
+    "updatesGroup": "Updates",
+    "updatesCheckNow": "Check for Updates…",
+    "updatesAuto": "Automatically check for updates",
+    "updatesAutoCap": "Numlex checks for a new version in the background and asks before installing it.",
+    "updatesUnavailable": "Updates are unavailable in this build.",
+    "updatesCheckTitle": "Check for Updates",
+    "updatesUpToDate": "You have the latest version.",
+    "updatesCheckFailed": "Could not check for updates.",
+    "updatesAvailableTitle": "Update Available",
+    "updatesAvailable": "Version {n} is available.",
+    "updatesDownload": "Download",
+    "updatesLater": "Later"
   },
   "ru": {
     "newSheet": "Новый лист",
@@ -628,7 +640,19 @@
     "exportInvalidRange": "Укажите строки от 1 до %d.",
     "exportEmptyRange": "Для этих строк и фильтров нечего экспортировать.",
     "exportCancel": "Отмена",
-    "exportConfirmPrint": "Печать"
+    "exportConfirmPrint": "Печать",
+    "updatesGroup": "Обновления",
+    "updatesCheckNow": "Проверить обновления…",
+    "updatesAuto": "Проверять обновления автоматически",
+    "updatesAutoCap": "Numlex проверяет наличие новой версии в фоне и спрашивает перед установкой.",
+    "updatesUnavailable": "В этой сборке обновления недоступны.",
+    "updatesCheckTitle": "Проверка обновлений",
+    "updatesUpToDate": "У вас установлена последняя версия.",
+    "updatesCheckFailed": "Не удалось проверить обновления.",
+    "updatesAvailableTitle": "Доступно обновление",
+    "updatesAvailable": "Доступна версия {n}.",
+    "updatesDownload": "Скачать",
+    "updatesLater": "Позже"
   },
   "de": {
     "newSheet": "Neues Blatt",
@@ -943,7 +967,19 @@
     "exportInvalidRange": "Gültige Zeilen zwischen 1 und %d eingeben.",
     "exportEmptyRange": "Für diese Zeilen und Filter gibt es nichts zu exportieren.",
     "exportCancel": "Abbrechen",
-    "exportConfirmPrint": "Drucken"
+    "exportConfirmPrint": "Drucken",
+    "updatesGroup": "Updates",
+    "updatesCheckNow": "Nach Updates suchen…",
+    "updatesAuto": "Automatisch nach Updates suchen",
+    "updatesAutoCap": "Numlex sucht im Hintergrund nach einer neuen Version und fragt vor der Installation nach.",
+    "updatesUnavailable": "In diesem Build sind Updates nicht verfügbar.",
+    "updatesCheckTitle": "Nach Updates suchen",
+    "updatesUpToDate": "Du hast die neueste Version.",
+    "updatesCheckFailed": "Updates konnten nicht geprüft werden.",
+    "updatesAvailableTitle": "Update verfügbar",
+    "updatesAvailable": "Version {n} ist verfügbar.",
+    "updatesDownload": "Herunterladen",
+    "updatesLater": "Später"
   },
   "fr": {
     "newSheet": "Nouvelle feuille",
@@ -1258,7 +1294,19 @@
     "exportInvalidRange": "Saisissez des lignes entre 1 et %d.",
     "exportEmptyRange": "Rien à exporter pour ces lignes et filtres.",
     "exportCancel": "Annuler",
-    "exportConfirmPrint": "Imprimer"
+    "exportConfirmPrint": "Imprimer",
+    "updatesGroup": "Mises à jour",
+    "updatesCheckNow": "Rechercher les mises à jour…",
+    "updatesAuto": "Rechercher automatiquement les mises à jour",
+    "updatesAutoCap": "Numlex recherche une nouvelle version en arrière-plan et demande avant de l'installer.",
+    "updatesUnavailable": "Les mises à jour ne sont pas disponibles dans cette version.",
+    "updatesCheckTitle": "Rechercher des mises à jour",
+    "updatesUpToDate": "Vous avez la dernière version.",
+    "updatesCheckFailed": "Impossible de rechercher des mises à jour.",
+    "updatesAvailableTitle": "Mise à jour disponible",
+    "updatesAvailable": "La version {n} est disponible.",
+    "updatesDownload": "Télécharger",
+    "updatesLater": "Plus tard"
   },
   "it": {
     "newSheet": "Nuovo foglio",
@@ -1573,7 +1621,19 @@
     "exportInvalidRange": "Inserisci righe valide tra 1 e %d.",
     "exportEmptyRange": "Niente da esportare per queste righe e filtri.",
     "exportCancel": "Annulla",
-    "exportConfirmPrint": "Stampa"
+    "exportConfirmPrint": "Stampa",
+    "updatesGroup": "Aggiornamenti",
+    "updatesCheckNow": "Verifica aggiornamenti…",
+    "updatesAuto": "Verifica automaticamente gli aggiornamenti",
+    "updatesAutoCap": "Numlex controlla in background se esiste una nuova versione e chiede prima di installarla.",
+    "updatesUnavailable": "In questa build gli aggiornamenti non sono disponibili.",
+    "updatesCheckTitle": "Controlla aggiornamenti",
+    "updatesUpToDate": "Hai l’ultima versione.",
+    "updatesCheckFailed": "Impossibile controllare gli aggiornamenti.",
+    "updatesAvailableTitle": "Aggiornamento disponibile",
+    "updatesAvailable": "La versione {n} è disponibile.",
+    "updatesDownload": "Scarica",
+    "updatesLater": "Più tardi"
   },
   "zh": {
     "newSheet": "新建工作表",
@@ -1887,6 +1947,18 @@
     "exportInvalidRange": "请输入 1 到 %d 之间的有效行号。",
     "exportEmptyRange": "当前行范围和筛选条件下没有可导出的内容。",
     "exportCancel": "取消",
-    "exportConfirmPrint": "打印"
+    "exportConfirmPrint": "打印",
+    "updatesGroup": "更新",
+    "updatesCheckNow": "检查更新…",
+    "updatesAuto": "自动检查更新",
+    "updatesAutoCap": "Numlex 会在后台检查新版本，并在安装前询问。",
+    "updatesUnavailable": "此版本中更新不可用。",
+    "updatesCheckTitle": "检查更新",
+    "updatesUpToDate": "您已安装最新版本。",
+    "updatesCheckFailed": "无法检查更新。",
+    "updatesAvailableTitle": "有可用更新",
+    "updatesAvailable": "版本 {n} 可用。",
+    "updatesDownload": "下载",
+    "updatesLater": "稍后"
   }
 }

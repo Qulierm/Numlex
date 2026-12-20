@@ -116,6 +116,8 @@ const defaults = {
   quickKeepInput: true,
   quickPlacement: "remembered",
   quickShortcut: "Alt+CommandOrControl+N",
+
+  updatesAuto: true,
 };
 
 type Widened<K, T> = K extends Choice ? Choices[K][number] : T extends string ? string : T;
