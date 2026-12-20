@@ -18,7 +18,7 @@
         "minHeight": 360,
         "titleBarStyle": "Overlay",
         "hiddenTitle": true,
-        "trafficLightPosition": { "x": 16, "y": 24 }
+        "trafficLightPosition": { "x": 19, "y": 28 }
       }
     ],
     "security": {

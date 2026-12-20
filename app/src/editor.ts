@@ -32,14 +32,19 @@ interface Shown {
 
 const FORMAT = "input.type.format";
 const setView = StateEffect.define<View>();
+/** Rows with a new answer that was not drawn yet. */
+const changed = new WeakSet<Row>();
 
 class LinkWidget extends WidgetType {
   readonly text: string;
   readonly isBroken: boolean;
-  constructor(text: string, isBroken: boolean) {
+  /** Not drawn yet since it was put in. */
+  isNew: boolean;
+  constructor(text: string, isBroken: boolean, isNew: boolean) {
     super();
     this.text = text;
     this.isBroken = isBroken;
+    this.isNew = isNew;
   }
   override eq(other: LinkWidget) {
     return other.text === this.text && other.isBroken === this.isBroken;
@@ -48,6 +53,8 @@ class LinkWidget extends WidgetType {
     const pill = document.createElement("span");
     pill.className = this.isBroken ? "link broken" : "link";
     pill.textContent = this.text;
+    if (this.isNew) pill.classList.add("new");
+    this.isNew = false;
     return pill;
   }
   override ignoreEvent() {
@@ -57,7 +64,7 @@ class LinkWidget extends WidgetType {
 
 const brokenText = (line: number) => t("lineNumber").replace("{n}", String(line));
 
-function decorate(state: EditorState, view: View): DecorationSet {
+function decorate(state: EditorState, view: View, before: DecorationSet): DecorationSet {
   const builder = new RangeSetBuilder<Decoration>();
   const links = new Map(view.links.map((link) => [link.location, link]));
   for (let n = 1; n <= state.doc.lines; n++) {
@@ -70,7 +77,11 @@ function decorate(state: EditorState, view: View): DecorationSet {
     for (let at = line.text.indexOf(MARKER); at >= 0; at = line.text.indexOf(MARKER, at + 1)) {
       const link = links.get(line.from + at);
       const text = link?.text ?? brokenText(link?.line ?? 0);
-      const widget = new LinkWidget(link ? text : "?", !link?.text);
+      let isNew = before !== Decoration.none;
+      before.between(line.from + at, line.from + at + 1, (_from, _to, { spec }) => {
+        if (spec.widget) isNew = false;
+      });
+      const widget = new LinkWidget(link ? text : "?", !link?.text, isNew);
       ranges.push({
         from: line.from + at,
         to: line.from + at + 1,
@@ -91,7 +102,8 @@ const shown = StateField.define<Shown>({
       if (!effect.is(setView)) continue;
       const ids = tr.state.field(identity).lineIds;
       const rows = new Map(effect.value.rows.map((row, i) => [ids[i] ?? "", row]));
-      return { rows, decorations: decorate(tr.state, effect.value) };
+      for (const [id, row] of rows) if (value.rows.get(id)?.text !== row.text) changed.add(row);
+      return { rows, decorations: decorate(tr.state, effect.value, value.decorations) };
     }
     if (!tr.docChanged) return value;
     return { ...value, decorations: value.decorations.map(tr.changes) };
@@ -119,6 +131,7 @@ class AnswerMarker extends GutterMarker {
     const text = answerText(this.row);
     answer.className = this.row.note ? "answer note" : "answer";
     answer.textContent = text;
+    if (changed.delete(this.row)) answer.classList.add("new");
     if (text) answer.title = this.row.copy ?? text;
     if (this.row.short) Object.assign(answer.dataset, { full: text, short: this.row.short });
     return answer;

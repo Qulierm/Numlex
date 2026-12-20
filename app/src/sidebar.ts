@@ -1,5 +1,6 @@
 import type { Folder, Library, Sheet } from "./backend.ts";
 import { el, icon, shortcut } from "./dom.ts";
+import { animate } from "./motion.ts";
 import { type Item, openMenu } from "./menu.ts";
 import type { Settings } from "./settings.ts";
 import { currentLanguage, lineCount, t } from "./strings.ts";
@@ -17,6 +18,9 @@ export interface Actions {
   toggleSidebar(): void;
   openSettings(): void;
 }
+
+/** The sheets in the list and where they stand, by ID. */
+type Rows = Map<string, { row: HTMLElement; box: DOMRect }>;
 
 export class Sidebar {
   readonly #root: HTMLElement;
@@ -51,6 +55,7 @@ export class Sidebar {
     // Typing in the editor refreshes titles; a name being edited stays.
     if (this.#renaming && this.#root.querySelector("input.rename")) return;
     const scroll = this.#root.querySelector(".sheets")?.scrollTop ?? 0;
+    const before = this.#rows();
     const focused = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>("#sidebar [data-id]");
     const { newSheet, newFolder, openSettings, toggleSidebar } = this.#actions;
     const sheets = this.#library.sheets
@@ -63,12 +68,14 @@ export class Sidebar {
         tool("settings", t("settings"), openSettings, ","),
         tool("sidebar", t("hideSheets"), toggleSidebar, "\\"),
       ),
-      el("button", { class: "button new-sheet", onclick: () => newSheet(this.#folder) },
-        icon("plus"), el("span", {}, t("newSheet")), el("kbd", {}, shortcut("N"))),
+      el("button", { class: "button new-sheet", title: shortcut("N"), onclick: () => newSheet(this.#folder) },
+        icon("plus"), el("span", {}, t("newSheet"))),
+      el("hr"),
       el("nav", { class: "sheets", "aria-label": t("showSheets") },
         ...sheets.map((sheet) => this.#sheet(sheet)),
         sheets.length === 0 && el("p", { class: "empty" }, t("folderEmpty")),
       ),
+      el("hr"),
       el("nav", { class: "folders", "aria-label": t("moveToFolder") },
         this.#tab(null),
         ...this.#library.folders.map((folder) => this.#tab(folder)),
@@ -76,7 +83,38 @@ export class Sidebar {
       ),
     );
     this.#root.querySelector(".sheets")!.scrollTop = scroll;
+    if (before.size > 0) this.#move(before);
     if (focused) this.#root.querySelector<HTMLElement>(`[data-id="${focused.dataset.id}"]`)?.focus();
+  }
+
+  #rows(): Rows {
+    const rows = [...this.#root.querySelectorAll<HTMLElement>(".sheets [data-id]")];
+    return new Map(rows.map((row) => [row.dataset.id!, { row, box: row.getBoundingClientRect() }]));
+  }
+
+  /** Rows glide to their new places, new ones drop in and old ones fade. */
+  #move(before: Rows) {
+    const list = this.#root.querySelector<HTMLElement>(".sheets")!;
+    const after = this.#rows();
+    for (const [id, { row, box }] of after) {
+      const old = before.get(id)?.box;
+      if (!old) animate(row, [{ opacity: 0, transform: "translateY(-16px)" }, { opacity: 1, transform: "none" }], 340);
+      else if (Math.abs(old.top - box.top) > 1) {
+        animate(row, [{ transform: `translateY(${old.top - box.top}px)` }, { transform: "none" }], 340);
+      }
+    }
+    const { top } = list.getBoundingClientRect();
+    for (const [id, { row, box }] of before) {
+      if (after.has(id) || this.#renaming === id) continue;
+      row.removeAttribute("data-id");
+      row.classList.add("leaving");
+      row.style.top = `${box.top - top + list.scrollTop}px`;
+      row.inert = true;
+      list.append(row);
+      const leaving = animate(row, [{ opacity: 1 }, { opacity: 0, transform: "translateX(-12px)" }], 160);
+      if (leaving) leaving.onfinish = () => row.remove();
+      else row.remove();
+    }
   }
 
   #order(): (a: Sheet, b: Sheet) => number {

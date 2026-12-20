@@ -3,15 +3,18 @@ import type { Sheet } from "./backend.ts";
 import { el, icon, isMac } from "./dom.ts";
 import { answerText, Editor, rowAt } from "./editor.ts";
 import { newId } from "./identity.ts";
+import { fadeIn } from "./motion.ts";
 import { openMenu } from "./menu.ts";
 import { openSettings, showMessage, statisticNames } from "./preferences.ts";
 import {
   applyLook,
+  defaultSettings,
   environment,
   limits,
   options,
   readSettings,
   type Settings,
+  within,
 } from "./settings.ts";
 import { Sidebar } from "./sidebar.ts";
 import { setLanguage, t } from "./strings.ts";
@@ -30,30 +33,81 @@ const notebook = document.querySelector<HTMLElement>("#notebook")!;
 const announcer = document.querySelector<HTMLElement>("#announcer")!;
 const totalTitle = el("span");
 const totalValue = el("output");
+const chooseStatistic = (event: MouseEvent) => {
+  const names = statisticNames();
+  const items = options("statistic").map((statistic) => ({
+    title: names[statistic],
+    isChecked: settings.statistic === statistic,
+    run: () => apply({ ...settings, statistic }),
+  }));
+  openMenu(event, items, totalBar);
+};
 const totalBar = el("button", {
   class: "total-bar",
   "aria-haspopup": "menu",
-  onclick: (event: MouseEvent) => {
-    const names = statisticNames();
-    const items = options("statistic").map((statistic) => ({
-      title: names[statistic],
-      isChecked: settings.statistic === statistic,
-      run: () => apply({ ...settings, statistic }),
-    }));
-    openMenu(event, items, totalBar);
-  },
+  onclick: chooseStatistic,
+  oncontextmenu: chooseStatistic,
 }, totalTitle, totalValue);
-const [MIN_ANSWERS, MAX_ANSWERS] = limits("answersWidth");
-const handle = el("div", {
-  class: "resize-handle",
-  role: "separator",
-  tabindex: 0,
-  "aria-orientation": "vertical",
-  "aria-valuemin": MIN_ANSWERS,
-  "aria-valuemax": MAX_ANSWERS,
-});
 const showSidebar = el("button", { class: "tool show-sidebar", onclick: () => toggleSidebar() }, icon("sidebar"));
-notebook.append(el("div", { class: "title-strip", "data-tauri-drag-region": "" }), showSidebar);
+notebook.append(el("div", { class: "title-bar", "data-tauri-drag-region": "" }), showSidebar, totalBar);
+
+// Dragging or arrow keys move the edges of the columns; a double click puts
+// them back.
+
+const MIN_TEXT = 280;
+const [MIN_SIDEBAR] = limits("sidebarWidth");
+const [MIN_ANSWERS] = limits("answersWidth");
+
+/** `direction` is 1 when the column grows to the right. */
+function edge(key: "sidebarWidth" | "answersWidth", direction: 1 | -1) {
+  const [low, high] = limits(key);
+  const shown = () => Number(handle.getAttribute("aria-valuenow"));
+  const resize = (width: number) => {
+    settings = { ...settings, [key]: Math.round(within(width, low, high)) };
+    layOut();
+    // Not further than it can go now.
+    settings = { ...settings, [key]: shown() };
+  };
+  const handle = el("div", {
+    class: `edge ${key === "sidebarWidth" ? "sidebar-edge" : "answers-edge"}`,
+    role: "separator",
+    tabindex: 0,
+    "aria-orientation": "vertical",
+    "aria-valuemin": low,
+    "aria-valuemax": high,
+    onpointerdown: (event: PointerEvent) => {
+      if (event.button !== 0) return;
+      event.preventDefault();
+      handle.setPointerCapture(event.pointerId);
+      root.classList.add("resizing");
+      const start = shown() - direction * event.clientX;
+      const move = (e: PointerEvent) => resize(start + direction * e.clientX);
+      handle.addEventListener("pointermove", move);
+      handle.addEventListener("lostpointercapture", () => {
+        handle.removeEventListener("pointermove", move);
+        root.classList.remove("resizing");
+        save();
+      }, { once: true });
+    },
+    ondblclick: () => {
+      resize(defaultSettings[key]);
+      save();
+    },
+    onkeydown: (event: KeyboardEvent) => {
+      const step = { ArrowLeft: -10, ArrowRight: 10 }[event.key];
+      if (!step) return;
+      event.preventDefault();
+      resize(shown() + direction * step);
+      save();
+    },
+  });
+  return handle;
+}
+
+const sidebarEdge = edge("sidebarWidth", 1);
+const answersEdge = edge("answersWidth", -1);
+notebook.append(answersEdge);
+document.body.append(sidebarEdge);
 
 const selected = (): Sheet => library.sheets.find((sheet) => sheet.id === library.selected)!;
 
@@ -64,6 +118,7 @@ let isSending = false;
 let isStale = false;
 let isModified = false;
 let totals: [string, string] = ["", ""];
+let answersWidth = settings.answersWidth;
 
 async function answer() {
   if (isSending) {
@@ -127,22 +182,35 @@ function edited() {
 
 function showTotal({ total, shortTotal }: backend.View) {
   totalBar.hidden = !settings.showTotal || total === null;
+  const isChanged = totals[0] !== "" && total !== null && totals[0] !== total;
   totals = [total ?? "", shortTotal ?? ""];
   totalValue.title = totals[0];
   fitTotal();
+  if (isChanged) fadeIn(totalValue);
 }
 
-/** A long total moves under its title, then loses decimals, then gets smaller. */
+/**
+ * A long total loses decimals, then takes the place of its title, then gets
+ * smaller. Without the title the bar is only as wide as the number.
+ */
 function fitTotal() {
+  const PADDING = 12;
+  const GAP = 8;
+  const room = answersWidth - 2 * 8 - 2 * PADDING;
   const [total, short] = totals;
-  const room = () => Math.min(1, totalValue.clientWidth / totalValue.scrollWidth);
-  totalValue.style.fontSize = "";
-  for (const [text, isStacked] of [[total, false], [total, true], [short, true]] as const) {
+  const fits = (text: string, isTitled: boolean) => {
     totalValue.textContent = text;
-    totalBar.classList.toggle("stacked", isStacked);
-    if (room() === 1) return;
+    const title = isTitled ? totalTitle.offsetWidth + GAP : 0;
+    return title + totalValue.offsetWidth <= room;
+  };
+  totalValue.style.fontSize = "";
+  const isTitled = fits(total, true) || (short !== "" && fits(short, true));
+  if (!isTitled && !fits(total, false) && !fits(short || total, false)) {
+    const size = Math.floor(settings.fontSize * room / totalValue.offsetWidth);
+    totalValue.style.fontSize = `${Math.max(11, size)}px`;
   }
-  totalValue.style.fontSize = `${Math.max(11, Math.floor(settings.fontSize * room()))}px`;
+  totalBar.classList.toggle("untitled", !isTitled);
+  totalBar.style.width = `${(isTitled ? room : Math.min(room, totalValue.offsetWidth)) + 2 * PADDING}px`;
 }
 
 // The answers stand outside the text, so a screen reader hears the current one.
@@ -205,6 +273,7 @@ function select(id: string) {
   // The engine has to know a new sheet before its first edit.
   changed();
   editor.show(selected());
+  fadeIn(editor.view.contentDOM, 160);
   editor.view.focus();
 }
 
@@ -275,13 +344,27 @@ const sidebar = new Sidebar(document.querySelector("#sidebar")!, {
 const prefersDark = matchMedia("(prefers-color-scheme: dark)");
 
 function draw() {
-  const { appearance, answersWidth, statistic } = settings;
+  const { appearance, statistic } = settings;
   applyLook(root, settings, appearance === "auto" ? prefersDark.matches : appearance === "dark");
-  handle.setAttribute("aria-valuenow", String(answersWidth));
-  handle.setAttribute("aria-label", t("resizeAnswers"));
+  answersEdge.setAttribute("aria-label", t("resizeAnswers"));
+  sidebarEdge.setAttribute("aria-label", t("resizeSidebar"));
   showSidebar.title = t("showSheets");
   showSidebar.setAttribute("aria-label", t("showSheets"));
-  totalTitle.textContent = statistic === "sum" ? t("total") : statisticNames()[statistic];
+  totalTitle.textContent = statisticNames()[statistic];
+  layOut();
+}
+
+/** The columns as wide as wished, as long as the text keeps its room. */
+function layOut() {
+  const { sidebar } = settings;
+  const sidebarWidth = within(settings.sidebarWidth, MIN_SIDEBAR,
+    Math.max(MIN_SIDEBAR, innerWidth - MIN_TEXT - MIN_ANSWERS));
+  answersWidth = within(settings.answersWidth, MIN_ANSWERS,
+    Math.max(MIN_ANSWERS, innerWidth - MIN_TEXT - (sidebar ? sidebarWidth : 0)));
+  root.style.setProperty("--sidebar", `${sidebarWidth}px`);
+  root.style.setProperty("--answers", `${answersWidth}px`);
+  sidebarEdge.setAttribute("aria-valuenow", String(sidebarWidth));
+  answersEdge.setAttribute("aria-valuenow", String(answersWidth));
   fitTotal();
   editor.restyled();
 }
@@ -298,32 +381,6 @@ function apply(next: Settings) {
   void answer();
 }
 
-// Dragging or arrow keys set the width of the answers; the text keeps 280 px.
-
-function resize(width: number, isDone: boolean) {
-  const room = Math.max(MIN_ANSWERS, notebook.clientWidth - 280);
-  settings.answersWidth = Math.round(Math.max(MIN_ANSWERS, Math.min(width, MAX_ANSWERS, room)));
-  draw();
-  if (isDone) save();
-}
-
-handle.addEventListener("pointerdown", (event) => {
-  event.preventDefault();
-  handle.setPointerCapture(event.pointerId);
-  const start = event.clientX + settings.answersWidth;
-  const move = (e: PointerEvent) => resize(start - e.clientX, false);
-  handle.addEventListener("pointermove", move);
-  handle.addEventListener("lostpointercapture", () => {
-    handle.removeEventListener("pointermove", move);
-    save();
-  }, { once: true });
-});
-handle.addEventListener("keydown", (event) => {
-  const step = { ArrowLeft: 10, ArrowRight: -10 }[event.key];
-  if (step) resize(settings.answersWidth + step, true);
-});
-notebook.append(handle, totalBar);
-
 window.addEventListener("keydown", (event) => {
   if (!(isMac ? event.metaKey : event.ctrlKey) || event.altKey || event.shiftKey) return;
   if (document.querySelector("dialog[open]")) return;
@@ -338,8 +395,11 @@ window.addEventListener("contextmenu", (event) => {
 });
 prefersDark.addEventListener("change", draw);
 window.addEventListener("focus", () => void answer());
+window.addEventListener("resize", layOut);
 
 draw();
+// What is there from the start does not move into place.
+requestAnimationFrame(() => root.classList.add("ready"));
 if (library.sheets.length === 0) {
   newSheet(null);
 } else {

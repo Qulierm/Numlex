@@ -35,8 +35,7 @@
   --link-text: rgb(0 0 0 / 0.85);
   --broken: #424248;
   --broken-text: #a8a8b0;
-  --sidebar: 235px;
-  --strip: 14px;
+  --bar: 0px;
   color-scheme: light;
   font: 13px/1.4 system-ui, "Segoe UI", sans-serif;
   color: var(--text);
@@ -77,15 +76,14 @@
 [data-surface="sage"] { --panel: var(--surface-sage); }
 [data-surface="blush"] { --panel: var(--surface-blush); }
 
-/* The window has no title bar on macOS: its buttons stand over the sidebar,
-   and without one over the sheet. The strip moves the window. */
+/* On macOS the buttons of the window stand in the first 52 px, over the
+   columns. Elsewhere the window has a title bar of its own. */
 .in-app.mac {
-  --strip: 20px;
+  --bar: 52px;
 }
 
-.no-sidebar:not(.no-sidebar-button),
-.in-app.mac.no-sidebar {
-  --strip: 46px;
+.no-sidebar:not(.in-app.mac, .no-sidebar-button) {
+  --bar: 44px;
 }
 
 * {
@@ -157,32 +155,54 @@ button {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  justify-self: end;
+  width: var(--sidebar);
   min-height: 0;
-  padding: 12px;
+  padding: 0 12px 12px;
   border-inline-end: 1px solid var(--line);
 }
 
+/* The list slides out to the left, and nothing in it can be reached then. */
 .no-sidebar body {
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: 0 minmax(0, 1fr);
 }
 
 .no-sidebar #sidebar {
-  display: none;
+  visibility: hidden;
+}
+
+.ready body {
+  transition: grid-template-columns 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ready #sidebar {
+  transition: visibility 240ms;
 }
 
 #sidebar header {
+  flex: none;
   display: flex;
+  align-items: center;
   justify-content: flex-end;
   gap: 2px;
-  margin: -4px -4px 0;
+  height: max(var(--bar), 44px);
+  margin: 0 -6px 0 0;
+}
+
+#sidebar hr {
+  flex: none;
+  width: calc(100% - 8px);
+  margin: 0 4px;
+  border: 0;
+  border-top: 1px solid var(--line);
 }
 
 .tool {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
   color: var(--secondary);
 }
 
@@ -219,38 +239,38 @@ button {
 }
 
 .new-sheet {
-  position: relative;
   flex: none;
-  min-height: 32px;
-}
-
-.new-sheet kbd {
-  position: absolute;
-  inset-inline-end: 10px;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 400;
-  color: var(--tertiary);
+  min-height: 30px;
+  margin-top: 2px;
+  border-radius: 10px;
+  font-weight: 600;
 }
 
 .sheets {
+  position: relative;
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  margin: 0 -12px;
-  padding: 8px 12px;
-  overflow-y: auto;
-  border-block: 1px solid var(--line);
+  gap: 5px;
+  padding: 2px 0;
+  overflow: hidden auto;
+  scrollbar-width: none;
 }
 
 .sheet {
   flex: none;
   display: grid;
-  gap: 3px;
+  gap: 4px;
   padding: 7px 10px;
-  border-radius: 6px;
+  border-radius: 11px;
+  line-height: 1.25;
+}
+
+.sheet.leaving {
+  position: absolute;
+  inset-inline: 0;
+  pointer-events: none;
 }
 
 .sheet:hover,
@@ -293,9 +313,9 @@ button {
   flex-direction: column;
   gap: 3px;
   max-height: 34%;
-  margin: 0 -4px -4px;
-  padding: 2px 4px 4px;
+  padding: 1px 0;
   overflow-y: auto;
+  scrollbar-width: none;
 }
 
 .folder {
@@ -303,9 +323,9 @@ button {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 28px;
-  padding: 0 10px;
-  border-radius: 6px;
+  min-height: 26px;
+  padding: 0 8px;
+  border-radius: 7px;
 }
 
 .folder.new {
@@ -336,33 +356,45 @@ button {
   min-height: 0;
 }
 
-.title-strip {
+/* The answers have their own ground over the whole height. */
+#notebook::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: var(--answers);
+  border-inline-start: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.title-bar {
   position: absolute;
   inset: 0 0 auto;
-  z-index: 250;
-  height: var(--strip);
+  height: var(--bar);
 }
 
 .show-sidebar {
-  display: none;
   position: absolute;
-  inset: 8px auto auto 8px;
+  inset: calc((var(--bar) - 30px) / 2) auto auto 8px;
   z-index: 260;
+  visibility: hidden;
+  opacity: 0;
 }
 
 .no-sidebar:not(.no-sidebar-button) .show-sidebar {
-  display: grid;
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 160ms 120ms;
 }
 
 .in-app.mac .show-sidebar {
-  inset-inline-start: 84px;
+  inset-inline-start: 88px;
 }
 
 #notebook .cm-editor {
-  height: 100%;
+  height: calc(100% - var(--bar));
+  margin-top: var(--bar);
   outline: 0;
   color: var(--text);
-  background: linear-gradient(var(--panel) 0 0) right / var(--answers) 100% no-repeat var(--editor);
 }
 
 #notebook .cm-scroller {
@@ -371,13 +403,13 @@ button {
 }
 
 #notebook .cm-content {
-  padding: var(--strip) 0 24px;
+  padding: 11px 0 24px;
   caret-color: var(--accent);
   cursor: text;
 }
 
 .total-reserved #notebook .cm-content {
-  padding-bottom: calc(var(--font-size) * 1.6 + 44px);
+  padding-bottom: calc(var(--font-size) * 1.4 + 40px);
 }
 
 #notebook .cm-line {
@@ -420,13 +452,8 @@ button {
   color: var(--text);
 }
 
-#notebook .cm-gutters-after {
-  background: var(--panel);
-  border-inline-start: 1px solid var(--line);
-}
-
 #notebook .answers {
-  width: calc(var(--answers) - 1px);
+  width: var(--answers);
 }
 
 #notebook .answers .cm-gutterElement {
@@ -469,39 +496,68 @@ button {
   top: 50%;
 }
 
-.resize-handle {
+.edge {
   position: absolute;
-  inset: 0 calc(var(--answers) - 4px) 0 auto;
+  inset-block: 0;
   z-index: 240;
-  width: 8px;
+  width: 9px;
   cursor: col-resize;
   touch-action: none;
 }
 
-/* The last line of the answers: its value stands under them. */
+.answers-edge {
+  right: calc(var(--answers) - 5px);
+}
+
+.sidebar-edge {
+  left: calc(var(--sidebar) - 5px);
+}
+
+.no-sidebar .sidebar-edge {
+  display: none;
+}
+
+.edge::after {
+  content: "";
+  position: absolute;
+  inset: 0 4px;
+  background: var(--tertiary);
+  opacity: 0;
+  transition: opacity 120ms;
+}
+
+.edge:hover::after,
+.resizing .edge:active::after {
+  opacity: 1;
+}
+
+.resizing {
+  cursor: col-resize;
+}
+
+/* A card over the end of the answers. Its right side stays where it is. */
 .total-bar {
   position: absolute;
-  inset: auto 0 0 auto;
+  inset: auto 8px 8px auto;
   z-index: 230;
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-  width: calc(var(--answers) - 1px);
-  padding: 8px 20px;
-  border-top: 1px solid var(--line);
-  background: var(--panel);
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 40px;
+  padding: 6px 12px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: linear-gradient(var(--fill) 0 0) var(--panel);
+  box-shadow: inset 0 0 0 1px var(--line);
+  white-space: nowrap;
 }
 
 .total-bar:hover {
-  background: linear-gradient(var(--fill) 0 0) var(--panel);
+  background: linear-gradient(var(--fill-strong) 0 0) var(--panel);
 }
 
-.total-bar.stacked {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0;
-  text-align: var(--align);
+.ready:not(.resizing) .total-bar {
+  transition: width 220ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .total-bar[hidden] {
@@ -509,15 +565,20 @@ button {
 }
 
 .total-bar span {
+  position: absolute;
+  left: 12px;
   font-size: 12px;
   color: var(--secondary);
+  transition: opacity 160ms;
+}
+
+.total-bar.untitled span {
+  opacity: 0;
 }
 
 .total-bar output {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font: var(--font-style) 600 var(--font-size) / 1.5 var(--font-family);
+  flex: none;
+  font: var(--font-style) var(--font-weight) var(--font-size) / 1.4 var(--font-family);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1028,9 +1089,53 @@ dialog:focus {
   outline-offset: 2px;
 }
 
+/* Movement */
+
+.button,
+.tool,
+.sheet,
+.folder,
+.segment,
+.stepper button,
+.settings nav button {
+  transition: background-color 120ms, color 120ms;
+}
+
+.answer.new,
+.link.new,
+.menu,
+dialog,
+dialog::backdrop {
+  animation: appear 140ms ease-out;
+}
+
+.link.new,
+.menu,
+dialog {
+  --from: 0.97;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    scale: var(--from, 1);
+  }
+}
+
+dialog::backdrop {
+  transition: opacity 120ms;
+}
+
+dialog.closing::backdrop {
+  opacity: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  [role="switch"],
-  [role="switch"]::before {
-    transition: none;
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    animation: none !important;
+    transition: none !important;
   }
 }

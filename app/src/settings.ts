@@ -38,6 +38,7 @@ const numbers = {
   fontSize: [12, 32],
   fontWeight: [100, 900],
   answersWidth: [140, 400],
+  sidebarWidth: [180, 360],
 } as const;
 export type Amount = keyof typeof numbers;
 
@@ -50,6 +51,7 @@ const defaults = {
   newSheetStart: "line",
   sort: "edited",
   sidebar: true,
+  sidebarWidth: 200,
   hideSidebarButton: false,
   lineNumbers: true,
 
@@ -198,7 +200,6 @@ export function applyLook(root: HTMLElement, settings: Settings, isDark: boolean
     "--font-weight": String(fontFamily ? fontWeight : 400),
     "--font-style": fontFamily && fontItalic ? "italic" : "normal",
     "--font-size": `${fontSize}px`,
-    "--answers": `${settings.answersWidth}px`,
     "--align": settings.alignment,
   };
   for (const role of roles) style[`--${role}`] = colorOf(settings.colors[role] ?? defaultColors[role]);

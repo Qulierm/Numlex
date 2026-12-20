@@ -5,6 +5,7 @@ import * as backend from "./backend.ts";
 import type { Face, Family, Preview, RowPreview } from "./backend.ts";
 import { dot, el, icon, isMac, shortcut } from "./dom.ts";
 import { type Item, openMenu } from "./menu.ts";
+import { fadeIn, fadeOut } from "./motion.ts";
 import {
   type Amount,
   type Choice,
@@ -68,6 +69,9 @@ export function openSettings(current: () => Settings, apply: (settings: Settings
   };
   const set = (next: Partial<Settings>) => {
     change(next);
+    redraw();
+  };
+  const redraw = () => {
     const controls = () => [...page.querySelectorAll<HTMLElement>("input, button")];
     const at = controls().indexOf(document.activeElement as HTMLElement);
     draw();
@@ -86,7 +90,11 @@ export function openSettings(current: () => Settings, apply: (settings: Settings
       type: "checkbox",
       role: "switch",
       "aria-label": title,
-      onchange: () => set({ [key]: box.checked }),
+      // Drawing again would cut the movement of the switch short.
+      onchange: () => {
+        change({ [key]: box.checked });
+        if (key === "showTotal") setTimeout(redraw, 140);
+      },
     });
     box.checked = settings[key];
     return el("label", { class: "row" }, label(title, caption), box);
@@ -96,7 +104,7 @@ export function openSettings(current: () => Settings, apply: (settings: Settings
   const segments = <K extends Choice>(title: string, key: K, names: Record<Settings[K], string>) =>
     el("div", { class: "segments", role: "radiogroup", "aria-label": title },
       ...options(key).map((value) => {
-        const radio = el("input", { type: "radio", name: key, value, onchange: () => set({ [key]: value }) });
+        const radio = el("input", { type: "radio", name: key, value, onchange: () => change({ [key]: value }) });
         radio.checked = settings[key] === value;
         return el("label", { class: "segment" }, radio, names[value as Settings[K]]);
       }));
@@ -483,6 +491,7 @@ export function openSettings(current: () => Settings, apply: (settings: Settings
             section = id;
             draw();
             page.scrollTop = 0;
+            fadeIn(page);
             nav.querySelector<HTMLElement>("[aria-current]")?.focus();
           },
         }, t(title))),
@@ -492,7 +501,7 @@ export function openSettings(current: () => Settings, apply: (settings: Settings
     page.replaceChildren(
       el("header", {},
         el("h2", {}, t(title)),
-        el("button", { class: "tool", "aria-label": t("close"), title: t("close"), onclick: () => dialog.close() },
+        el("button", { class: "tool", "aria-label": t("close"), title: t("close"), onclick: () => fadeOut(dialog) },
           icon("close")),
       ),
       ...pages[section]().filter((part) => part !== false),
@@ -503,7 +512,11 @@ export function openSettings(current: () => Settings, apply: (settings: Settings
 
   draw();
   dialog.addEventListener("pointerdown", (event) => {
-    if (event.target === dialog) dialog.close();
+    if (event.target === dialog) fadeOut(dialog);
+  });
+  dialog.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    fadeOut(dialog);
   });
   dialog.addEventListener("close", () => {
     dialog.remove();
@@ -549,7 +562,7 @@ export function showMessage(title: string, text: string) {
   const dialog = el("dialog", { class: "message", "aria-label": title },
     el("h2", {}, title),
     el("p", {}, text),
-    el("footer", {}, el("button", { class: "button primary", onclick: () => dialog.close() }, t("ok"))),
+    el("footer", {}, el("button", { class: "button primary", onclick: () => fadeOut(dialog) }, t("ok"))),
   );
   dialog.addEventListener("close", () => dialog.remove());
   document.body.append(dialog);
