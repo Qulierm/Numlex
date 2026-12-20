@@ -20,6 +20,9 @@ answers, links between lines, settings and six languages.
 | Settings for dates, tax, Quick Calculator, app icon, updates | wait for their features |
 | Export, import, installers, updates | not started |
 
+[NOT_IMPLEMENTED.md](NOT_IMPLEMENTED.md) lists every missing feature and setting, in
+Russian.
+
 ## Layout
 
 - `crates/numlex-core`: the engine. It knows nothing about windows.

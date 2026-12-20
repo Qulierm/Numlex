@@ -429,10 +429,6 @@ button {
   background: var(--selection) !important;
 }
 
-#notebook .cm-placeholder {
-  color: var(--tertiary);
-}
-
 #notebook .cm-gutters {
   border: 0;
   background: none;

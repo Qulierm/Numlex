@@ -17,7 +17,6 @@ import {
   highlightActiveLineGutter,
   keymap,
   lineNumbers,
-  placeholder,
   WidgetType,
 } from "@codemirror/view";
 import type { Row, Sheet, View } from "./backend.ts";
@@ -287,7 +286,6 @@ export class Editor {
       drawSelection(),
       EditorView.lineWrapping,
       EditorView.contentAttributes.of({ spellcheck: "false", autocorrect: "off", autocapitalize: "off" }),
-      placeholder(t("placeholder")),
       Prec.high(continueFromAnswer(() => this.#callbacks.continuesAnswers())),
       EditorView.domEventHandlers({ paste: (event, view) => this.#paste(event, view) }),
       clipboard,
