@@ -3,7 +3,8 @@
 use numlex_shell::{Request, Shell};
 use std::path::PathBuf;
 use std::process::Command;
-use tauri::{Manager, RunEvent, State};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use tauri::{Manager, RunEvent, State, WebviewUrl, WebviewWindowBuilder};
 
 #[tauri::command(async)]
 fn request(request: Request, shell: State<Shell>) -> Result<serde_json::Value, String> {
@@ -59,6 +60,24 @@ fn set_app_icon(light: bool, app: tauri::AppHandle) -> Result<(), String> {
     Ok(())
 }
 
+static NEXT_WINDOW: AtomicUsize = AtomicUsize::new(1);
+
+#[tauri::command]
+fn new_window(app: tauri::AppHandle) -> Result<(), String> {
+    let number = NEXT_WINDOW.fetch_add(1, Ordering::Relaxed);
+    WebviewWindowBuilder::new(
+        &app,
+        format!("sheet-{number}"),
+        WebviewUrl::App("index.html".into()),
+    )
+    .title("Numlex")
+    .inner_size(900.0, 620.0)
+    .min_inner_size(720.0, 360.0)
+    .build()
+    .map(|_| ())
+    .map_err(|error| error.to_string())
+}
+
 #[tauri::command(async)]
 fn pick_sheet_file() -> Result<Option<serde_json::Value>, String> {
     let Some(path) = rfd::FileDialog::new()
@@ -109,6 +128,7 @@ fn main() {
             request,
             open_url,
             set_app_icon,
+            new_window,
             pick_sheet_file,
             save_sheet_file
         ])

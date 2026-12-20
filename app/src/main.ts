@@ -171,6 +171,38 @@ async function resetFormatting(line: number) {
   await answer();
 }
 
+async function openNewWindow() {
+  try {
+    await backend.newWindow();
+  } catch (error) {
+    console.error("The window could not be opened:", error);
+  }
+}
+
+/** Fetches sheets changed by other windows when this window comes forward. */
+async function syncFromStore() {
+  try {
+    const fresh = await backend.open();
+    if (fresh.library.sheets.length === 0) return;
+    const ids = new Set(fresh.library.sheets.map((sheet) => sheet.id));
+    if (!library.sheets.length) return;
+    library.sheets = fresh.library.sheets;
+    library.folders = fresh.library.folders;
+    let id = library.selected;
+    if (!id || !ids.has(id)) {
+      id = fresh.library.sheets[0]!.id;
+      library.selected = id;
+    }
+    const sheet = library.sheets.find((candidate) => candidate.id === id)!;
+    folder = sheet.folder;
+    if (editor.content !== sheet.content) editor.show(sheet);
+    sidebar.show(library, folder, settings.sort);
+    if (editor.content === sheet.content) void answer();
+  } catch (error) {
+    console.error("Sheets could not be refreshed:", error);
+  }
+}
+
 /** Asks for an .nlx file and appends it to General. */
 async function importSheetFile() {
   let file: { name: string; content: string } | null;
@@ -618,7 +650,10 @@ window.addEventListener("keydown", (event) => {
     return;
   }
   const shortcut = {
-    n: () => newSheet(folder),
+    n: () => {
+      if (settings.commandN === "window") void openNewWindow();
+      else newSheet(folder);
+    },
     t: () => editor.addSubtotal(false),
     r: () => void recalcRandom(),
     i: () => void importSheetFile(),
@@ -639,7 +674,10 @@ window.addEventListener("contextmenu", (event) => {
   if (backend.inApp && !(event.target as Element).closest(".cm-content, input")) event.preventDefault();
 });
 prefersDark.addEventListener("change", draw);
-window.addEventListener("focus", () => void answer());
+window.addEventListener("focus", () => {
+  void answer();
+  setTimeout(() => { if (document.hasFocus()) void syncFromStore(); }, 200);
+});
 window.addEventListener("resize", () => layOut());
 
 draw();

@@ -257,7 +257,11 @@
     "timezonesStatusInvalidName": "Invalid name",
     "timezonesStatusDuplicate": "Duplicate name",
     "timezonesStatusBuiltInCollision": "Reserved by a built-in place",
-    "timezonesStatusUnknownZone": "Unknown timezone"
+    "timezonesStatusUnknownZone": "Unknown timezone",
+    "commandN": "Use ⌘N for",
+    "commandNCap": "What the New Item shortcut does.",
+    "commandNNewSheet": "New Sheet",
+    "commandNNewWindow": "New Window"
   },
   "ru": {
     "newSheet": "Новый лист",
@@ -518,7 +522,11 @@
     "timezonesStatusInvalidName": "Недопустимое название",
     "timezonesStatusDuplicate": "Название повторяется",
     "timezonesStatusBuiltInCollision": "Занято встроенным местом",
-    "timezonesStatusUnknownZone": "Неизвестный часовой пояс"
+    "timezonesStatusUnknownZone": "Неизвестный часовой пояс",
+    "commandN": "Использовать ⌘N для",
+    "commandNCap": "Что делает сочетание «Новый объект».",
+    "commandNNewSheet": "Нового листа",
+    "commandNNewWindow": "Нового окна"
   },
   "de": {
     "newSheet": "Neues Blatt",
@@ -778,7 +786,11 @@
     "timezonesStatusInvalidName": "Ungültiger Name",
     "timezonesStatusDuplicate": "Doppelter Name",
     "timezonesStatusBuiltInCollision": "Durch eingebauten Ort belegt",
-    "timezonesStatusUnknownZone": "Unbekannte Zeitzone"
+    "timezonesStatusUnknownZone": "Unbekannte Zeitzone",
+    "commandN": "⌘N verwenden für",
+    "commandNCap": "Was die Tastenkürzel für neue Objekte bewirkt.",
+    "commandNNewSheet": "Neues Blatt",
+    "commandNNewWindow": "Neues Fenster"
   },
   "fr": {
     "newSheet": "Nouvelle feuille",
@@ -1038,7 +1050,11 @@
     "timezonesStatusInvalidName": "Nom non valide",
     "timezonesStatusDuplicate": "Nom en double",
     "timezonesStatusBuiltInCollision": "Réservé par un lieu intégré",
-    "timezonesStatusUnknownZone": "Fuseau inconnu"
+    "timezonesStatusUnknownZone": "Fuseau inconnu",
+    "commandN": "Utiliser ⌘N pour",
+    "commandNCap": "Ce que fait le raccourci de nouvel élément.",
+    "commandNNewSheet": "Nouvelle feuille",
+    "commandNNewWindow": "Nouvelle fenêtre"
   },
   "it": {
     "newSheet": "Nuovo foglio",
@@ -1298,7 +1314,11 @@
     "timezonesStatusInvalidName": "Nome non valido",
     "timezonesStatusDuplicate": "Nome duplicato",
     "timezonesStatusBuiltInCollision": "Riservato da un luogo integrato",
-    "timezonesStatusUnknownZone": "Fuso sconosciuto"
+    "timezonesStatusUnknownZone": "Fuso sconosciuto",
+    "commandN": "Usa ⌘N per",
+    "commandNCap": "Cosa fa la scorciatoia nuovo elemento.",
+    "commandNNewSheet": "Nuovo foglio",
+    "commandNNewWindow": "Nuova finestra"
   },
   "zh": {
     "newSheet": "新建工作表",
@@ -1557,6 +1577,10 @@
     "timezonesStatusInvalidName": "名称无效",
     "timezonesStatusDuplicate": "名称重复",
     "timezonesStatusBuiltInCollision": "与内置地点冲突",
-    "timezonesStatusUnknownZone": "未知时区"
+    "timezonesStatusUnknownZone": "未知时区",
+    "commandN": "将 ⌘N 用于",
+    "commandNCap": "“新建项目”快捷键的作用。",
+    "commandNNewSheet": "新建工作表",
+    "commandNNewWindow": "新建窗口"
   }
 }

@@ -273,6 +273,11 @@ export function openSettings(
         row(t("sort"), pick(t("sort"), "sort",
           { edited: t("sortEdited"), created: t("sortCreated"), name: t("sortName") })),
       ),
+      group("",
+        row(t("commandN"), pick(t("commandN"), "commandN", {
+          sheet: t("commandNNewSheet"), window: t("commandNNewWindow"),
+        }), t("commandNCap")),
+      ),
       taxSection(),
       migrate ? group(t("importMacTitle"),
         row(t("importMac"), el("button", {
