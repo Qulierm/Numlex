@@ -30,7 +30,29 @@ let settings = readSettings(library.settings);
 void backend.setAppIcon(settings.appIcon === "light");
 // Before anything is drawn.
 setLanguage(settings.language);
+void backend.setMenuLabels(menuLabels());
 let folder: string | null = null;
+
+function menuLabels(): Record<string, string> {
+  return {
+    "menu-file": t("menuFile"),
+    "menu-edit": t("menuEdit"),
+    "menu-format": t("menuFormat"),
+    "menu-view": t("menuView"),
+    "menu-window": t("menuWindow"),
+    "new-sheet": t("newSheet"),
+    "new-window": t("newWindow"),
+    "import-sheet": t("importSheet"),
+    "export-sheet": t("exportSheetNLX"),
+    "print-sheet": t("printSheet"),
+    "settings": t("settings"),
+    "delete-sheet": t("deleteSheet"),
+    "add-subtotal": t("addSubtotal"),
+    "add-grand-total": t("addGrandTotal"),
+    "recalculate": t("recalculateDynamic"),
+    "minimal-mode": t("minimalModeMenu"),
+  };
+}
 /** Session-only: no sidebar, no floating total. */
 let minimalMode = false;
 
@@ -621,6 +643,7 @@ function apply(next: Settings) {
   settings = next;
   if (isTranslated) {
     setLanguage(settings.language);
+    void backend.setMenuLabels(menuLabels());
     editor.rebuild(selected());
   }
   draw();
@@ -643,9 +666,7 @@ window.addEventListener("keydown", (event) => {
       editor.addSubtotal(true);
     } else if (key === "m") {
       event.preventDefault();
-      minimalMode = !minimalMode;
-      draw();
-      editor.view.focus();
+      toggleMinimal();
     }
     return;
   }
@@ -679,6 +700,32 @@ window.addEventListener("focus", () => {
   setTimeout(() => { if (document.hasFocus()) void syncFromStore(); }, 200);
 });
 window.addEventListener("resize", () => layOut());
+
+function toggleMinimal() {
+  minimalMode = !minimalMode;
+  draw();
+  editor.view.focus();
+}
+
+(window as unknown as { __numlexMenu?: (id: string) => void }).__numlexMenu = (id: string) => {
+  switch (id) {
+    case "new-sheet": newSheet(folder); break;
+    case "new-window": void openNewWindow(); break;
+    case "import-sheet": void importSheetFile(); break;
+    case "export-sheet": void exportSheetFile(); break;
+    case "print-sheet": window.print(); break;
+    case "settings": showSettings(); break;
+    case "delete-sheet": {
+      const sheet = library.sheets.find((candidate) => candidate.id === library.selected);
+      if (sheet) removeSheet(sheet);
+      break;
+    }
+    case "add-subtotal": editor.addSubtotal(false); break;
+    case "add-grand-total": editor.addSubtotal(true); break;
+    case "recalculate": void recalcRandom(); break;
+    case "minimal-mode": toggleMinimal(); break;
+  }
+};
 
 draw();
 // What is there from the start does not move into place.

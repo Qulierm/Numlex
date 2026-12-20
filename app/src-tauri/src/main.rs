@@ -1,10 +1,12 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use numlex_shell::{Request, Shell};
+use std::collections::HashMap;
 use std::path::PathBuf;
 use std::process::Command;
 use std::sync::atomic::{AtomicUsize, Ordering};
-use tauri::{Manager, RunEvent, State, WebviewUrl, WebviewWindowBuilder};
+use tauri::menu::{Menu, MenuBuilder, MenuItemBuilder, SubmenuBuilder};
+use tauri::{AppHandle, Manager, RunEvent, State, WebviewUrl, WebviewWindowBuilder};
 
 #[tauri::command(async)]
 fn request(request: Request, shell: State<Shell>) -> Result<serde_json::Value, String> {
@@ -121,20 +123,124 @@ fn data_directory() -> Option<PathBuf> {
         .map(PathBuf::from)
 }
 
+fn label(labels: &HashMap<String, String>, key: &str, default: &str) -> String {
+    labels.get(key).cloned().unwrap_or_else(|| default.to_owned())
+}
+
+fn build_menu(app: &AppHandle, labels: &HashMap<String, String>) -> tauri::Result<Menu<tauri::Wry>> {
+    let item = |id: &str, default: &str| {
+        MenuItemBuilder::with_id(id, label(labels, id, default)).build(app)
+    };
+    let new_sheet = item("new-sheet", "New Sheet")?;
+    let new_window = item("new-window", "New Window")?;
+    let import_sheet = item("import-sheet", "Import Sheet (.nlx)")?;
+    let export_sheet = item("export-sheet", "Export Sheet (.nlx)")?;
+    let print_sheet = item("print-sheet", "Print…")?;
+    let settings = item("settings", "Settings")?;
+    let delete_sheet = item("delete-sheet", "Delete Sheet")?;
+    let add_subtotal = item("add-subtotal", "Add Subtotal")?;
+    let add_grand_total = item("add-grand-total", "Add Grand Total")?;
+    let recalculate = item("recalculate", "Recalculate Dynamic Values")?;
+    let minimal_mode = item("minimal-mode", "Minimal Mode")?;
+
+    let application = SubmenuBuilder::new(
+        app,
+        label(labels, "menu-application", "Numlex"),
+    )
+    .about(None)
+    .separator()
+    .hide()
+    .hide_others()
+    .show_all()
+    .separator()
+    .quit()
+    .build()?;
+    let file = SubmenuBuilder::new(app, label(labels, "menu-file", "File"))
+        .item(&new_sheet)
+        .item(&new_window)
+        .separator()
+        .item(&import_sheet)
+        .item(&export_sheet)
+        .item(&print_sheet)
+        .separator()
+        .item(&settings)
+        .separator()
+        .item(&delete_sheet)
+        .build()?;
+    let edit = SubmenuBuilder::new(app, label(labels, "menu-edit", "Edit"))
+        .undo()
+        .redo()
+        .separator()
+        .cut()
+        .copy()
+        .paste()
+        .select_all()
+        .build()?;
+    let format = SubmenuBuilder::new(app, label(labels, "menu-format", "Format"))
+        .item(&add_subtotal)
+        .item(&add_grand_total)
+        .separator()
+        .item(&recalculate)
+        .build()?;
+    let view = SubmenuBuilder::new(app, label(labels, "menu-view", "View"))
+        .item(&minimal_mode)
+        .build()?;
+    let window = SubmenuBuilder::new(app, label(labels, "menu-window", "Window"))
+        .minimize()
+        .build()?;
+    MenuBuilder::new(app)
+        .item(&application)
+        .item(&file)
+        .item(&edit)
+        .item(&format)
+        .item(&view)
+        .item(&window)
+        .build()
+}
+
+#[tauri::command]
+fn set_menu_labels(
+    labels: HashMap<String, String>,
+    app: AppHandle,
+) -> Result<(), String> {
+    let menu = build_menu(&app, &labels).map_err(|error| error.to_string())?;
+    app.set_menu(menu).map(|_| ()).map_err(|error| error.to_string())
+}
+
 fn main() {
     tauri::Builder::default()
+        .on_menu_event(|app, event| {
+            let id = event.id().0.as_str();
+            if id == "quit" {
+                app.exit(0);
+                return;
+            }
+            let script = format!("window.__numlexMenu?.({id:?})");
+            for window in app.webview_windows().values() {
+                if window.is_focused().unwrap_or(false) {
+                    let _ = window.eval(&script);
+                    return;
+                }
+            }
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.eval(&script);
+            }
+        })
         .plugin(tauri_plugin_window_state::Builder::default().build())
         .invoke_handler(tauri::generate_handler![
             request,
             open_url,
             set_app_icon,
             new_window,
+            set_menu_labels,
             pick_sheet_file,
             save_sheet_file
         ])
         .setup(|app| {
             let directory = data_directory().map_or_else(|| app.path().app_data_dir(), Ok)?;
             app.manage(Shell::start(directory));
+            let menu = build_menu(&app.handle(), &HashMap::new())?;
+            app.set_menu(menu)?;
             Ok(())
         })
         .build(tauri::generate_context!())

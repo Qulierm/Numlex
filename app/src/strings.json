@@ -261,7 +261,18 @@
     "commandN": "Use ⌘N for",
     "commandNCap": "What the New Item shortcut does.",
     "commandNNewSheet": "New Sheet",
-    "commandNNewWindow": "New Window"
+    "commandNNewWindow": "New Window",
+    "newWindow": "New Window",
+    "addSubtotal": "Add Subtotal",
+    "addGrandTotal": "Add Grand Total",
+    "printSheet": "Print…",
+    "recalculateDynamic": "Recalculate Dynamic Values",
+    "minimalModeMenu": "Minimal Mode",
+    "menuFile": "File",
+    "menuEdit": "Edit",
+    "menuFormat": "Format",
+    "menuView": "View",
+    "menuWindow": "Window"
   },
   "ru": {
     "newSheet": "Новый лист",
@@ -526,7 +537,18 @@
     "commandN": "Использовать ⌘N для",
     "commandNCap": "Что делает сочетание «Новый объект».",
     "commandNNewSheet": "Нового листа",
-    "commandNNewWindow": "Нового окна"
+    "commandNNewWindow": "Нового окна",
+    "newWindow": "Новое окно",
+    "addSubtotal": "Добавить подытог",
+    "addGrandTotal": "Добавить общий итог",
+    "printSheet": "Печать…",
+    "recalculateDynamic": "Пересчитать динамические значения",
+    "minimalModeMenu": "Минималистичный режим",
+    "menuFile": "Файл",
+    "menuEdit": "Правка",
+    "menuFormat": "Формат",
+    "menuView": "Вид",
+    "menuWindow": "Окно"
   },
   "de": {
     "newSheet": "Neues Blatt",
@@ -790,7 +812,18 @@
     "commandN": "⌘N verwenden für",
     "commandNCap": "Was die Tastenkürzel für neue Objekte bewirkt.",
     "commandNNewSheet": "Neues Blatt",
-    "commandNNewWindow": "Neues Fenster"
+    "commandNNewWindow": "Neues Fenster",
+    "newWindow": "Neues Fenster",
+    "addSubtotal": "Zwischensumme einfügen",
+    "addGrandTotal": "Gesamtsumme einfügen",
+    "printSheet": "Drucken…",
+    "recalculateDynamic": "Dynamische Werte neu berechnen",
+    "minimalModeMenu": "Minimalmodus",
+    "menuFile": "Datei",
+    "menuEdit": "Bearbeiten",
+    "menuFormat": "Format",
+    "menuView": "Ansicht",
+    "menuWindow": "Fenster"
   },
   "fr": {
     "newSheet": "Nouvelle feuille",
@@ -1054,7 +1087,18 @@
     "commandN": "Utiliser ⌘N pour",
     "commandNCap": "Ce que fait le raccourci de nouvel élément.",
     "commandNNewSheet": "Nouvelle feuille",
-    "commandNNewWindow": "Nouvelle fenêtre"
+    "commandNNewWindow": "Nouvelle fenêtre",
+    "newWindow": "Nouvelle fenêtre",
+    "addSubtotal": "Ajouter un sous-total",
+    "addGrandTotal": "Ajouter un total général",
+    "printSheet": "Imprimer…",
+    "recalculateDynamic": "Recalculer les valeurs dynamiques",
+    "minimalModeMenu": "Mode minimaliste",
+    "menuFile": "Fichier",
+    "menuEdit": "Édition",
+    "menuFormat": "Format",
+    "menuView": "Affichage",
+    "menuWindow": "Fenêtre"
   },
   "it": {
     "newSheet": "Nuovo foglio",
@@ -1318,7 +1362,18 @@
     "commandN": "Usa ⌘N per",
     "commandNCap": "Cosa fa la scorciatoia nuovo elemento.",
     "commandNNewSheet": "Nuovo foglio",
-    "commandNNewWindow": "Nuova finestra"
+    "commandNNewWindow": "Nuova finestra",
+    "newWindow": "Nuova finestra",
+    "addSubtotal": "Aggiungi subtotale",
+    "addGrandTotal": "Aggiungi totale generale",
+    "printSheet": "Stampa…",
+    "recalculateDynamic": "Ricalcola i valori dinamici",
+    "minimalModeMenu": "Modalità minimalista",
+    "menuFile": "File",
+    "menuEdit": "Modifica",
+    "menuFormat": "Formato",
+    "menuView": "Visualizza",
+    "menuWindow": "Finestra"
   },
   "zh": {
     "newSheet": "新建工作表",
@@ -1581,6 +1636,17 @@
     "commandN": "将 ⌘N 用于",
     "commandNCap": "“新建项目”快捷键的作用。",
     "commandNNewSheet": "新建工作表",
-    "commandNNewWindow": "新建窗口"
+    "commandNNewWindow": "新建窗口",
+    "newWindow": "新建窗口",
+    "addSubtotal": "添加小计",
+    "addGrandTotal": "添加总计",
+    "printSheet": "打印…",
+    "recalculateDynamic": "重新计算动态值",
+    "minimalModeMenu": "极简模式",
+    "menuFile": "文件",
+    "menuEdit": "编辑",
+    "menuFormat": "格式",
+    "menuView": "视图",
+    "menuWindow": "窗口"
   }
 }
