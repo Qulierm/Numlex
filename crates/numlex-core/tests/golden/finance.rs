@@ -151,6 +151,16 @@ fn result_text(answer: Option<&Answer>) -> String {
             format!("date {}-{}-{} {show_year}", date.year, date.month, date.day)
         }
         Some(Answer::Boolean(value)) => value.to_string(),
+        Some(Answer::Location { name, country, coordinate }) => format!(
+            "location {name} {} {} {}",
+            country.as_deref().unwrap_or("-"),
+            shortest(coordinate.latitude),
+            shortest(coordinate.longitude)
+        ),
+        Some(Answer::Dms(parts)) => format!(
+            "dms {} {} {} {}",
+            parts.degrees, parts.minutes, shortest(parts.seconds), parts.negative
+        ),
         Some(Answer::Error(message)) => format!("error {message}"),
         _ => "other".into(),
     }
@@ -193,6 +203,8 @@ pub fn compare(recorded: &str) {
             random: None,
             local_units: None,
             decimal_places: 10,
+            weather: None,
+            geo: None,
         };
         let line = unescape(input);
         let mut names = Names::default();

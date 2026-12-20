@@ -4,7 +4,8 @@
 use numlex_core::constants::{self, ConstantRow, ConstantStatus};
 use numlex_core::dates::Date;
 use numlex_core::financial::{FinancialContext, TaxPreferences};
-use numlex_core::temporal::context::{utc_from_seconds};
+use numlex_core::geo::GeoContext;
+use numlex_core::temporal::context::utc_from_seconds;
 use numlex_core::temporal::{AppLanguage, ClockStyle, CustomTimeZone, TemporalContext, TemporalPreferences, Zone};
 use numlex_core::line::{self, Context};
 use numlex_core::mixed::UnitSystem;
@@ -21,6 +22,7 @@ use numlex_core::names::Value;
 use numlex_core::typing::Typing;
 use numlex_core::units::custom::{self, CustomUnitRow, CustomUnitStatus};
 use numlex_core::units::UnitContext;
+use numlex_core::weather::WeatherContext;
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Deserialize)]
@@ -251,6 +253,16 @@ impl Prepared<'_> {
     }
 
     pub fn context<'a>(&'a self, random: Option<&'a RandomContext>) -> Context<'a> {
+        self.context_with(random, None, None)
+    }
+
+    /// The context with weather and geography snapshots threaded through.
+    pub fn context_with<'a>(
+        &'a self,
+        random: Option<&'a RandomContext>,
+        weather: Option<&'a WeatherContext>,
+        geo: Option<&'a GeoContext>,
+    ) -> Context<'a> {
         Context {
             format: &self.format,
             units: &self.units,
@@ -261,6 +273,8 @@ impl Prepared<'_> {
             local_units: self.local_units,
             decimal_places: self.decimal_places,
             temporal: Some(&self.temporal),
+            weather,
+            geo,
         }
     }
 
@@ -293,7 +307,7 @@ impl Environment {
     pub fn prepare<'a>(&self, rates: &'a Rates) -> Prepared<'a> {
         let (year, month, day) = self.today;
         let today = Date::new(year, month, day);
-        let mut format = self.format();
+        let mut format = self.number_format();
         if matches!(self.region, Region::System) {
             if let Some(style) = match self.temporal.clock_style.as_deref() {
                 Some("twentyFourHour") => Some(ClockStyle::TwentyFourHour),
@@ -396,10 +410,10 @@ impl Environment {
 
     /// Pasted text with its numbers in the format of this environment.
     pub fn localize(&self, text: &str) -> String {
-        paste::localize(text, &self.format())
+        paste::localize(text, &self.number_format())
     }
 
-    fn format(&self) -> NumberFormat {
+    pub fn number_format(&self) -> NumberFormat {
         let region = match self.region {
             Region::Standard => return NumberFormat {
                 display_grouping: self.show_thousands,

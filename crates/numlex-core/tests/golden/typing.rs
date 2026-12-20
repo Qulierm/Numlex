@@ -29,6 +29,10 @@ pub fn typed(format: &NumberFormat, input: &str, units: &UnitContext) -> String 
         local_units: None,
         decimal_places: 7,
         temporal: None,
+
+        weather: None,
+        geo: None,
+
     };
     format_line(input, &ALL, &Names::default(), &context).unwrap_or_else(|| "-".into())
 }

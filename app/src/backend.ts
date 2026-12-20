@@ -56,7 +56,11 @@ export interface Row {
   copy?: string;
   /** With fewer decimals, where there is no room for all. */
   short?: string;
-  note?: { kind: "ratesUnavailable" } | { kind: "broken"; line: number };
+  note?:
+    | { kind: "ratesUnavailable" }
+    | { kind: "weatherUnavailable" }
+    | { kind: "locationUnavailable" }
+    | { kind: "broken"; line: number };
   isTotal: boolean;
   isDivider: boolean;
   isLinkable: boolean;
@@ -78,6 +82,26 @@ export interface Row {
   overrideNotation?: string;
 }
 
+export interface QueryNeed {
+  key: string;
+  display: string;
+  geocodeUrl: string;
+  stale: boolean;
+}
+
+export interface WeatherUpdate {
+  key: string;
+  display: string;
+  geocode: unknown;
+  forecast: unknown;
+}
+
+export interface GeoUpdate {
+  key: string;
+  display: string;
+  geocode: unknown;
+}
+
 export interface View {
   rows: Row[];
   links: { location: number; text: string | null; line: number }[];
@@ -89,6 +113,8 @@ export interface View {
   edits: { from: number; to: number; insert: string }[];
   /** UTF-16 ranges of variable uses and the declarations they name. */
   variableLinks: { usage: [number, number]; definition: [number, number] }[];
+  weatherQueries: QueryNeed[];
+  geoQueries: QueryNeed[];
 }
 
 export interface Environment {
@@ -219,6 +245,8 @@ export const preview = (environment: Environment) => send<Preview>({ request: "p
 /** The text with its numbers in the format in use. */
 export const paste = (text: string, environment: Environment) =>
   send<string>({ request: "paste", text, environment });
+export const weather = (updates: WeatherUpdate[]) => send<string[]>({ request: "weather", updates });
+export const geo = (updates: GeoUpdate[]) => send<string[]>({ request: "geo", updates });
 /** The selected sheet's answers that differ between two regional formats. */
 export const regionPreview = (preview: {
   sheet: string;

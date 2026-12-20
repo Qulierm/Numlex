@@ -601,6 +601,8 @@ mod tests {
             local_units: None,
             decimal_places: 10,
             temporal: None,
+            weather: None,
+            geo: None,
         };
         let mut names = Names::default();
         names.set("net pay", Value::plain(5.0));
@@ -661,6 +663,8 @@ mod tests {
             local_units: None,
             decimal_places: 10,
             temporal: None,
+            weather: None,
+            geo: None,
         };
         let content = "a b = \u{fffc}\n1+1\na b*\u{fffc}";
         let edits = format_lines(content, &[2], &ALL, &mut Names::default(), &context);

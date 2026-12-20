@@ -68,6 +68,8 @@ fn evaluate(line: &str, format: &NumberFormat, t: &TemporalContext) -> Option<An
         local_units: None,
         decimal_places: 10,
         temporal: Some(t),
+        weather: None,
+        geo: None,
     };
     line::evaluate(line, &mut Names::default(), &context)
 }
@@ -239,6 +241,8 @@ fn context_default_when_temporal_is_absent() {
         local_units: None,
         decimal_places: 10,
         temporal: None,
+        weather: None,
+        geo: None,
     };
     let answer = line::evaluate("time in Paris", &mut Names::default(), &context).unwrap();
     let text = numlex_core::display::row(&LineResult::Answer(answer), 10, &format);
@@ -578,6 +582,8 @@ fn temporal_answers_never_become_answer_tokens() {
         local_units: None,
         decimal_places: 10,
         temporal: Some(&t),
+        weather: None,
+        geo: None,
     };
     let check_broken = |source: &str| {
         let content = format!("{source}\n\u{fffc}");

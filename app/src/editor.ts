@@ -185,6 +185,8 @@ class AnswerMarker extends GutterMarker {
 export function answerText(row: Row | undefined): string {
   if (!row) return "";
   if (row.note?.kind === "ratesUnavailable") return t("ratesUnavailable");
+  if (row.note?.kind === "weatherUnavailable") return t("weatherUnavailable");
+  if (row.note?.kind === "locationUnavailable") return t("locationUnavailable");
   if (row.note?.kind === "broken") return brokenText(row.note.line);
   return row.text ?? "";
 }

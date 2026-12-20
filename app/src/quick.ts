@@ -1,7 +1,7 @@
 // The small always-on-top window: one line in, the answer as it is typed.
 import "./style.css";
 import * as backend from "./backend.ts";
-import { environment, readSettings } from "./settings.ts";
+import { applyLook, environment, readSettings } from "./settings.ts";
 import { el } from "./dom.ts";
 import { setLanguage, t } from "./strings.ts";
 
@@ -21,7 +21,13 @@ holder.append(drag, input, answer);
 
 const { library } = await backend.open();
 let settings = readSettings(library.settings);
+const root = document.documentElement;
+const dark = matchMedia("(prefers-color-scheme: dark)");
+const applyTheme = () =>
+  applyLook(root, settings, settings.appearance === "auto" ? dark.matches : settings.appearance === "dark");
+dark.addEventListener("change", applyTheme);
 setLanguage(settings.language);
+applyTheme();
 input.placeholder = t("quickPlaceholder");
 input.setAttribute("aria-label", t("quickPlaceholder"));
 
@@ -74,6 +80,7 @@ async function refreshSettings() {
     const fresh = await backend.open();
     settings = readSettings(fresh.library.settings);
     setLanguage(settings.language);
+    applyTheme();
     input.placeholder = t("quickPlaceholder");
     input.setAttribute("aria-label", t("quickPlaceholder"));
   } catch {
@@ -114,8 +121,8 @@ window.addEventListener("blur", () => {
   void hide();
 });
 
-(window as unknown as { __quickOpened?: () => void }).__quickOpened = () => {
-  void refreshSettings();
+(window as unknown as { __quickOpened?: () => Promise<void> }).__quickOpened = async () => {
+  await refreshSettings();
   if (!settings.quickKeepInput) input.value = "";
   else if (input.value === "") input.value = savedInput();
   input.focus();

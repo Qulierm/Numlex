@@ -18,6 +18,9 @@ use crate::display::{
 use crate::dates;
 use crate::duration::{self, Part};
 use crate::format::{self, round_result};
+use crate::geo::{
+    self, GeoCoordinate, GeoEndpoint, GeoPresentation, Haversine,
+};
 use crate::functions;
 use crate::integer;
 use crate::line::{self, Context};
@@ -71,6 +74,13 @@ pub enum TokenState {
     ActiveInteger {
         value: i64,
         radix: u32,
+        display: String,
+    },
+    /// A location answer: the token is a coordinate (a distance operand).
+    ActiveCoordinate {
+        coordinate: GeoCoordinate,
+        place_name: String,
+        country: Option<String>,
         display: String,
     },
     Broken {
@@ -1340,7 +1350,7 @@ fn token_source_state(
     result: &LineResult,
     format: &NumberFormat,
     decimal_places: usize,
-) -> Option<(TokenState, Qty)> {
+) -> Option<(TokenState, Option<Qty>)> {
     let answer = match result {
         LineResult::Answer(answer) => answer,
         _ => return None,
@@ -1377,14 +1387,14 @@ fn token_source_state(
             };
             Some((
                 state,
-                Qty {
+                Some(Qty {
                     v: value,
                     unit: unit.clone(),
                     kind: *kind,
                     fraction: *fraction,
                     bool_value: None,
                     integer: None,
-                },
+                }),
             ))
         }
         Answer::Money { value, code } if value.is_finite() => {
@@ -1395,7 +1405,7 @@ fn token_source_state(
             };
             Some((
                 state,
-                Qty::new(*value, Some(code.clone()), NumericKind::Plain, None),
+                Some(Qty::new(*value, Some(code.clone()), NumericKind::Plain, None)),
             ))
         }
         Answer::Variable {
@@ -1425,7 +1435,7 @@ fn token_source_state(
                     display,
                 }
             };
-            Some((state, Qty::new(value, None, *kind, *fraction)))
+            Some((state, Some(Qty::new(value, None, *kind, *fraction))))
         }
         Answer::Boolean(value) => Some((
             TokenState::ActiveBool {
@@ -1436,14 +1446,14 @@ fn token_source_state(
                     "false".to_owned()
                 },
             },
-            Qty {
+            Some(Qty {
                 v: 0.0,
                 unit: None,
                 kind: NumericKind::Plain,
                 fraction: None,
                 bool_value: Some(*value),
                 integer: None,
-            },
+            }),
         )),
         Answer::Integer { value, radix } => Some((
             TokenState::ActiveInteger {
@@ -1451,14 +1461,14 @@ fn token_source_state(
                 radix: *radix,
                 display: format_integer_display(*value, *radix, format),
             },
-            Qty {
+            Some(Qty {
                 v: *value as f64,
                 unit: None,
                 kind: NumericKind::Plain,
                 fraction: None,
                 bool_value: None,
                 integer: Some((*value, *radix)),
-            },
+            }),
         )),
         Answer::IntegerVariable { value, radix, .. } => Some((
             TokenState::ActiveInteger {
@@ -1466,14 +1476,23 @@ fn token_source_state(
                 radix: *radix,
                 display: format_integer_display(*value, *radix, format),
             },
-            Qty {
+            Some(Qty {
                 v: *value as f64,
                 unit: None,
                 kind: NumericKind::Plain,
                 fraction: None,
                 bool_value: None,
                 integer: Some((*value, *radix)),
+            }),
+        )),
+        Answer::Location { name, country, coordinate } => Some((
+            TokenState::ActiveCoordinate {
+                coordinate: *coordinate,
+                place_name: name.clone(),
+                country: country.clone(),
+                display: GeoPresentation::coordinate_text(*coordinate, format),
             },
+            None,
         )),
         _ => None,
     }
@@ -1534,7 +1553,7 @@ fn eval_token_line(
         match resolved {
             Some((state, qty)) => {
                 token_states.insert(doc_pos, state);
-                quantities.push(Some(qty));
+                quantities.push(qty);
             }
             None => {
                 token_states.insert(doc_pos, TokenState::Broken { line: label });
@@ -1559,6 +1578,19 @@ fn eval_token_line(
                 radix: *radix,
             });
         }
+        if let Some(TokenState::ActiveCoordinate {
+            coordinate,
+            place_name,
+            country,
+            ..
+        }) = token_states.get(&doc_pos)
+        {
+            return LineResult::Answer(Answer::Location {
+                name: place_name.clone(),
+                country: country.clone(),
+                coordinate: *coordinate,
+            });
+        }
         if let Some(q) = quantities[0].as_ref() {
             if let Some(b) = q.bool_value {
                 return LineResult::Answer(Answer::Boolean(b));
@@ -1581,6 +1613,17 @@ fn eval_token_line(
     }
     if any_broken {
         return LineResult::error("Invalid reference");
+    }
+
+    if let Some(result) = r85_token_geo_distance(
+        work,
+        &marker_chars,
+        doc_start,
+        token_states,
+        context,
+        decimal_places,
+    ) {
+        return result;
     }
 
     // Calendar arithmetic with linked integer magnitudes.
@@ -1681,7 +1724,7 @@ fn eval_token_line(
     }
 
     // Percentage phrases with quantities standing in named slots.
-    {
+    if quantities.iter().all(Option::is_some) {
         let percent_names: Vec<String> = (0..marker_chars.len())
             .map(|k| format!("r83tok{k}"))
             .collect();
@@ -2066,6 +2109,125 @@ fn eval_token_line(
             }
             LineResult::error("Invalid expression")
         }
+    }
+}
+
+/// r85: `distance between <endpoint> and <endpoint>` where each endpoint is
+/// a coordinate token, a plain place resolved through the shared geo context,
+/// or an explicit coordinate pair. A broken/non-coordinate token or an
+/// unresolvable place is a visible error; a loading place stays quiet.
+#[allow(clippy::too_many_arguments)]
+fn r85_token_geo_distance(
+    work: &str,
+    marker_chars: &[(usize, usize)],
+    doc_start: usize,
+    token_states: &BTreeMap<usize, TokenState>,
+    context: &Context,
+    _decimal_places: usize,
+) -> Option<LineResult> {
+    if marker_chars.is_empty() {
+        return None;
+    }
+    let trimmed = trim(work);
+    if trimmed.len() < 16
+        || !trimmed.is_char_boundary(16)
+        || !trimmed[..16].eq_ignore_ascii_case("distance between")
+    {
+        return None;
+    }
+    let line_start = work.find(trimmed).unwrap_or(0);
+    let rest = &trimmed[16..];
+    let bytes = rest.as_bytes();
+    let mut last = None;
+    if bytes.len() >= 5 {
+        for i in 0..=bytes.len() - 5 {
+            if rest.is_char_boundary(i) && bytes[i..i + 5].eq_ignore_ascii_case(b" and ") {
+                last = Some(i);
+            }
+        }
+    }
+    let last = last?;
+    let raw_a = &rest[..last];
+    let raw_b = &rest[last + 5..];
+    let side_a = trim(raw_a);
+    let side_b = trim(raw_b);
+    if side_a.is_empty() || side_b.is_empty() {
+        return None;
+    }
+    let rest_start = line_start + 16;
+    let side_a_start = rest_start + raw_a.find(side_a).unwrap_or(0);
+    let side_b_start = rest_start + last + 5 + raw_b.find(side_b).unwrap_or(0);
+
+    enum Resolution {
+        Known(GeoCoordinate),
+        Loading,
+        Failed,
+    }
+    let resolve_side = |side: &str, side_start: usize| -> Resolution {
+        if side.contains(REFERENCE) {
+            let count = side.matches(REFERENCE).count();
+            let after_removal = side.replacen(REFERENCE, "", 1);
+            if count != 1 || !trim(&after_removal).is_empty() {
+                return Resolution::Failed;
+            }
+            let Some(relative) = side.find(REFERENCE) else {
+                return Resolution::Failed;
+            };
+            let absolute = side_start + relative;
+            let Some((_, utf16)) = marker_chars.iter().find(|(byte, _)| *byte == absolute) else {
+                return Resolution::Failed;
+            };
+            let doc_pos = doc_start + utf16;
+            return match token_states.get(&doc_pos) {
+                Some(TokenState::ActiveCoordinate { coordinate, .. }) => {
+                    Resolution::Known(*coordinate)
+                }
+                _ => Resolution::Failed,
+            };
+        }
+        let Some(endpoint) = geo::parse_geo_endpoint(side, context.format) else {
+            return Resolution::Failed;
+        };
+        match endpoint {
+            GeoEndpoint::Coordinate(coordinate) => Resolution::Known(coordinate),
+            GeoEndpoint::Place { key, .. } => {
+                let geo = context.geo();
+                if let Some(snapshot) = geo.snapshots.get(&key) {
+                    if snapshot.is_valid() {
+                        return Resolution::Known(snapshot.coordinate());
+                    }
+                }
+                if geo.pending_keys.contains(&key) {
+                    Resolution::Loading
+                } else {
+                    Resolution::Failed
+                }
+            }
+        }
+    };
+    let ra = resolve_side(side_a, side_a_start);
+    let rb = resolve_side(side_b, side_b_start);
+    if matches!(ra, Resolution::Failed) || matches!(rb, Resolution::Failed) {
+        return Some(LineResult::error(geo::UNAVAILABLE_MESSAGE));
+    }
+    let (Resolution::Known(ca), Resolution::Known(cb)) = (ra, rb) else {
+        return Some(LineResult::Skip);
+    };
+    let distance = Haversine::meters(ca, cb);
+    if distance >= 1000.0 {
+        Some(LineResult::Answer(Answer::Number {
+            value: round_result(distance / 1000.0),
+            unit: Some("km".to_owned()),
+            kind: NumericKind::Plain,
+            fraction: None,
+        }))
+    } else {
+        Some(LineResult::Answer(Answer::Number {
+            value: round_result(distance),
+            unit: Some("m".to_owned()),
+            kind: NumericKind::Plain,
+            fraction: None,
+        }))
     }
 }
 

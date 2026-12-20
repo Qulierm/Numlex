@@ -1,6 +1,7 @@
 //! What a line evaluates to.
 
 use crate::dates::Date;
+use crate::geo::{DMSParts, GeoCoordinate};
 use crate::number::{NumericKind, Rational};
 use std::borrow::Cow;
 
@@ -44,6 +45,11 @@ pub enum Answer {
     Timecode { frames: i64, fps: i32 },
     /// A whole frame count.
     FrameCount { frames: i64 },
+    /// A resolved place: its name, optional country and coordinate.
+    Location { name: String, country: Option<String>, coordinate: GeoCoordinate },
+    /// A decimal degree split into degrees, minutes and seconds.
+    Dms(DMSParts),
+
     Error(Cow<'static, str>),
 }
 

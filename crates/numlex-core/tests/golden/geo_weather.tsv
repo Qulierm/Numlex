@@ -1,0 +1,189 @@
+ready	weather in São Paulo	skip	nil
+empty	weather in São Paulo	skip	nil
+west	weather in São Paulo	skip	nil
+ready	weather in Côte d’Ivoire	skip	nil
+empty	weather in Côte d’Ivoire	skip	nil
+west	weather in Côte d’Ivoire	skip	nil
+ready	weather in München	skip	nil
+empty	weather in München	skip	nil
+west	weather in München	skip	nil
+ready	weather in 北京	skip	nil
+empty	weather in 北京	skip	nil
+west	weather in 北京	skip	nil
+ready	weather in St. Louis	skip	nil
+empty	weather in St. Louis	skip	nil
+west	weather in St. Louis	skip	nil
+ready	weather in Aix-en-Provence	skip	nil
+empty	weather in Aix-en-Provence	skip	nil
+west	weather in Aix-en-Provence	skip	nil
+ready	weather in London!extra	error Invalid expression	nil
+empty	weather in London!extra	error Invalid expression	nil
+west	weather in London!extra	error Invalid expression	nil
+ready	weather in 50%	number 0.5 - plain	0.5
+empty	weather in 50%	number 0.5 - plain	0.5
+west	weather in 50%	number 0.5 - plain	0,5
+ready	weather in X=Y	error Invalid assignment	nil
+empty	weather in X=Y	error Invalid assignment	nil
+west	weather in X=Y	error Invalid assignment	nil
+ready	weather in London – 5	error Invalid expression	nil
+empty	weather in London – 5	error Invalid expression	nil
+west	weather in London – 5	error Invalid expression	nil
+ready	weather in Tokyo 🇫🇷	skip	nil
+empty	weather in Tokyo 🇫🇷	skip	nil
+west	weather in Tokyo 🇫🇷	skip	nil
+ready	weather in New   York	skip	nil
+empty	weather in New   York	skip	nil
+west	weather in New   York	skip	nil
+ready	high in Zürich	skip	nil
+empty	high in Zürich	skip	nil
+west	high in Zürich	skip	nil
+ready	low in Нижний Новгород	skip	nil
+empty	low in Нижний Новгород	skip	nil
+west	low in Нижний Новгород	skip	nil
+ready	feels like in 東京	skip	nil
+empty	feels like in 東京	skip	nil
+west	feels like in 東京	skip	nil
+ready	Paris, France temperature	skip	nil
+empty	Paris, France temperature	skip	nil
+west	Paris, France temperature	skip	nil
+ready	New York temperature	skip	nil
+empty	New York temperature	skip	nil
+west	New York temperature	skip	nil
+ready	São Paulo temperature	skip	nil
+empty	São Paulo temperature	skip	nil
+west	São Paulo temperature	skip	nil
+ready	location of "Trinidad and Tobago"	error Location unavailable	nil
+empty	location of "Trinidad and Tobago"	error Location unavailable	nil
+west	location of "Trinidad and Tobago"	error Location unavailable	nil
+ready	latitude of "New York"	error Location unavailable	nil
+empty	latitude of "New York"	error Location unavailable	nil
+west	latitude of "New York"	error Location unavailable	nil
+ready	location of Côte d'Ivoire	error Location unavailable	nil
+empty	location of Côte d'Ivoire	error Location unavailable	nil
+west	location of Côte d'Ivoire	error Location unavailable	nil
+ready	location of St. Louis	error Location unavailable	nil
+empty	location of St. Louis	error Location unavailable	nil
+west	location of St. Louis	error Location unavailable	nil
+ready	location of Aix-en-Provence	error Location unavailable	nil
+empty	location of Aix-en-Provence	error Location unavailable	nil
+west	location of Aix-en-Provence	error Location unavailable	nil
+ready	location of 東京	error Location unavailable	nil
+empty	location of 東京	error Location unavailable	nil
+west	location of 東京	error Location unavailable	nil
+ready	location of New   York	error Location unavailable	nil
+empty	location of New   York	error Location unavailable	nil
+west	location of New   York	error Location unavailable	nil
+ready	distance between "Trinidad and Tobago" and Paris	error Location unavailable	nil
+empty	distance between "Trinidad and Tobago" and Paris	error Location unavailable	nil
+west	distance between "Trinidad and Tobago" and Paris	error Location unavailable	nil
+ready	distance between New York and London	error Location unavailable	nil
+empty	distance between New York and London	error Location unavailable	nil
+west	distance between New York and London	error Location unavailable	nil
+ready	distance between 51.5074° N, 0.1278° W and 48.8566° N, 2.3522° E	number 343.556534880883 km plain	343.556535 km
+empty	distance between 51.5074° N, 0.1278° W and 48.8566° N, 2.3522° E	number 343.556534880883 km plain	343.556535 km
+west	distance between 51.5074° N, 0.1278° W and 48.8566° N, 2.3522° E	number 515074.0 ° plain	515.074 °
+ready	distance between 90° N, 180° E and 90° S, 180° W	number 20015.1144420359 km plain	20015.114442 km
+empty	distance between 90° N, 180° E and 90° S, 180° W	number 20015.1144420359 km plain	20015.114442 km
+west	distance between 90° N, 180° E and 90° S, 180° W	number 90.0 ° plain	90 °
+ready	distance between 0, 0 and 0, 0	number 0.0 m plain	0 m
+empty	distance between 0, 0 and 0, 0	number 0.0 m plain	0 m
+west	distance between 0, 0 and 0, 0	error Location unavailable	nil
+ready	distance between 51.5074, -0.1278 and 48.8566, 2.3522	number 343.556534880883 km plain	343.556535 km
+empty	distance between 51.5074, -0.1278 and 48.8566, 2.3522	number 343.556534880883 km plain	343.556535 km
+west	distance between 51.5074, -0.1278 and 48.8566, 2.3522	error Invalid expression	nil
+ready	latitude of London  	number 51.5074 ° plain	51.5074 °
+empty	latitude of London  	error Location unavailable	nil
+west	latitude of London  	number 51.5074 ° plain	51,5074 °
+ready	longitude of  Paris	number 2.3522 ° plain	2.3522 °
+empty	longitude of  Paris	error Location unavailable	nil
+west	longitude of  Paris	number 2.3522 ° plain	2,3522 °
+ready	LOCATION OF LONDON	location London United Kingdom 51.5074 -0.1278	51.5074° N, 0.1278° W
+empty	LOCATION OF LONDON	error Location unavailable	nil
+west	LOCATION OF LONDON	location London United Kingdom 51.5074 -0.1278	51.5074° N ; 0.1278° W
+ready	Distance Between London AND Paris	number 343.556534880883 km plain	343.556535 km
+empty	Distance Between London AND Paris	error Location unavailable	nil
+west	Distance Between London AND Paris	number 343.556534880883 km plain	343,556535 km
+ready	156° 44′ 31,2″	number 156.82 ° plain	156.82 °
+empty	156° 44′ 31,2″	number 156.82 ° plain	156.82 °
+west	156° 44′ 31,2″	number 156.742 ° plain	156,742 °
+ready	-12.5 as DMS	dms 12 30 0.0 true	-12° 30′ 0″
+empty	-12.5 as DMS	dms 12 30 0.0 true	-12° 30′ 0″
+west	-12.5 as DMS	dms 125 0 0.0 true	-125° 0′ 0″
+ready	-12° 30′ 0″ as decimal	number -12.5 ° plain	-12.5 °
+empty	-12° 30′ 0″ as decimal	number -12.5 ° plain	-12.5 °
+west	-12° 30′ 0″ as decimal	number -12.5 ° plain	-12,5 °
+ready	156° 44′ 31.25″	number 156.74201388888886 ° plain	156.742014 °
+empty	156° 44′ 31.25″	number 156.74201388888886 ° plain	156.742014 °
+west	156° 44′ 31.25″	number 157.60138888888886 ° plain	157,601389 °
+ready	156° 44′ 31.25″ as decimal	number 156.74201388888886 ° plain	156.742014 °
+empty	156° 44′ 31.25″ as decimal	number 156.74201388888886 ° plain	156.742014 °
+west	156° 44′ 31.25″ as decimal	number 157.60138888888886 ° plain	157,601389 °
+ready	156° 44′ 60″	number 156.75 ° plain	156.75 °
+empty	156° 44′ 60″	number 156.75 ° plain	156.75 °
+west	156° 44′ 60″	number 156.75 ° plain	156,75 °
+ready	156° 44′ 59.9″	number 156.7499722222222 ° plain	156.749972 °
+empty	156° 44′ 59.9″	number 156.7499722222222 ° plain	156.749972 °
+west	156° 44′ 59.9″	number 156.8997222222222 ° plain	156,899722 °
+ready	156° 44′ 59.99″ as decimal	number 156.74999722222222 ° plain	156.749997 °
+empty	156° 44′ 59.99″ as decimal	number 156.74999722222222 ° plain	156.749997 °
+west	156° 44′ 59.99″ as decimal	number 158.3997222222222 ° plain	158,399722 °
+ready	156.999999 as DMS	dms 157 0 0.0 false	157° 0′ 0″
+empty	156.999999 as DMS	dms 157 0 0.0 false	157° 0′ 0″
+west	156.999999 as DMS	error Invalid angle	nil
+ready	179.99999 as DMS	dms 180 0 0.0 false	180° 0′ 0″
+empty	179.99999 as DMS	dms 180 0 0.0 false	180° 0′ 0″
+west	179.99999 as DMS	error Invalid angle	nil
+ready	180 as DMS	dms 180 0 0.0 false	180° 0′ 0″
+empty	180 as DMS	dms 180 0 0.0 false	180° 0′ 0″
+west	180 as DMS	dms 180 0 0.0 false	180° 0′ 0″
+ready	-180 as DMS	dms 180 0 0.0 true	-180° 0′ 0″
+empty	-180 as DMS	dms 180 0 0.0 true	-180° 0′ 0″
+west	-180 as DMS	dms 180 0 0.0 true	-180° 0′ 0″
+ready	181 as DMS	error Invalid angle	nil
+empty	181 as DMS	error Invalid angle	nil
+west	181 as DMS	error Invalid angle	nil
+ready	0 as DMS	dms 0 0 0.0 false	0° 0′ 0″
+empty	0 as DMS	dms 0 0 0.0 false	0° 0′ 0″
+west	0 as DMS	dms 0 0 0.0 false	0° 0′ 0″
+ready	0.0001 as DMS	dms 0 0 0.4 false	0° 0′ 0.4″
+empty	0.0001 as DMS	dms 0 0 0.4 false	0° 0′ 0.4″
+west	0.0001 as DMS	dms 1 0 0.0 false	1° 0′ 0″
+ready	1e3 as DMS	error Invalid angle	nil
+empty	1e3 as DMS	error Invalid angle	nil
+west	1e3 as DMS	error Invalid angle	nil
+ready	156.742 as DMS extra	number 156.742 - plain	156.742
+empty	156.742 as DMS extra	number 156.742 - plain	156.742
+west	156.742 as DMS extra	number 156742.0 - plain	156.742
+ready	156.742 as dms	dms 156 44 31.2 false	156° 44′ 31.2″
+empty	156.742 as dms	dms 156 44 31.2 false	156° 44′ 31.2″
+west	156.742 as dms	error Invalid angle	nil
+ready	156° 44′ 31.2″ as Decimal	number 156.742 ° plain	156.742 °
+empty	156° 44′ 31.2″ as Decimal	number 156.742 ° plain	156.742 °
+west	156° 44′ 31.2″ as Decimal	number 156.82 ° plain	156,82 °
+ready	156° 44′ 31.2″ AS DECIMAL	number 156.742 ° plain	156.742 °
+empty	156° 44′ 31.2″ AS DECIMAL	number 156.742 ° plain	156.742 °
+west	156° 44′ 31.2″ AS DECIMAL	number 156.82 ° plain	156,82 °
+ready	C° 5	error Invalid expression	nil
+empty	C° 5	error Invalid expression	nil
+west	C° 5	error Invalid expression	nil
+ready	5 C°	error Invalid expression	nil
+empty	5 C°	error Invalid expression	nil
+west	5 C°	error Invalid expression	nil
+ready	100 C°	error Invalid expression	nil
+empty	100 C°	error Invalid expression	nil
+west	100 C°	error Invalid expression	nil
+ready	5°C	error Invalid angle	nil
+empty	5°C	error Invalid angle	nil
+west	5°C	error Invalid angle	nil
+ready	5 °C	error Invalid expression	nil
+empty	5 °C	error Invalid expression	nil
+west	5 °C	error Invalid expression	nil
+ready	weather in London #travel	number 18.5 C° plain	18.5 C°
+empty	weather in London #travel	skip	nil
+west	weather in London #travel	number 18.5 C° plain	18,5 C°
+ready	location of London #travel	location London United Kingdom 51.5074 -0.1278	51.5074° N, 0.1278° W
+empty	location of London #travel	error Location unavailable	nil
+west	location of London #travel	location London United Kingdom 51.5074 -0.1278	51.5074° N ; 0.1278° W
+ready	156.742 as DMS #tag	dms 156 44 31.2 false	156° 44′ 31.2″
+empty	156.742 as DMS #tag	dms 156 44 31.2 false	156° 44′ 31.2″
+west	156.742 as DMS #tag	error Invalid angle	nil

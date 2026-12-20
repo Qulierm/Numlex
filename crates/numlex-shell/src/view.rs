@@ -4,6 +4,7 @@ use crate::environment::{Environment, Statistic};
 use crate::store::{Link, Sheet};
 use numlex_core::answer::Answer;
 use numlex_core::display;
+use numlex_core::geo::GeoContext;
 use numlex_core::highlight::{self, Role};
 use numlex_core::random::{RandomContext, RandomSampleStore};
 use numlex_core::rates::Rates;
@@ -11,6 +12,7 @@ use numlex_core::reference::{self, AnswerReference, TokenState};
 use numlex_core::sheet::{LineResult, SheetLine, SheetLineMetadata};
 use numlex_core::statistics;
 use numlex_core::typing::{self, Edit};
+use numlex_core::weather::{WeatherContext, WeatherQuery};
 use numlex_core::REFERENCE;
 use serde::Serialize;
 use std::collections::HashMap;
@@ -31,6 +33,24 @@ pub struct View {
     pub edits: Vec<Change>,
     /// Variable uses and the first declaration each one points at.
     pub variable_links: Vec<VariableLink>,
+    /// Weather lookups this sheet needs, with staleness for the app's fetcher.
+    pub weather_queries: Vec<QueryNeed>,
+    /// Place lookups this sheet needs, with staleness for the app's fetcher.
+    pub geo_queries: Vec<QueryNeed>,
+}
+
+/// One provider lookup the window can fetch for the current sheet.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct QueryNeed {
+    /// Canonical key (weather: place; geography: bare place key).
+    pub key: String,
+    /// Human display place, used for the provider query.
+    pub display: String,
+    /// The geocoding URL (the forecast URL is built from its result).
+    pub geocode_url: String,
+    /// Missing cache or older than the cache TTL.
+    pub stale: bool,
 }
 
 /// UTF-16 ranges in the whole sheet.
@@ -96,6 +116,10 @@ pub struct Row {
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum Note {
     RatesUnavailable,
+    /// The line is a weather query whose provider lookup failed with no cache.
+    WeatherUnavailable,
+    /// The line is a place query whose geocoder failed with no cache.
+    LocationUnavailable,
     /// The line only holds a link whose source is gone.
     Broken { line: usize },
 }
@@ -120,6 +144,8 @@ pub fn region_examples(
     new: &Environment,
     rates: &Rates,
     samples: &Rc<RandomSampleStore>,
+    weather: &WeatherContext,
+    geo: &GeoContext,
 ) -> Vec<String> {
     let old_prepared = old.prepare(rates);
     let new_prepared = new.prepare(rates);
@@ -138,7 +164,7 @@ pub fn region_examples(
         line_ids,
         &references,
         &mut old_names,
-        &old_prepared.context(Some(&random)),
+        &old_prepared.context_with(Some(&random), Some(weather), Some(geo)),
     );
     let mut new_names = new_prepared.names.clone();
     let after = reference::resolve(
@@ -146,7 +172,7 @@ pub fn region_examples(
         line_ids,
         &references,
         &mut new_names,
-        &new_prepared.context(Some(&random)),
+        &new_prepared.context_with(Some(&random), Some(weather), Some(geo)),
     );
     let lines: Vec<&str> = content.split('\n').collect();
     let mut examples = Vec::new();
@@ -187,10 +213,14 @@ pub fn view(
     environment: &Environment,
     rates: &Rates,
     samples: &Rc<RandomSampleStore>,
+    weather: &WeatherContext,
+    geo: &GeoContext,
+    weather_queries: Vec<QueryNeed>,
+    geo_queries: Vec<QueryNeed>,
 ) -> View {
     let prepared = environment.prepare(rates);
     let random = RandomContext::new(Some(&sheet.id), samples.clone());
-    let context = prepared.context(Some(&random));
+    let context = prepared.context_with(Some(&random), Some(weather), Some(geo));
     let (names, presentation, global_places) =
         (&prepared.names, &prepared.presentation, environment.decimal_places);
     let format = context.format;
@@ -322,7 +352,8 @@ pub fn view(
                 TokenState::Active { display, .. }
                 | TokenState::ActiveKinded { display, .. }
                 | TokenState::ActiveBool { display, .. }
-                | TokenState::ActiveInteger { display, .. } => {
+                | TokenState::ActiveInteger { display, .. }
+                | TokenState::ActiveCoordinate { display, .. } => {
                     let text = if prepared.is_presented { presented(location) } else { None };
                     (Some(text.unwrap_or_else(|| display.clone())), label(location))
                 }
@@ -332,13 +363,17 @@ pub fn view(
         })
         .collect();
 
-    let calculation = resolved.lines.iter().position(|line| {
+    let calculation = resolved.lines.iter().enumerate().position(|(index, line)| {
+        // Swift's auto-title recognizes a valid weather query before any
+        // network completes, so a quiet loading weather row still names
+        // the sheet.
+        let source = sheet.content.split('\n').nth(index).unwrap_or_default();
         matches!(
             line.result,
             LineResult::Answer(
                 Answer::Number { .. } | Answer::Variable { .. } | Answer::Money { .. } | Answer::Date { .. }
             )
-        )
+        ) || WeatherQuery::parse(source).is_some()
     });
     let total = statistic(sheet, &resolved.lines, environment);
     let total = |places: usize| match total {
@@ -353,12 +388,14 @@ pub fn view(
         rows,
         total: total(global_places),
         short_total: total(global_places.min(SHORT_PLACES)),
+        // Formatting while typing evaluates lines without provider
+        // snapshots, exactly like Swift's default-empty weather/geo contexts.
         edits: typing::format_lines(
             &sheet.content,
             typed,
             &environment.typing.into(),
             &mut names.clone(),
-            &context,
+            &numlex_core::line::Context { weather: None, geo: None, ..context },
         )
         .into_iter()
         .map(|Edit { from, to, insert }| Change { from, to, insert })
@@ -366,6 +403,8 @@ pub fn view(
         title: calculation.map(|index| title(&sheet.content, index, &links)),
         links,
         variable_links,
+        weather_queries,
+        geo_queries,
     }
 }
 
@@ -521,6 +560,16 @@ fn note(result: &LineResult) -> Option<Note> {
         LineResult::BrokenToken { line } => Some(Note::Broken { line: *line }),
         LineResult::Answer(Answer::Error(message)) if message == "Rates unavailable" => {
             Some(Note::RatesUnavailable)
+        }
+        LineResult::Answer(Answer::Error(message))
+            if message == numlex_core::weather::UNAVAILABLE_MESSAGE =>
+        {
+            Some(Note::WeatherUnavailable)
+        }
+        LineResult::Answer(Answer::Error(message))
+            if message == numlex_core::geo::UNAVAILABLE_MESSAGE =>
+        {
+            Some(Note::LocationUnavailable)
         }
         _ => None,
     }

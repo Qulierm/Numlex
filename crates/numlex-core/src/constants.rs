@@ -182,6 +182,8 @@ mod tests {
             local_units: None,
             decimal_places: 10,
             temporal: None,
+            weather: None,
+            geo: None,
         };
         let (status, names) = resolve(&rows, &context);
         let money = |value| Active(Value::Money { value, code: "USD".into() });

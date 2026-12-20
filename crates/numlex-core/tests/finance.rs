@@ -35,6 +35,8 @@ fn context_for<'a>(
         random: None,
         local_units: None,
         decimal_places: 10,
+        weather: None,
+        geo: None,
     }
 }
 

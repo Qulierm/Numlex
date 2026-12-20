@@ -203,6 +203,7 @@ fn summary(answer: Option<&Answer>) -> String {
         Some(Answer::Integer { value, radix }) => format!("integer:{value}:{radix}"),
         Some(Answer::IntegerVariable { .. }) => "variableInt".into(),
         Some(Answer::Boolean(b)) => format!("boolean:{b}"),
+        _ => "other".into(),
     }
 }
 
@@ -252,6 +253,8 @@ fn temporal_answers_match_swift() {
             local_units: None,
             decimal_places: 10,
             temporal: Some(&fixture.temporal),
+            weather: None,
+            geo: None,
         };
         let mut names = Names::default();
         let answer = line::evaluate(&input, &mut names, &context);

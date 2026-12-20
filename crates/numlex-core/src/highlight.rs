@@ -15,6 +15,7 @@ use crate::phrases;
 use crate::region::NumberFormat;
 use crate::sheet::{byte_to_utf16, utf16_len, utf16_to_byte, SheetLineAnalysis, SheetLineKind};
 use crate::text::{is_space, trim};
+use crate::weather;
 use fancy_regex::Regex;
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -69,6 +70,9 @@ fn line_spans(source: &str, names: &mut Names, context: &Context) -> Vec<Span> {
                 return vec![];
             }
             let line = analysis.evaluation_projection.as_str();
+            // Swift's classifier returns early for a strict weather query,
+            // so a trailing tag on such a line stays unpainted there.
+            let weather_line = weather::WeatherQuery::parse(line).is_some();
             let found = if crate::aggregate::parse_tag_aggregate(&analysis).is_some() {
                 let end = line.find([' ', '\t']).unwrap_or(line.len());
                 let mut found = vec![(Role::Specifier, 0..end)];
@@ -84,7 +88,9 @@ fn line_spans(source: &str, names: &mut Names, context: &Context) -> Vec<Span> {
                     range: byte_to_utf16(line, range.start)..byte_to_utf16(line, range.end),
                 })
                 .collect();
-            found.extend(tags(&analysis));
+            if !weather_line {
+                found.extend(tags(&analysis));
+            }
             found
         }
     };
@@ -112,6 +118,13 @@ fn tags(analysis: &SheetLineAnalysis) -> Vec<Span> {
 }
 
 fn expression(line: &str, names: &mut Names, context: &Context) -> Spans {
+    // A strict weather query paints only its place span with the existing
+    // unit role; keywords stay base text and `in` takes the specifier path.
+    if let Some(range) = weather::WeatherQuery::place_range_bytes(line) {
+        let mut found = vec![(Role::Unit, range)];
+        found.extend(specifiers(line));
+        return found;
+    }
     let answer = line::evaluate(line, names, context);
     let names = &*names;
     let format = context.format;
@@ -148,6 +161,7 @@ fn expression(line: &str, names: &mut Names, context: &Context) -> Spans {
             arithmetic(line, names, format)
         }
         Some(Answer::Boolean(_)) => boolean(line, names, format),
+        Some(Answer::Location { .. } | Answer::Dms(_)) => geo_spans(line, format),
         Some(Answer::Date { .. }) => {
             let mut found = numbers(line, format);
             found.extend(all(r"\b(?:days?|weeks?|months?|years?)\b", line, Role::Unit));
@@ -347,6 +361,55 @@ fn unit_range(label: &str, line: &str, token: Range<usize>) -> Range<usize> {
         start if start < end => start..end,
         _ => token.end..token.end,
     }
+}
+
+/// The r85 palette for geography/DMS rows: query keywords as specifiers,
+/// numbers (with their trailing degree glyphs), quoted place names as units,
+/// and radix/bitwise tokens like the base rows.
+fn geo_spans(line: &str, format: &NumberFormat) -> Spans {
+    let mut found: Spans = Vec::new();
+    let digits = r"\b0[xbo][0-9a-zA-Z]*[0-9a-zA-Z]?";
+    found.extend(all(digits, line, Role::Number));
+    for (role, range) in all(r"<<<|>>>|&|\|", line, Role::Operator) {
+        found.push((role, range));
+    }
+    for (role, range) in numbers(line, format) {
+        let mut end = range.end;
+        while let Some(c) = line[end..].chars().next() {
+            if matches!(c, '\u{00B0}' | '\u{2032}' | '\u{2033}') {
+                end += c.len_utf8();
+            } else {
+                break;
+            }
+        }
+        let extended = range.start..end;
+        if !found.iter().any(|(_, existing)| {
+            existing.start < extended.end && extended.start < existing.end
+        }) {
+            found.push((role, extended));
+        }
+    }
+    let keywords =
+        r"(?i)(?:location of|latitude of|longitude of|distance between|as dms|as decimal)";
+    for (role, range) in all(keywords, line, Role::Specifier) {
+        let quotes_before = line[..range.start].chars().filter(|c| *c == '"').count();
+        if quotes_before % 2 == 0 {
+            found.push((role, range));
+        }
+    }
+    let bytes = line.as_bytes();
+    let mut from = 0;
+    while from < bytes.len() {
+        let Some(open) = line[from..].find('"').map(|i| from + i) else {
+            break;
+        };
+        let Some(close) = line[open + 1..].find('"').map(|i| open + 1 + i) else {
+            break;
+        };
+        found.push((Role::Unit, open + 1..close));
+        from = close + 1;
+    }
+    found
 }
 
 fn label(line: &str) -> Spans {

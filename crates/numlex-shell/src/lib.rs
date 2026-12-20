@@ -8,16 +8,19 @@ pub mod store;
 pub mod view;
 
 use environment::{Environment, Preview};
+use numlex_core::geo::{self, GeoContext, GeoQuery, GeoQueryKind, GeoRefresher, GeoStore};
 use numlex_core::random::RandomSampleStore;
+use numlex_core::weather::{self, WeatherContext, WeatherQuery, WeatherRefresher, WeatherStore};
 use numlex_core::rates::Rates;
 use rates::{Document, Snapshot};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
+use std::collections::HashSet;
 use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::mpsc::{channel, Receiver, RecvTimeoutError, Sender};
 use std::thread;
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use store::{Issue, Library, Link, Store, VERSION};
 use view::view;
 
@@ -48,6 +51,10 @@ pub enum Request {
     Fonts,
     /// New exchange rates; answers whether they were usable.
     Rates { document: Document },
+    /// Provider documents for weather queries the window fetched.
+    Weather { updates: Vec<WeatherUpdate> },
+    /// Geocoder documents for place lookups the window fetched.
+    Geo { updates: Vec<GeoUpdate> },
     /// Forgets all random draws, so the next pass draws again.
     Recalc,
     /// The bundled sales-tax presets for the settings dialog.
@@ -71,6 +78,30 @@ pub enum Request {
         old: Environment,
         new: Environment,
     },
+}
+
+/// One weather lookup result: the provider documents, or `None` when the
+/// window could not fetch them (offline, bad status, malformed JSON).
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WeatherUpdate {
+    pub key: String,
+    pub display: String,
+    #[serde(default)]
+    pub geocode: Option<Value>,
+    #[serde(default)]
+    pub forecast: Option<Value>,
+}
+
+/// One geography lookup result: the geocoder document, or `None` when the
+/// window could not fetch it.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GeoUpdate {
+    pub key: String,
+    pub display: String,
+    #[serde(default)]
+    pub geocode: Option<Value>,
 }
 
 #[derive(Serialize)]
@@ -129,9 +160,30 @@ struct Worker {
     rates: Rates,
     rates_fetched_at: u64,
     samples: Rc<RandomSampleStore>,
+    /// Last-good weather snapshots and cache (weather.json).
+    weather: WeatherRefresher,
+    /// Last-good place coordinates and cache (locations.json).
+    geo: GeoRefresher,
+    /// Queries whose latest lookup failed with no cache.
+    weather_failed: HashSet<String>,
+    geo_failed: HashSet<String>,
     /// When the unsaved changes were made.
     changed: Option<Instant>,
     welcome: bool,
+}
+
+/// Contexts and provider lookups derived from the current sheet content.
+struct Lookups {
+    weather: WeatherContext,
+    geo: GeoContext,
+    weather_queries: Vec<view::QueryNeed>,
+    geo_queries: Vec<view::QueryNeed>,
+}
+
+fn now_unix() -> f64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0.0, |time| time.as_secs_f64())
 }
 
 /// Typing is saved this long after the last key.
@@ -141,11 +193,17 @@ impl Worker {
     fn new(directory: PathBuf) -> Worker {
         let cached = Snapshot::load(&directory);
         let welcome = store::welcome_pending(&directory);
+        let weather = WeatherRefresher::new(WeatherStore::new(&directory));
+        let geo = GeoRefresher::new(GeoStore::new(&directory));
         Worker {
             store: Store::open(&directory),
             rates: cached.as_ref().map(Snapshot::table).unwrap_or_default(),
             rates_fetched_at: cached.map_or(0, |cached| cached.fetched_at),
             samples: Rc::default(),
+            weather,
+            geo,
+            weather_failed: HashSet::new(),
+            geo_failed: HashSet::new(),
             changed: None,
             welcome,
             directory,
@@ -176,6 +234,83 @@ impl Worker {
         // A failed write stays pending and is tried again.
         if self.changed.is_some() {
             self.changed = self.store.save().is_err().then(Instant::now);
+        }
+    }
+
+    /// Current weather/geo contexts and the lookups the window should
+    /// refresh for this content. Failed marks for queries no longer on the
+    /// sheet are pruned, mirroring the Swift app's refresh.
+    fn lookups(&mut self, content: &str, format: &numlex_core::region::NumberFormat) -> Lookups {
+        let now = now_unix();
+        let mut weather = WeatherContext::default();
+        let mut weather_queries = Vec::new();
+        let mut weather_keys = HashSet::new();
+        for query in WeatherQuery::scan_queries(content) {
+            let key = query.key.clone();
+            weather_keys.insert(key.clone());
+            let stale = self.weather.is_stale(&key, now);
+            weather_queries.push(view::QueryNeed {
+                key: key.clone(),
+                display: query.display.clone(),
+                geocode_url: weather::WeatherEndpoints::geocode_url(&query.display),
+                stale,
+            });
+            if let Some(snapshot) = self.weather.snapshot_for_key(&key) {
+                weather.snapshots.insert(key.clone(), snapshot.clone());
+            } else if self.weather_failed.contains(&key) {
+                weather.failed_keys.insert(key);
+            } else {
+                weather.pending_keys.insert(key);
+            }
+        }
+        self.weather_failed.retain(|key| weather_keys.contains(key));
+
+        let mut geo = GeoContext::default();
+        let mut geo_queries = Vec::new();
+        let mut geo_keys: HashSet<String> = HashSet::new();
+        let mut places: Vec<(String, String)> = Vec::new();
+        let mut add_place = |key: &str, display: &str| {
+            if geo_keys.insert(key.to_owned()) {
+                places.push((key.to_owned(), display.to_owned()));
+            }
+        };
+        for query in GeoQuery::scan_queries(content, format) {
+            match query.kind {
+                GeoQueryKind::Location | GeoQueryKind::Latitude | GeoQueryKind::Longitude => {
+                    add_place(query.key.get(4..).unwrap_or(""), &query.display);
+                }
+                GeoQueryKind::Distance { a, b } => {
+                    for endpoint in [a, b] {
+                        if let geo::GeoEndpoint::Place { key, display } = endpoint {
+                            add_place(&key, &display);
+                        }
+                    }
+                }
+            }
+        }
+        drop(add_place);
+        for (key, display) in places {
+            let stale = self.geo.is_stale(&key, now);
+            geo_queries.push(view::QueryNeed {
+                key: key.clone(),
+                display: display.clone(),
+                geocode_url: geo::GeoEndpoints::geocode_url(&display),
+                stale,
+            });
+            if let Some(snapshot) = self.geo.snapshot_for_place_key(&key) {
+                geo.snapshots.insert(key.clone(), snapshot.clone());
+            } else if self.geo_failed.contains(&key) {
+                geo.failed_keys.insert(key);
+            } else {
+                geo.pending_keys.insert(key);
+            }
+        }
+        self.geo_failed.retain(|key| geo_keys.contains(key));
+        Lookups {
+            weather,
+            geo,
+            weather_queries,
+            geo_queries,
         }
     }
 
@@ -213,6 +348,45 @@ impl Worker {
                 }
                 Ok(json!(received.is_some()))
             }
+            Request::Weather { updates } => {
+                let now = now_unix();
+                let mut usable = Vec::new();
+                for update in updates {
+                    let snapshot = self.weather.refresh_place(
+                        &update.key,
+                        &update.display,
+                        update.geocode.as_ref(),
+                        update.forecast.as_ref(),
+                        now,
+                    );
+                    if snapshot.is_some() {
+                        self.weather_failed.remove(&update.key);
+                        usable.push(update.key);
+                    } else {
+                        self.weather_failed.insert(update.key);
+                    }
+                }
+                Ok(json!(usable))
+            }
+            Request::Geo { updates } => {
+                let now = now_unix();
+                let mut usable = Vec::new();
+                for update in updates {
+                    let snapshot = self.geo.refresh_place(
+                        &update.display,
+                        &update.key,
+                        update.geocode.as_ref(),
+                        now,
+                    );
+                    if snapshot.is_some() {
+                        self.geo_failed.remove(&update.key);
+                        usable.push(update.key);
+                    } else {
+                        self.geo_failed.insert(update.key);
+                    }
+                }
+                Ok(json!(usable))
+            }
             Request::Recalc => {
                 self.samples.clear();
                 Ok(json!(null))
@@ -243,7 +417,17 @@ impl Worker {
                     highlights: Vec::new(),
                     answer_display: Vec::new(),
                 };
-                let view = view::view(&sheet, &[], &environment, &self.rates, &self.samples);
+                let view = view::view(
+                    &sheet,
+                    &[],
+                    &environment,
+                    &self.rates,
+                    &self.samples,
+                    numlex_core::weather::empty_context(),
+                    numlex_core::geo::empty_context(),
+                    Vec::new(),
+                    Vec::new(),
+                );
                 serde_json::to_value(view.rows.into_iter().next()).map_err(|error| error.to_string())
             }
             Request::TemporalOptions => Ok(json!({
@@ -281,6 +465,8 @@ impl Worker {
                 }))
                 .collect::<Vec<_>>())),
             Request::RegionPreview { sheet, content, line_ids, links, old, new } => {
+                let format = new.number_format();
+                let lookups = self.lookups(&content, &format);
                 serde_json::to_value(view::region_examples(
                     &sheet,
                     &content,
@@ -290,6 +476,8 @@ impl Worker {
                     &new,
                     &self.rates,
                     &self.samples,
+                    &lookups.weather,
+                    &lookups.geo,
                 ))
                 .map_err(|error| error.to_string())
             }
@@ -299,6 +487,8 @@ impl Worker {
             Request::Paste { text, environment } => Ok(json!(environment.localize(&text))),
             Request::Fonts => Err("fonts are read by the caller".into()),
             Request::Edit { sheet, content, line_ids, links, modified_at, typed, environment } => {
+                let format = environment.number_format();
+                let lookups = self.lookups(&content, &format);
                 let sheets = &mut self.store.library.sheets;
                 let sheet = sheets.iter_mut().find(|s| s.id == sheet).ok_or("no such sheet")?;
                 if sheet.content != content {
@@ -313,7 +503,17 @@ impl Worker {
                 if let Some(time) = modified_at {
                     sheet.modified_at = time;
                 }
-                let view = view(sheet, &typed, &environment, &self.rates, &self.samples);
+                let view = view(
+                    sheet,
+                    &typed,
+                    &environment,
+                    &self.rates,
+                    &self.samples,
+                    &lookups.weather,
+                    &lookups.geo,
+                    lookups.weather_queries,
+                    lookups.geo_queries,
+                );
                 if let Some(title) = view.title.as_ref().filter(|_| !sheet.is_title_custom) {
                     sheet.title.clone_from(title);
                 }
@@ -478,6 +678,238 @@ mod tests {
             "tax": { "preset": "", "name": "VAT", "ratePercent": 20 }
         }));
         assert_eq!(view["rows"][0]["text"], "$120.00");
+    }
+
+    fn temp_dir(label: &str) -> std::path::PathBuf {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        static NEXT: AtomicUsize = AtomicUsize::new(0);
+        let dir = std::env::temp_dir().join(format!(
+            "numlex-shell-{label}-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    fn worker_in(dir: &std::path::Path) -> Worker {
+        let mut worker = Worker::new(dir.to_path_buf());
+        let sheet = json!({ "id": "s", "title": "Sheet", "content": "" });
+        worker.store.library.sheets.push(serde_json::from_value(sheet).unwrap());
+        worker
+    }
+
+    fn weather_documents(name: &str, lat: f64, lon: f64) -> (Value, Value) {
+        let geocode = json!({"results": [{"name": name, "country": "Testland",
+            "latitude": lat, "longitude": lon}]});
+        let forecast = json!({
+            "current_units": {"temperature_2m": "°C", "apparent_temperature": "°C"},
+            "current": {"temperature_2m": 18.5, "apparent_temperature": 17.25},
+            "daily_units": {"temperature_2m_max": "°C", "temperature_2m_min": "°C"},
+            "daily": {"temperature_2m_max": [25.1], "temperature_2m_min": [12.4]}
+        });
+        (geocode, forecast)
+    }
+
+    fn apply_update(worker: &mut Worker, request: Value) -> Value {
+        worker.answer(serde_json::from_value(request).unwrap()).unwrap()
+    }
+
+    #[test]
+    fn cached_weather_answers_and_reports_lookups() {
+        let dir = temp_dir("weather-cache");
+        let snapshot = numlex_core::weather::WeatherSnapshot::new(
+            "london".into(), "London".into(), "London".into(), Some("United Kingdom".into()),
+            51.5074, -0.1278, 18.5, super::now_unix(), Some(17.25), Some(25.1), Some(12.4),
+        );
+        let mut entries = std::collections::HashMap::new();
+        entries.insert("london".to_string(), snapshot);
+        numlex_core::weather::WeatherStore::new(&dir).save(&entries);
+
+        let mut worker = worker_in(&dir);
+        let content = "weather in London\nhigh in London\nlow in London\nfeels like in London\nLondon temperature";
+        let view = ask(&mut worker, content, json!({}), json!({}));
+        let texts: Vec<_> = view["rows"].as_array().unwrap().iter().map(|row| row["text"].clone()).collect();
+        assert_eq!(texts, [json!("18.5 C°"), json!("25.1 C°"), json!("12.4 C°"), json!("17.25 C°"), json!("18.5 C°")]);
+        assert_eq!(view["weatherQueries"].as_array().unwrap().len(), 1);
+        let need = &view["weatherQueries"][0];
+        assert_eq!(need["key"], "london");
+        assert_eq!(need["display"], "London");
+        assert_eq!(need["stale"], false);
+        assert!(need["geocodeUrl"].as_str().unwrap().starts_with("https://geocoding-api.open-meteo.com/v1/search?name=London"));
+        assert_eq!(view["geoQueries"], json!([]));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn weather_lookup_fetches_then_reports_offline_and_recovers() {
+        let dir = temp_dir("weather-fetch");
+        let mut worker = worker_in(&dir);
+        let content = "weather in Paris";
+        let view = ask(&mut worker, content, json!({}), json!({}));
+        assert_eq!(view["rows"][0]["text"], json!(null));
+        assert_eq!(view["rows"][0].get("note"), None);
+        let need = &view["weatherQueries"][0];
+        assert_eq!(need["key"], "paris");
+        assert_eq!(need["stale"], true);
+
+        // Offline: no provider document produced, so the query is terminal
+        // failure with no cache and shows the quiet status.
+        let failed = apply_update(&mut worker, json!({
+            "request": "weather",
+            "updates": [{ "key": "paris", "display": "Paris", "geocode": null, "forecast": null }]
+        }));
+        assert_eq!(failed, json!([]));
+        let view = ask(&mut worker, content, json!({}), json!({}));
+        assert_eq!(view["rows"][0]["text"], json!(null));
+        assert_eq!(view["rows"][0]["note"], json!({ "kind": "weatherUnavailable" }));
+
+        // The provider answers: one update installs all four metrics and
+        // persists the cache; failure marks clear.
+        let (geocode, forecast) = weather_documents("Paris", 48.8566, 2.3522);
+        let usable = apply_update(&mut worker, json!({
+            "request": "weather",
+            "updates": [{ "key": "paris", "display": "Paris", "geocode": geocode, "forecast": forecast }]
+        }));
+        assert_eq!(usable, json!(["paris"]));
+        let view = ask(&mut worker, content, json!({}), json!({}));
+        assert_eq!(view["rows"][0]["text"], json!("18.5 C°"));
+        assert_eq!(view["rows"][0].get("note"), None);
+        assert_eq!(view["weatherQueries"][0]["stale"], false);
+        assert!(dir.join("weather.json").exists());
+
+        // A fresh worker reads the durable cache, so the answer works offline.
+        let mut next = worker_in(&dir);
+        let view = ask(&mut next, "high in Paris", json!({}), json!({}));
+        assert_eq!(view["rows"][0]["text"], json!("25.1 C°"));
+        // Malformed provider documents keep the last-good cache and do not
+        // overwrite it.
+        let kept = apply_update(&mut next, json!({
+            "request": "weather",
+            "updates": [{ "key": "paris", "display": "Paris", "geocode": "garbage", "forecast": {} }]
+        }));
+        assert_eq!(kept, json!(["paris"]));
+        let view = ask(&mut next, "low in Paris", json!({}), json!({}));
+        assert_eq!(view["rows"][0]["text"], json!("12.4 C°"));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn cached_places_answer_and_distance_uses_both_coordinates() {
+        let dir = temp_dir("geo-cache");
+        let mut entries = std::collections::HashMap::new();
+        for (key, name, lat, lon) in [
+            ("paris", "Paris", 48.8566, 2.3522),
+            ("london", "London", 51.5074, -0.1278),
+        ] {
+            entries.insert(
+                key.to_string(),
+                numlex_core::geo::GeoSnapshot::new(
+                    key.into(), name.into(), name.into(), None, lat, lon, super::now_unix(),
+                ),
+            );
+        }
+        numlex_core::geo::GeoStore::new(&dir).save(&entries);
+        let mut worker = worker_in(&dir);
+        let content = "location of Paris\nlatitude of Paris\nlongitude of Paris\ndistance between Paris and London";
+        let view = ask(&mut worker, content, json!({}), json!({}));
+        let texts: Vec<_> = view["rows"].as_array().unwrap().iter().map(|row| row["text"].clone()).collect();
+        assert_eq!(texts[0], json!("48.8566° N, 2.3522° E"));
+        assert_eq!(texts[1], json!("48.8566 °"));
+        assert_eq!(texts[2], json!("2.3522 °"));
+        let distance = texts[3].as_str().unwrap();
+        assert!(distance.starts_with("343.5565"), "{distance}");
+        assert!(distance.ends_with(" km"), "{distance}");
+        assert_eq!(view["geoQueries"].as_array().unwrap().len(), 2);
+        assert!(view["geoQueries"].as_array().unwrap().iter().all(|need| need["stale"] == false));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn place_lookup_offline_then_success() {
+        let dir = temp_dir("geo-fetch");
+        let mut worker = worker_in(&dir);
+        let content = "location of Tokyo";
+        let view = ask(&mut worker, content, json!({}), json!({}));
+        assert_eq!(view["rows"][0]["text"], json!(null));
+        assert_eq!(view["rows"][0].get("note"), None);
+        assert_eq!(view["geoQueries"][0]["key"], "tokyo");
+        assert_eq!(view["geoQueries"][0]["stale"], true);
+        // Failed geocode marks the query but does not show a spinner.
+        let failed = apply_update(&mut worker, json!({
+            "request": "geo",
+            "updates": [{ "key": "tokyo", "display": "Tokyo", "geocode": null }]
+        }));
+        assert_eq!(failed, json!([]));
+        let view = ask(&mut worker, content, json!({}), json!({}));
+        assert_eq!(view["rows"][0]["text"], json!(null));
+        assert_eq!(view["rows"][0]["note"], json!({ "kind": "locationUnavailable" }));
+        // A successful geocode shows coordinates and persists them.
+        let geocode = json!({"results": [{"name": "Tokyo", "country": "Japan",
+            "latitude": 35.6895, "longitude": 139.6917}]});
+        let usable = apply_update(&mut worker, json!({
+            "request": "geo",
+            "updates": [{ "key": "tokyo", "display": "Tokyo", "geocode": geocode }]
+        }));
+        assert_eq!(usable, json!(["tokyo"]));
+        let view = ask(&mut worker, content, json!({}), json!({}));
+        assert_eq!(view["rows"][0]["text"], json!("35.6895° N, 139.6917° E"));
+        assert_eq!(view["geoQueries"][0]["stale"], false);
+        assert!(dir.join("locations.json").exists());
+        // A fresh worker reads the durable cache.
+        let mut next = worker_in(&dir);
+        let view = ask(&mut next, "latitude of Tokyo", json!({}), json!({}));
+        assert_eq!(view["rows"][0]["text"], json!("35.6895 °"));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn corrupt_caches_stay_offline_safe() {
+        let dir = temp_dir("corrupt");
+        std::fs::write(dir.join("weather.json"), b"not json").unwrap();
+        std::fs::write(dir.join("locations.json"), b"not json").unwrap();
+        let mut worker = worker_in(&dir);
+        let view = ask(&mut worker, "weather in Nowhere\nlocation of Nowhere", json!({}), json!({}));
+        // Missing entries are quiet loading until a lookup fails.
+        assert_eq!(view["rows"][0]["text"], json!(null));
+        assert_eq!(view["rows"][1]["text"], json!(null));
+        assert_eq!(view["rows"][0].get("note"), None);
+        assert_eq!(view["rows"][1].get("note"), None);
+        let updated = apply_update(&mut worker, json!({
+            "request": "weather",
+            "updates": [{ "key": "nowhere", "display": "Nowhere", "geocode": null, "forecast": null }]
+        }));
+        assert_eq!(updated, json!([]));
+        let view = ask(&mut worker, "weather in Nowhere", json!({}), json!({}));
+        assert_eq!(view["rows"][0]["note"], json!({ "kind": "weatherUnavailable" }));
+        let view = apply_update(&mut worker, json!({
+            "request": "geo",
+            "updates": [{ "key": "nowhere", "display": "Nowhere", "geocode": null }]
+        }));
+        assert_eq!(view, json!([]));
+        let view = ask(&mut worker, "location of Nowhere", json!({}), json!({}));
+        assert_eq!(view["rows"][0]["note"], json!({ "kind": "locationUnavailable" }));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn quick_calculates_one_line() {
+        let mut worker = worker();
+        let environment = json!({
+            "today": [2026, 3, 15], "decimalSeparator": ".", "groupingSeparator": ",",
+            "region": "standard", "decimalPlaces": 10, "showThousands": true, "compact": false
+        });
+        let mut request = |input: &str| {
+            worker
+                .answer(serde_json::from_value(json!({
+                    "request": "quick", "input": input, "environment": environment
+                })).unwrap())
+                .unwrap()
+        };
+        assert_eq!(request("2+2")["text"], "4");
+        assert_eq!(request("2+\n2")["text"], "4");
+        assert_eq!(request("   "), Value::Null);
     }
 
     #[test]

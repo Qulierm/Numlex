@@ -86,6 +86,7 @@ fn answer_text(answer: &Answer) -> String {
             format!("date {}-{}-{} {show_year}", date.year, date.month, date.day)
         }
         Answer::Boolean(b) => format!("bool {b}"),
+
         Answer::Clock { hour, minute, second, has_seconds, day_offset } => {
             format!("clock {hour}:{minute}:{second} {has_seconds} {day_offset}")
         }
@@ -96,6 +97,18 @@ fn answer_text(answer: &Answer) -> String {
         Answer::Timestamp { seconds } => format!("timestamp {}", shortest(*seconds)),
         Answer::Timecode { frames, fps } => format!("timecode {frames} {fps}"),
         Answer::FrameCount { frames } => format!("frames {frames}"),
+
+        Answer::Location { name, country, coordinate } => format!(
+            "location {name} {} {} {}",
+            country.as_deref().unwrap_or("-"),
+            shortest(coordinate.latitude),
+            shortest(coordinate.longitude)
+        ),
+        Answer::Dms(parts) => format!(
+            "dms {} {} {} {}",
+            parts.degrees, parts.minutes, shortest(parts.seconds), parts.negative
+        ),
+
         Answer::Error(message) => format!("error {message}"),
     }
 }
@@ -168,6 +181,19 @@ fn token_text(location: usize, state: &TokenState) -> String {
         } => {
             format!("int {value} {radix} {display}")
         }
+        TokenState::ActiveCoordinate {
+            coordinate,
+            place_name,
+            country,
+            display,
+        } => format!(
+            "coord {} {} {} {} {}",
+            place_name,
+            country.as_deref().unwrap_or("-"),
+            shortest(coordinate.latitude),
+            shortest(coordinate.longitude),
+            display
+        ),
         TokenState::Broken { line } => format!("broken {line}"),
     };
     format!("{location} {body}")
@@ -248,6 +274,9 @@ impl Fixture {
             local_units: local_units(profile),
             decimal_places: 2,
             temporal: None,
+            weather: None,
+            geo: None,
+
         };
         let mut names = seeded(profile);
         match mode {

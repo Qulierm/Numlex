@@ -324,7 +324,9 @@
     "updatesAvailableTitle": "Update Available",
     "updatesAvailable": "Version {n} is available.",
     "updatesDownload": "Download",
-    "updatesLater": "Later"
+    "updatesLater": "Later",
+    "weatherUnavailable": "Weather unavailable",
+    "locationUnavailable": "Location unavailable"
   },
   "ru": {
     "newSheet": "Новый лист",
@@ -652,7 +654,9 @@
     "updatesAvailableTitle": "Доступно обновление",
     "updatesAvailable": "Доступна версия {n}.",
     "updatesDownload": "Скачать",
-    "updatesLater": "Позже"
+    "updatesLater": "Позже",
+    "weatherUnavailable": "Погода недоступна",
+    "locationUnavailable": "Местоположение недоступно"
   },
   "de": {
     "newSheet": "Neues Blatt",
@@ -979,7 +983,9 @@
     "updatesAvailableTitle": "Update verfügbar",
     "updatesAvailable": "Version {n} ist verfügbar.",
     "updatesDownload": "Herunterladen",
-    "updatesLater": "Später"
+    "updatesLater": "Später",
+    "weatherUnavailable": "Wetter nicht verfügbar",
+    "locationUnavailable": "Standort nicht verfügbar"
   },
   "fr": {
     "newSheet": "Nouvelle feuille",
@@ -1306,7 +1312,9 @@
     "updatesAvailableTitle": "Mise à jour disponible",
     "updatesAvailable": "La version {n} est disponible.",
     "updatesDownload": "Télécharger",
-    "updatesLater": "Plus tard"
+    "updatesLater": "Plus tard",
+    "weatherUnavailable": "Météo indisponible",
+    "locationUnavailable": "Emplacement indisponible"
   },
   "it": {
     "newSheet": "Nuovo foglio",
@@ -1633,7 +1641,9 @@
     "updatesAvailableTitle": "Aggiornamento disponibile",
     "updatesAvailable": "La versione {n} è disponibile.",
     "updatesDownload": "Scarica",
-    "updatesLater": "Più tardi"
+    "updatesLater": "Più tardi",
+    "weatherUnavailable": "Meteo non disponibile",
+    "locationUnavailable": "Posizione non disponibile"
   },
   "zh": {
     "newSheet": "新建工作表",
@@ -1959,6 +1969,8 @@
     "updatesAvailableTitle": "有可用更新",
     "updatesAvailable": "版本 {n} 可用。",
     "updatesDownload": "下载",
-    "updatesLater": "稍后"
+    "updatesLater": "稍后",
+    "weatherUnavailable": "天气不可用",
+    "locationUnavailable": "位置不可用"
   }
 }

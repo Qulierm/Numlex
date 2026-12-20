@@ -1,5 +1,5 @@
 import * as backend from "./backend.ts";
-import type { Sheet, View } from "./backend.ts";
+import type { QueryNeed, Sheet, View } from "./backend.ts";
 import { el, icon, isMac } from "./dom.ts";
 import { answerText, Editor, rowAt } from "./editor.ts";
 import { newId } from "./identity.ts";
@@ -343,6 +343,64 @@ async function answer() {
   isSending = false;
 }
 
+const lookupTried = new Map<string, number>();
+let lookupBusy = false;
+
+async function fetchJson(url: string): Promise<unknown> {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
+}
+
+async function refreshLookups(view: View) {
+  if (lookupBusy) return;
+  const now = Date.now();
+  const due = (kind: string, need: QueryNeed) => {
+    const id = `${kind}:${need.key}`;
+    if (!need.stale || now - (lookupTried.get(id) ?? 0) < 60_000) return false;
+    lookupTried.set(id, now);
+    return true;
+  };
+  const weatherNeeds = view.weatherQueries.filter((need) => due("weather", need));
+  const geoNeeds = view.geoQueries.filter((need) => due("geo", need));
+  if (weatherNeeds.length === 0 && geoNeeds.length === 0) return;
+  lookupBusy = true;
+  try {
+    if (weatherNeeds.length > 0) {
+      const updates = await Promise.all(weatherNeeds.map(async (need) => {
+        try {
+          const geocode = await fetchJson(need.geocodeUrl) as {
+            results?: { latitude?: unknown; longitude?: unknown }[];
+          };
+          const place = geocode.results?.[0];
+          let forecast: unknown = null;
+          if (place && typeof place.latitude === "number" && typeof place.longitude === "number") {
+            const url = `https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,apparent_temperature&daily=temperature_2m_max,temperature_2m_min&forecast_days=1&temperature_unit=celsius&timezone=auto`;
+            forecast = await fetchJson(url);
+          }
+          return { key: need.key, display: need.display, geocode, forecast };
+        } catch {
+          return { key: need.key, display: need.display, geocode: null, forecast: null };
+        }
+      }));
+      await backend.weather(updates);
+    }
+    if (geoNeeds.length > 0) {
+      const updates = await Promise.all(geoNeeds.map(async (need) => {
+        try {
+          return { key: need.key, display: need.display, geocode: await fetchJson(need.geocodeUrl) };
+        } catch {
+          return { key: need.key, display: need.display, geocode: null };
+        }
+      }));
+      await backend.geo(updates);
+    }
+  } finally {
+    lookupBusy = false;
+  }
+  void answer();
+}
+
 async function request() {
   const sheet = selected();
   const { content, lineIds, links } = sheet;
@@ -366,6 +424,7 @@ async function request() {
   currentView = view;
   showTotal(view);
   editor.answer(view, typed);
+  void refreshLookups(view);
   announce();
 }
 
