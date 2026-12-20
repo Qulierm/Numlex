@@ -19,7 +19,7 @@ answers, links between lines, settings and six languages.
 | Weather, places, coordinates, DMS | ported |
 | Windows (several, shared sheets), application menu, Quick Calculator, sheet dragging (folder and Finder), storage, exchange rates, six languages | works |
 | Settings: formatting while typing, paste, number formats, total, fonts and colors, constants, custom units, dates and times, tax, app icon, Quick Calculator, updates | works |
-| Installers | macOS app builds; Windows and Linux not started |
+| Installers | macOS app and DMG build (unsigned); Windows and Linux not started |
 
 [NOT_IMPLEMENTED.md](NOT_IMPLEMENTED.md) lists every missing feature and setting, in
 Russian.
@@ -75,8 +75,10 @@ npm --prefix app test
 `tests/golden.rs` replays answers recorded from Numlex 5.0.1. The repository
 holds samples. To check full recordings, check out tag `5.0.1` of the Swift app,
 apply `tools/golden/engine.patch` and add the Swift files of `tools/golden` as an
-executable target `Golden` that depends on `NumlexCore`. The patch leaves out
-lines of the "not started" lanes and fixes the bugs listed below. Then:
+executable target `Golden` that depends on `NumlexCore`. The patch marks the
+temporal, finance, weather and geography lanes as unported so the general
+recordings skip them (their own recordings follow), and fixes the bugs listed
+below. Then:
 
 ```sh
 python3 tools/golden/corpus.py <numlex>/Tests/NumlexTestKit corpus.txt
