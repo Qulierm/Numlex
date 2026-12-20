@@ -17,6 +17,7 @@ export const presets = ["standardText", "cyan", "green", "pinkPurple", "blue", "
 
 const choices = {
   appearance: ["auto", "light", "dark"],
+  appIcon: ["dark", "light"],
   launch: ["last", "new"],
   newSheetStart: ["line", "heading"],
   sort: ["edited", "created", "name"],
@@ -47,6 +48,7 @@ export const denominators = [8, 16, 32, 64, 1000];
 const defaults = {
   language: "auto",
   appearance: "auto",
+  appIcon: "dark",
   launch: "last",
   newSheetStart: "line",
   sort: "edited",

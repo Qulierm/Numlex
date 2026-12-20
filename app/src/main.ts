@@ -27,6 +27,7 @@ root.classList.toggle("mac", isMac);
 
 const { library, issue, ratesFetchedAt, welcome } = await backend.open();
 let settings = readSettings(library.settings);
+void backend.setAppIcon(settings.appIcon === "light");
 // Before anything is drawn.
 setLanguage(settings.language);
 let folder: string | null = null;
@@ -583,6 +584,7 @@ function layOut(sidebarShown = settings.sidebar && !minimalMode) {
 }
 
 function apply(next: Settings) {
+  if (next.appIcon !== settings.appIcon) void backend.setAppIcon(next.appIcon === "light");
   const isTranslated = next.language !== settings.language;
   settings = next;
   if (isTranslated) {

@@ -178,6 +178,7 @@ async function send<T>(request: object): Promise<T> {
 export const open = () =>
   send<{ library: Library; issue: Issue; ratesFetchedAt: number; welcome: boolean }>({ request: "open" });
 export const welcomeDone = () => send<null>({ request: "welcomeDone" });
+export const setAppIcon = (light: boolean) => invoke<void>("set_app_icon", { light });
 export const save = (library: Library) => send<null>({ request: "save", library });
 /** Starts a new epoch for random values. */
 export const recalc = () => send<null>({ request: "recalc" });

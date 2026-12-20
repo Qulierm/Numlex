@@ -239,6 +239,10 @@ export function openSettings(
           light: t("appearanceLight"),
           dark: t("appearanceDark"),
         })),
+        row(t("appIcon"), pick(t("appIcon"), "appIcon", {
+          dark: t("appIconDark"),
+          light: t("appIconLight"),
+        })),
       ),
       group(t("sheetsGroup"),
         row(t("launch"), pick(t("launch"), "launch", { last: t("launchLast"), new: t("launchNew") })),

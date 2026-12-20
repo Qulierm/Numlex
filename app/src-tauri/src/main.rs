@@ -25,6 +25,40 @@ fn open_url(url: String) -> Result<(), String> {
     status.map(|_| ()).map_err(|error| error.to_string())
 }
 
+const DARK_ICON: &[u8] = include_bytes!("../icons/app-icon-dark.png");
+const LIGHT_ICON: &[u8] = include_bytes!("../icons/app-icon-light.png");
+
+#[tauri::command]
+fn set_app_icon(light: bool, app: tauri::AppHandle) -> Result<(), String> {
+    let bytes = if light { LIGHT_ICON } else { DARK_ICON };
+    #[cfg(target_os = "macos")]
+    {
+        use objc2::AnyThread;
+        use objc2_app_kit::{NSApplication, NSImage};
+        use objc2_foundation::NSData;
+        let bytes = bytes.to_vec();
+        app.run_on_main_thread(move || {
+            let Some(mtm) = objc2::MainThreadMarker::new() else { return };
+            let data = unsafe {
+                NSData::dataWithBytes_length(bytes.as_ptr().cast(), bytes.len() as _)
+            };
+            if let Some(image) = NSImage::initWithData(NSImage::alloc(), &data) {
+                let application = NSApplication::sharedApplication(mtm);
+                unsafe { application.setApplicationIconImage(Some(&image)) };
+            }
+        })
+        .map_err(|error| error.to_string())?;
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        let image = tauri::image::Image::from_bytes(bytes).map_err(|error| error.to_string())?;
+        for window in app.webview_windows().values() {
+            window.set_icon(image.clone()).map_err(|error| error.to_string())?;
+        }
+    }
+    Ok(())
+}
+
 #[tauri::command(async)]
 fn pick_sheet_file() -> Result<Option<serde_json::Value>, String> {
     let Some(path) = rfd::FileDialog::new()
@@ -74,6 +108,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             request,
             open_url,
+            set_app_icon,
             pick_sheet_file,
             save_sheet_file
         ])

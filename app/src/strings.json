@@ -233,7 +233,10 @@
     "importMacCap": "Copies sheets and folders from the macOS app. Existing sheets stay; settings are not copied.",
     "importMacTitle": "Import from macOS",
     "importMacDone": "Imported: {n}.",
-    "importMacNone": "No sheets were found in the macOS app."
+    "importMacNone": "No sheets were found in the macOS app.",
+    "appIcon": "Application icon:",
+    "appIconDark": "Dark",
+    "appIconLight": "Light"
   },
   "ru": {
     "newSheet": "Новый лист",
@@ -470,7 +473,10 @@
     "importMacCap": "Копирует листы и папки из приложения для macOS. Существующие листы остаются; настройки не переносятся.",
     "importMacTitle": "Импорт из macOS",
     "importMacDone": "Импортировано: {n}.",
-    "importMacNone": "В приложении для macOS листы не найдены."
+    "importMacNone": "В приложении для macOS листы не найдены.",
+    "appIcon": "Значок приложения:",
+    "appIconDark": "Тёмный",
+    "appIconLight": "Светлый"
   },
   "de": {
     "newSheet": "Neues Blatt",
@@ -706,7 +712,10 @@
     "importMacCap": "Kopiert Blätter und Ordner aus der macOS-App. Vorhandene Blätter bleiben; Einstellungen werden nicht übernommen.",
     "importMacTitle": "Von macOS importieren",
     "importMacDone": "Importiert: {n}.",
-    "importMacNone": "In der macOS-App wurden keine Blätter gefunden."
+    "importMacNone": "In der macOS-App wurden keine Blätter gefunden.",
+    "appIcon": "App-Symbol:",
+    "appIconDark": "Dunkel",
+    "appIconLight": "Hell"
   },
   "fr": {
     "newSheet": "Nouvelle feuille",
@@ -942,7 +951,10 @@
     "importMacCap": "Copie les feuilles et dossiers de l’application macOS. Les feuilles existantes restent ; les réglages ne sont pas copiés.",
     "importMacTitle": "Importer depuis macOS",
     "importMacDone": "Importés : {n}.",
-    "importMacNone": "Aucune feuille n’a été trouvée dans l’application macOS."
+    "importMacNone": "Aucune feuille n’a été trouvée dans l’application macOS.",
+    "appIcon": "Icône de l’application :",
+    "appIconDark": "Sombre",
+    "appIconLight": "Claire"
   },
   "it": {
     "newSheet": "Nuovo foglio",
@@ -1178,7 +1190,10 @@
     "importMacCap": "Copia fogli e cartelle dall’app macOS. I fogli esistenti restano; le impostazioni non vengono copiate.",
     "importMacTitle": "Importa da macOS",
     "importMacDone": "Importati: {n}.",
-    "importMacNone": "Nessun foglio trovato nell’app macOS."
+    "importMacNone": "Nessun foglio trovato nell’app macOS.",
+    "appIcon": "Icona dell’app:",
+    "appIconDark": "Scuro",
+    "appIconLight": "Chiaro"
   },
   "zh": {
     "newSheet": "新建工作表",
@@ -1413,6 +1428,9 @@
     "importMacCap": "复制 macOS 应用中的工作表和文件夹。现有工作表保留；设置不会复制。",
     "importMacTitle": "从 macOS 导入",
     "importMacDone": "已导入：{n}。",
-    "importMacNone": "macOS 应用中未找到工作表。"
+    "importMacNone": "macOS 应用中未找到工作表。",
+    "appIcon": "应用图标：",
+    "appIconDark": "深色",
+    "appIconLight": "浅色"
   }
 }
