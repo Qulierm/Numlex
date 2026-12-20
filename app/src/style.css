@@ -963,6 +963,16 @@ dialog:focus {
   font-variant-numeric: tabular-nums;
 }
 
+.tax-rate {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.field.short {
+  width: 70px;
+}
+
 .field {
   width: 190px;
   min-width: 0;

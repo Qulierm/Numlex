@@ -2,7 +2,7 @@
 
 import { version } from "../package.json";
 import * as backend from "./backend.ts";
-import type { Face, Family, Preview, RowPreview } from "./backend.ts";
+import type { Face, Family, Preview, RowPreview, TaxPreset } from "./backend.ts";
 import { dot, el, icon, isMac, shortcut } from "./dom.ts";
 import { type Item, openMenu } from "./menu.ts";
 import { fadeIn, fadeOut } from "./motion.ts";
@@ -15,6 +15,7 @@ import {
   environment,
   limits,
   type NamedRow,
+  separator,
   options,
   presets,
   type Role,
@@ -47,6 +48,7 @@ export function openSettings(
 ) {
   let settings = current();
   let families: Family[] = [];
+  let taxPresets: TaxPreset[] = [];
   let showPreview: ((preview: Preview) => void)[] = [];
   let asked = 0;
 
@@ -244,6 +246,7 @@ export function openSettings(
         row(t("sort"), pick(t("sort"), "sort",
           { edited: t("sortEdited"), created: t("sortCreated"), name: t("sortName") })),
       ),
+      taxSection(),
       el("div", { class: "about" },
         el("button", {
           class: "button",
@@ -355,6 +358,48 @@ export function openSettings(
         t("deleteUnit"), (preview) => preview.units),
     ],
   };
+
+  function taxSection() {
+    const field = (label: string, value: string, maxlength: number, change: (text: string) => void, className = "field") => {
+      const input = el("input", {
+        class: className,
+        "aria-label": label,
+        maxlength,
+        spellcheck: "false",
+        autocorrect: "off",
+        autocapitalize: "off",
+        oninput: () => change(input.value),
+      });
+      input.value = value;
+      return input;
+    };
+    const taxPreset = () => {
+      const rate = (value: number | null) => value === null ? "" :
+        ` ${String(Number(value.toFixed(4))).replace(".", separator("decimal"))}%`;
+      return picker(t("taxPreset"), [
+        { title: t("taxCustom"), isChosen: settings.taxPreset === "", choose: () => set({ taxPreset: "" }) },
+        ...taxPresets.map((preset) => ({
+          title: `${preset.region} — ${preset.name}${rate(preset.ratePercent)}`,
+          detail: preset.note,
+          isChosen: settings.taxPreset === preset.region,
+          choose: () => {
+            set({
+              taxPreset: preset.region,
+              taxName: preset.name,
+              taxRate: preset.ratePercent === null ? "" : String(Number(preset.ratePercent.toFixed(4))),
+            });
+          },
+        })),
+      ]);
+    };
+    return group(t("taxGroup"),
+      row(t("taxPreset"), taxPreset(), t("taxPresetCap")),
+      row(t("taxName"), field(t("taxName"), settings.taxName, 40, (value) => change({ taxName: value })), t("taxNameCap")),
+      row(t("taxRate"), el("div", { class: "tax-rate" },
+        field(t("taxRate"), settings.taxRate, 12, (value) => change({ taxRate: value }), "field short"), "%"),
+        t("taxRateCap")),
+    );
+  }
 
   function patternField() {
     const field = el("input", {
@@ -584,6 +629,10 @@ export function openSettings(
     families = found;
     if (section === "styling" && dialog.open) draw();
   }).catch((error) => console.error("No fonts:", error));
+  backend.taxPresets().then((found) => {
+    taxPresets = found;
+    if (section === "general" && dialog.open) draw();
+  }).catch((error) => console.error("No tax presets:", error));
 }
 
 export const statisticNames = (): Record<Settings["statistic"], string> => ({

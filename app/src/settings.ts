@@ -94,6 +94,9 @@ const defaults = {
 
   constants: [] as NamedRow[],
   units: [] as NamedRow[],
+  taxPreset: "",
+  taxName: "Sales Tax",
+  taxRate: "",
 };
 
 type Widened<K, T> = K extends Choice ? Choices[K][number] : T extends string ? string : T;
@@ -153,7 +156,7 @@ export function readSettings(saved: unknown): Settings {
   return settings as Settings;
 }
 
-function separator(type: "decimal" | "group"): string {
+export function separator(type: "decimal" | "group"): string {
   const parts = new Intl.NumberFormat(undefined, { useGrouping: true }).formatToParts(1234567.8);
   return parts.find((part) => part.type === type)?.value ?? (type === "decimal" ? "." : ",");
 }
@@ -163,10 +166,12 @@ export function environment(settings: Settings): Environment {
   const now = new Date();
   const { notation, pattern, maxDenominator, negative, currency, localUnits } = settings;
   const { padOperators, replaceAsterisk, replaceBacktick, quickOperators, groupNumbers } = settings;
+  const decimal = separator("decimal");
+  const grouping = separator("group");
   return {
     today: [now.getFullYear(), now.getMonth() + 1, now.getDate()],
-    decimalSeparator: separator("decimal"),
-    groupingSeparator: separator("group"),
+    decimalSeparator: decimal,
+    groupingSeparator: grouping,
     region: settings.region,
     decimalPlaces: settings.decimalPlaces,
     showThousands: settings.showThousands,
@@ -181,7 +186,26 @@ export function environment(settings: Settings): Environment {
     },
     constants: settings.constants,
     units: settings.units.map(({ name, value }) => ({ name, definition: value })),
+    tax: {
+      preset: settings.taxPreset,
+      name: settings.taxName,
+      ratePercent: taxRateValue(settings.taxRate, settings.region, decimal, grouping),
+    },
   };
+}
+
+/** The tax-rate field text as a finite percent, or null when unset/invalid. */
+export function taxRateValue(text: string, region: string, decimal: string, grouping: string): number | null {
+  let value = text.trim().replaceAll("%", "").trim();
+  if (!value) return null;
+  const decimalComma = region === "westernEurope" || region === "easternEurope"
+    || (region === "system" && decimal === ",");
+  if (grouping) value = value.split(grouping).join("");
+  if (decimalComma) value = value.replace(",", ".");
+  else value = value.replaceAll(",", "");
+  if (!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(value)) return null;
+  const number = Number(value);
+  return Number.isFinite(number) && number >= 0 && number < 100 ? number : null;
 }
 
 const designs: Record<Settings["fontDesign"], string> = {

@@ -50,6 +50,8 @@ pub enum Request {
     Rates { document: Document },
     /// Forgets all random draws, so the next pass draws again.
     Recalc,
+    /// The bundled sales-tax presets for the settings dialog.
+    TaxPresets,
     /// Evaluates a sheet under two regional formats and lists changed answers.
     RegionPreview {
         sheet: String,
@@ -194,6 +196,15 @@ impl Worker {
                 self.samples.clear();
                 Ok(json!(null))
             }
+            Request::TaxPresets => Ok(json!(numlex_core::financial::TaxPresets::all()
+                .iter()
+                .map(|preset| json!({
+                    "region": preset.region,
+                    "name": preset.name,
+                    "ratePercent": preset.rate_percent,
+                    "note": preset.note,
+                }))
+                .collect::<Vec<_>>())),
             Request::RegionPreview { sheet, content, line_ids, links, old, new } => {
                 serde_json::to_value(view::region_examples(
                     &sheet,
@@ -370,6 +381,14 @@ mod tests {
         let region = json!({ "region": "westernEurope" });
         let text = ask(&mut worker(), "", json!({ "request": "paste", "text": "1,234.56 km" }), region);
         assert_eq!(text, "1.234,56 km");
+    }
+
+    #[test]
+    fn tax_settings_reach_the_financial_phrases() {
+        let view = ask(&mut worker(), "$100 + VAT", json!({}), json!({
+            "tax": { "preset": "", "name": "VAT", "ratePercent": 20 }
+        }));
+        assert_eq!(view["rows"][0]["text"], "$120.00");
     }
 
     #[test]

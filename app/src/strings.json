@@ -220,7 +220,15 @@
     "regionConfirmTitle": "Change number format?",
     "regionConfirmBody": "Changing the region can re-interpret the numbers in this sheet. Answers that change:",
     "regionApply": "Apply",
-    "regionCancel": "Cancel"
+    "regionCancel": "Cancel",
+    "taxGroup": "Tax",
+    "taxPreset": "Preset region",
+    "taxCustom": "Custom",
+    "taxPresetCap": "Seeds the tax name and rate once; edits afterwards are yours.",
+    "taxName": "Tax name",
+    "taxNameCap": "Accepted case-insensitively in tax phrases; defaults to Sales Tax.",
+    "taxRate": "Tax rate",
+    "taxRateCap": "Percent used by + VAT, VAT on, pre-tax and gross phrases. Leave empty to disable automatic tax."
   },
   "ru": {
     "newSheet": "Новый лист",
@@ -444,7 +452,15 @@
     "regionConfirmTitle": "Сменить формат чисел?",
     "regionConfirmBody": "Смена региона может переинтерпретировать числа в этом листе. Меняющиеся ответы:",
     "regionApply": "Применить",
-    "regionCancel": "Отмена"
+    "regionCancel": "Отмена",
+    "taxGroup": "Налог",
+    "taxPreset": "Регион пресета",
+    "taxCustom": "Вручную",
+    "taxPresetCap": "Один раз заполняет название и ставку; дальнейшие правки остаются вашими.",
+    "taxName": "Название налога",
+    "taxNameCap": "Принимается в налоговых фразах без учёта регистра; по умолчанию Sales Tax.",
+    "taxRate": "Ставка налога",
+    "taxRateCap": "Процент для фраз + VAT, VAT on, pre-tax и gross. Оставьте пустым, чтобы отключить автоматический налог."
   },
   "de": {
     "newSheet": "Neues Blatt",
@@ -667,7 +683,15 @@
     "regionConfirmTitle": "Zahlenformat ändern?",
     "regionConfirmBody": "Die Region kann die Zahlen in diesem Blatt neu deuten. Antworten, die sich ändern:",
     "regionApply": "Anwenden",
-    "regionCancel": "Abbrechen"
+    "regionCancel": "Abbrechen",
+    "taxGroup": "Steuern",
+    "taxPreset": "Vorlagenregion",
+    "taxCustom": "Benutzerdefiniert",
+    "taxPresetCap": "Setzt Name und Satz einmalig; spätere Änderungen bleiben Ihre.",
+    "taxName": "Steuername",
+    "taxNameCap": "Wird in Steuerphrasen ohne Beachtung der Groß-/Kleinschreibung akzeptiert; Standard Sales Tax.",
+    "taxRate": "Steuersatz",
+    "taxRateCap": "Prozent für + VAT, VAT on, pre-tax und gross. Leer lassen, um die automatische Steuer zu deaktivieren."
   },
   "fr": {
     "newSheet": "Nouvelle feuille",
@@ -890,7 +914,15 @@
     "regionConfirmTitle": "Changer le format des nombres ?",
     "regionConfirmBody": "Changer de région peut réinterpréter les nombres de cette feuille. Réponses modifiées :",
     "regionApply": "Appliquer",
-    "regionCancel": "Annuler"
+    "regionCancel": "Annuler",
+    "taxGroup": "Taxe",
+    "taxPreset": "Région prédéfinie",
+    "taxCustom": "Personnalisé",
+    "taxPresetCap": "Renseigne une fois le nom et le taux ; vos modifications restent les vôtres.",
+    "taxName": "Nom de la taxe",
+    "taxNameCap": "Accepté sans distinction de casse dans les phrases fiscales ; par défaut Sales Tax.",
+    "taxRate": "Taux de taxe",
+    "taxRateCap": "Pourcentage utilisé par + VAT, VAT on, pre-tax et gross. Laissez vide pour désactiver la taxe automatique."
   },
   "it": {
     "newSheet": "Nuovo foglio",
@@ -1113,7 +1145,15 @@
     "regionConfirmTitle": "Cambiare il formato numerico?",
     "regionConfirmBody": "La regione può ridefinire i numeri in questo foglio. Risultati che cambiano:",
     "regionApply": "Applica",
-    "regionCancel": "Annulla"
+    "regionCancel": "Annulla",
+    "taxGroup": "Imposta",
+    "taxPreset": "Regione predefinita",
+    "taxCustom": "Personalizzato",
+    "taxPresetCap": "Imposta una volta nome e aliquota; le modifiche successive restano tue.",
+    "taxName": "Nome imposta",
+    "taxNameCap": "Accettato senza distinzione di maiuscole nelle frasi fiscali; predefinito Sales Tax.",
+    "taxRate": "Aliquota",
+    "taxRateCap": "Percentuale usata da + VAT, VAT on, pre-tax e gross. Lascia vuoto per disattivare l’imposta automatica."
   },
   "zh": {
     "newSheet": "新建工作表",
@@ -1335,6 +1375,14 @@
     "regionConfirmTitle": "更改数字格式？",
     "regionConfirmBody": "更改地区可能重新解释本表中的数字。发生变化的结果：",
     "regionApply": "应用",
-    "regionCancel": "取消"
+    "regionCancel": "取消",
+    "taxGroup": "税费",
+    "taxPreset": "预设地区",
+    "taxCustom": "自定义",
+    "taxPresetCap": "选择时一次性填入名称和税率；之后的修改由你掌控。",
+    "taxName": "税种名称",
+    "taxNameCap": "在税务短语中不区分大小写；默认为 Sales Tax。",
+    "taxRate": "税率",
+    "taxRateCap": "用于 + VAT、VAT on、pre-tax 和 gross 等短语的百分比。留空即关闭自动计税。"
   }
 }

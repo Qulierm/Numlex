@@ -117,6 +117,14 @@ export interface Environment {
   total: { statistic: string; includeLinked: boolean; includeVariables: boolean };
   constants: { name: string; value: string }[];
   units: { name: string; definition: string }[];
+  tax: { preset: string; name: string; ratePercent: number | null };
+}
+
+export interface TaxPreset {
+  region: string;
+  name: string;
+  ratePercent: number | null;
+  note: string;
 }
 
 export interface RowPreview {
@@ -187,6 +195,7 @@ export const regionPreview = (preview: {
   new: Environment;
 }) => send<string[]>({ request: "regionPreview", ...preview });
 export const fonts = () => send<Family[]>({ request: "fonts" });
+export const taxPresets = () => send<TaxPreset[]>({ request: "taxPresets" });
 
 /** Opens an https address in the system browser. */
 export const openUrl = (url: string) =>

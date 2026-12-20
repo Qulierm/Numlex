@@ -14,7 +14,7 @@ answers, links between lines, settings and six languages.
 | Units, custom units, quantity algebra, conversion lines, currency symbols | ported |
 | Single lines: variables, mixed units, percentages, money, integers, conditions, arithmetic in words, calendar dates | ported |
 | Sheets: headings, comments, tags, inline totals, subtotals, grand totals, tag aggregates, linked answers | ported |
-| Finance: investments, loans, sales tax, income tax, inflation (engine) | ported; window and settings wiring pending |
+| Finance: investments, loans, sales tax, income tax, inflation | ported |
 | Time zones, clock times, timecodes, work calendar, weather, places, coordinates | not started |
 | Window, storage, exchange rates, six languages | works |
 | Settings: formatting while typing, paste, number formats, total, fonts and colors, constants, custom units | works |

@@ -3,6 +3,7 @@
 
 use numlex_core::constants::{self, ConstantRow, ConstantStatus};
 use numlex_core::dates::Date;
+use numlex_core::financial::{FinancialContext, TaxPreferences};
 use numlex_core::line::{self, Context};
 use numlex_core::mixed::UnitSystem;
 use numlex_core::names::Names;
@@ -44,6 +45,22 @@ pub struct Environment {
     pub constants: Vec<Constant>,
     #[serde(default)]
     pub units: Vec<CustomUnit>,
+    #[serde(default)]
+    pub tax: TaxOptions,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct TaxOptions {
+    pub preset: String,
+    pub name: String,
+    pub rate_percent: Option<f64>,
+}
+
+impl Default for TaxOptions {
+    fn default() -> Self {
+        TaxOptions { preset: String::new(), name: "Sales Tax".into(), rate_percent: None }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
@@ -183,6 +200,7 @@ pub struct Prepared<'a> {
     pub is_presented: bool,
     max_denominator: u32,
     pattern: Option<Pattern>,
+    financial: FinancialContext,
     constant_rows: Vec<ConstantStatus>,
     unit_rows: Vec<CustomUnitStatus>,
 }
@@ -201,7 +219,7 @@ impl Prepared<'_> {
             format: &self.format,
             units: &self.units,
             rates: self.rates,
-            financial: None,
+            financial: Some(&self.financial),
             today: self.today,
             random,
             local_units: self.local_units,
@@ -256,6 +274,11 @@ impl Environment {
             presentation,
             max_denominator,
             pattern,
+            financial: FinancialContext::app(TaxPreferences::new(
+                self.tax.preset.clone(),
+                self.tax.name.clone(),
+                self.tax.rate_percent,
+            )),
             constant_rows: Vec::new(),
             unit_rows: Vec::new(),
         };
