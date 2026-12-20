@@ -130,6 +130,7 @@ func sheetRefs(_ raw: String, ids: [UUID]) -> [AnswerReference] {
         let local = sheetLocalUnits(profile)
         let random = RandomEvaluationContext(sheetID: nil, draw: { min($0 + 2, $1) })
         let output: String
+        unportedLane = false
         if mode == "resolve" {
             let rawLines = content.components(separatedBy: "\n")
             var ids: [UUID] = []
@@ -151,6 +152,47 @@ func sheetRefs(_ raw: String, ids: [UUID]) -> [AnswerReference] {
                                      localUnits: local)
             output = rows.enumerated().map { "L\($0.offset) \(sheetLine($0.element))" }.joined(separator: "\n")
         }
+        if unportedLane && CommandLine.arguments.count < 4 { continue }
         print("\(line)\t\(sheetEnc(output))")
+    }
+}
+
+/// Colored ranges and shown answers of every line.
+@MainActor func recordView(_ file: String) {
+    let text = try! String(contentsOfFile: file, encoding: .utf8)
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = TimeZone(identifier: "UTC")!
+    calendar.locale = Locale(identifier: "en_US_POSIX")
+    let now = calendar.date(from: DateComponents(year: 2026, month: 3, day: 15, hour: 12))!
+    let units = UnitResolver.resolve(customRows, constants: [UserConstant(name: "price", expression: "10")]).context
+    for line in text.components(separatedBy: "\n") where !line.isEmpty {
+        let f = line.components(separatedBy: "\t")
+        let content = sheetDec(f[4])
+        let ctx = contexts.first { $0.0 == f[2] }!.1
+        let constants = sheetConstants(f[3])
+        let random = RandomEvaluationContext(sheetID: nil, draw: { min($0 + 2, $1) })
+        let count = content.components(separatedBy: "\n").count
+        let ids = (0..<count).map { sheetUUID($0, "A") }
+        let refs = sheetRefs(f[5], ids: ids)
+        unportedLane = false
+        let resolved = resolveSheet(content: content, lineIDs: ids, references: refs,
+                                    rates: rates, decimalPlaces: 2, now: now, calendar: calendar,
+                                    constants: constants, context: ctx, unitContext: units,
+                                    random: random, localUnits: nil)
+        let spans = SyntaxClassifier.spans(for: content, rates: rates, decimalPlaces: 2,
+                                           constants: constants, context: ctx, unitContext: units,
+                                           now: now, calendar: calendar)
+        if unportedLane { continue }
+        let total = SheetFooterStatistics.compute(resolved.lines, statistic: .sum)
+        let shown = resolved.lines.map { l -> String in
+            let s = AnswerDisplay.displayText(for: l.result, decimalPlaces: 4, context: ctx) ?? "-"
+            let c = AnswerDisplay.text(for: l.result, decimalPlaces: 4, context: ctx) ?? "-"
+            // The copy of a negative amount reads `$-5.00` in 5.0.1.
+            return "\(s) | \(c.range(of: "^\\D{1,4}-\\d", options: .regularExpression) == nil ? c : s)"
+        }
+        let rows = zip(shown, spans).map { s, spans in
+            s + " | " + spans.map { "\($0.role) \($0.range.location)+\($0.range.length)" }.joined(separator: ", ")
+        }
+        print("\(line)\t\(sheetEnc((rows + ["total \(total?.doubleValue.map { "\($0)" } ?? "-")"]).joined(separator: "\n")))")
     }
 }

@@ -99,8 +99,12 @@ impl Scanner<'_> {
             } else if compact_factor(c).is_some() {
                 // `5k` is for the money and number lanes.
                 return None;
-            } else if !is_number(c) && !is_group(c) {
-                break;
+            } else if !is_number(c) {
+                // The space in `5 km` is no separator, the one in `1 234 km` is.
+                let next = i + c.len_utf8();
+                if !is_group(c) || !self.at(next).is_some_and(is_number) {
+                    break;
+                }
             }
             i += c.len_utf8();
         }

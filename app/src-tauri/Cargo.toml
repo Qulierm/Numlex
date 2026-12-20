@@ -1,0 +1,15 @@
+[package]
+name = "numlex-desktop"
+description = "The Numlex window"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+numlex-shell = { path = "../../crates/numlex-shell" }
+serde_json = "1"
+tauri = { version = "2", features = [] }

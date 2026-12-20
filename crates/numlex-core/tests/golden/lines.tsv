@@ -170,7 +170,7 @@ names	east	net pay - 12.5%	money 2625.0 USD
 uk	legacy	15  percent  of  15  percent	0.0225 - plain
 names	east	5k to weeks	5000.0 - plain
 uk	legacy	cube root of 2apple	1.25992104989487 - plain
-names	east	100 N + 20 %	120.0 - plain
+names	east	100 N + 20 %	120.0 N plain
 names	west	цена=$1,200 × 1e3 people	money 1200.0 USD ; цена = money 1200.0 USD
 empty	east	max 2x and 5%	2.0 - plain
 names	legacy	$5 × 3 people	money 15.0 USD
@@ -330,7 +330,7 @@ us	legacy	15 percent - 12.5%	0.025 - percent
 names	west	$5 per hour * 12 h	money 60.0 USD
 us	legacy	a b=2 px at 2 ppi in crate	error Invalid assignment
 metric	legacy	total mod not 12.5%	0.125 - plain
-empty	east	sum of 1 234 g and RENT	1234.0 - plain
+empty	east	sum of 1 234 g and RENT	error Invalid expression
 names	legacy	1min+dinner 1e3 & 5% times (7.5 / ratio mod 0.1 ml > ($3k divided by (£2.50 times 5m 3s or flag & 2M & is open)))	error Invalid expression
 uk	legacy	of=2M times 12 ÷ was 2h30m × then $5 != 100m^2	error Invalid expression
 us	legacy	the largest of dist, 1	1.0 - plain
@@ -363,7 +363,7 @@ names	east	rent = what is 1 nautical miles plus 1 234min?	error Invalid expressi
 empty	west	1,234.5 kg at €30 per lb	error Invalid expression
 names	legacy	 a b=0/Price 	a b: 0.0 plain ; a b = 0.0 plain
 uk	legacy	2M plus unknown	2000000.0 - plain
-empty	east	natural log of 12 crate	12.0 - plain
+empty	east	natural log of 12 crate	error Invalid expression
 metric	legacy	max $3k and ratio	error Invalid expression
 uk	legacy	max $3k and ratio	error Invalid expression
 names	east	new name of it=avg of 12.5%, -10%	new name of it: 0.0125 plain ; new name of it = 0.0125 plain
@@ -540,7 +540,7 @@ uk	legacy	100 W as % of 15 percent	error Invalid expression
 empty	west	average of 5 usd, 3 and 1	money 3.15 USD
 names	west	flag =  1e3 percent of 1h	10.0 h duration ; flag = 10.0 h duration
 uk	legacy	flag =  1e3 percent of 1h	10.0 h duration ; flag = 10.0 h duration
-names	east	 100 at + 1 per 	101.0 - plain
+names	east	 100 at + 1 per 	error Invalid expression
 names	legacy	a b=1,234.5 m^2	1523990.25 m² plain ; a b = 1523990.25 m² standard
 us	legacy	of = -0 MB	-0.0 MB plain ; of = -0.0 MB standard
 uk	legacy	-4 times 5k	-20000.0 - plain
@@ -551,7 +551,7 @@ metric	legacy	2h30m  ×  12	30.0 h duration
 empty	west	1/3 C TO THE POWER OF 2	0.111111111111111 - plain
 names	east	1/3 C TO THE POWER OF 2	0.111111111111111 - plain
 empty	legacy	my total =  3 weeks 2 days is what % of 1 day 2 h	error Invalid expression
-names	east	difference between 100 and 0 MB	100.0 - plain
+names	east	difference between 100 and 0 MB	-100.0 MB plain
 us	legacy	flag =  90 min	90.0 min plain ; flag = 90.0 min standard
 names	legacy	20 % is what percentage on rate	1.0 - percent
 names	east	20 % is what percentage on rate	1.0 - percent
@@ -595,7 +595,7 @@ empty	west	0b101 & 3	int 1 2
 names	legacy	 1e3 Pa + 12.5% 	1125.0 Pa plain
 names	west	3 thousand g of brown sugar in cups	error Unknown units
 us	legacy	5% off £2.50	money 2.375 GBP
-names	east	-1 234 MB	-1234.0 - plain
+names	east	-1 234 MB	-1234.0 MB plain
 names	west	9.0 min == 5k big one mod $-4 / 5 usd times 1,234.5 lb	error Invalid expression
 names	legacy	round 1,234.5 to 2 decimal places	1234.5 - plain
 empty	west	1h30 times the sum of 5m 3s and 0	error Invalid expression
@@ -657,7 +657,7 @@ metric	legacy	3 to 5% is what %	-0.9833333333333334 - percent
 metric	legacy	half 1h	1.0 - plain
 uk	legacy	half 1h	1.0 - plain
 metric	legacy	a third of rate	nil
-names	east	2big one + 2 inches in mm	4.0 - plain
+names	east	2big one + 2 inches in mm	error Invalid expression
 empty	legacy	10 s 5 ms is what percent off 1,234.5 L	error Invalid expression
 empty	legacy	x = 5k == 5%	false ; x = false
 empty	east	x = 5k == 5%	false ; x = false
@@ -842,7 +842,7 @@ empty	west	2x - 0%	2.0 - multiplier
 names	west	divide 1e3apple by 1 234	error Invalid expression
 empty	east	2x is what percentage on 1e3	-0.998 - percent
 names	west	250% OFF	2.5 - plain
-empty	east	2h30m / 1/3 kg	error Invalid expression
+empty	east	2h30m / 1/3 kg	0.833333333333333 h/kg plain
 metric	legacy	lunch was 12 rub + 12.5% tip	money 13.5 RUB
 empty	west	a third of 1,234.5cups	411.5 - plain
 names	legacy	цена = 1 h 30 min xor 1/3 minus or 1 234	error Invalid expression
@@ -1202,14 +1202,14 @@ empty	legacy	TAX=2 plus third part times 0	TAX: 0.0 plain ; TAX = 0.0 plain
 names	west	2M as fraction	2000000.0 - plain
 names	east	2x to the power of 2	4.0 - plain
 empty	east	mean ratio and off	nil
-empty	east	0 L	0.0 - plain
+empty	east	0 L	0.0 L plain
 empty	west	flag = 2 to binary	flag: int 2 2 ; flag = int 2 2
 uk	legacy	90 min	90.0 min plain
 names	legacy	log base 2 of 20 %	0.0432192809488736 - percent
-empty	east	+1 234 inches	1234.0 - plain
+empty	east	+1 234 inches	error Invalid expression
 empty	legacy	flag =  0 GB + 20 %	0.0 GB plain ; flag = 0.0 GB standard
 empty	east	3rd root of ratio	3.0 - plain
-empty	east	12 cups + 3 s in weeks	error Unknown units
+empty	east	12 cups + 3 s in weeks	error Invalid expression
 metric	legacy	$.5/h × 2 hours	money 1.0 USD
 us	legacy	1.234,5 to Sprint	1.2345 - plain
 us	legacy	price =  0xFF > 1 day 2 h per (2 cm + 0% + 2hr)	error Invalid expression
@@ -1220,7 +1220,7 @@ us	legacy	5% as a percentage	0.05 - plain
 names	legacy	new name of it=add 0xFF to 1h30	error Invalid expression
 metric	legacy	цена=today + 2M days	цена: 2000000.0 plain ; цена = 2000000.0 plain
 names	west	 Unit  Price is 5% off what 	error Invalid expression
-empty	east	x = ratio of 40 EUR + 1h	x: 41.0 plain ; x = 41.0 plain
+empty	east	x = ratio of 40 EUR + 1h	error Invalid expression
 names	east	(0.1px)	0.1 - plain
 metric	legacy	(0.1px)	0.1 - plain
 empty	east	mean 0.1 and -10%	0.0 - plain
@@ -1238,7 +1238,7 @@ uk	legacy	 250% multiplied by 0 kg, rounded 	0.0 - plain
 names	legacy	(3 px)	3.0 - plain
 names	west	(3 px)	3.0 - plain
 empty	west	2x of 5%	0.1 - plain
-names	east	20 % / 1 CRATE %	20.0 - plain
+names	east	20 % / 1 CRATE %	error Invalid expression
 names	east	1  234crate  in  hex	error Invalid expression
 empty	east	5k × 12.5%	625.0 - plain
 empty	west	1.234,5/1cup	1234.5 - plain
@@ -1364,7 +1364,7 @@ empty	east	my total = cube root of 3 thousand	error Invalid assignment
 empty	legacy	100 × 5%	5.0 - plain
 empty	west	1H + 2HR	3.0 - plain
 us	legacy	my total = 0xFF + 12	my total: int 267 16 ; my total = int 267 16
-names	east	3 km	3.0 - plain
+names	east	3 km	3.0 km plain
 names	east	0xFF kg at $1,200 per lb	error Invalid expression
 empty	east	цена =  half 100	цена: 100.0 plain ; цена = 100.0 plain
 names	west	цена =  half 100	цена: 100.0 plain ; цена = 100.0 plain
@@ -1495,7 +1495,7 @@ names	legacy	 add rate to -4 kWh 	-3.9 kWh plain
 us	legacy	 add rate to -4 kWh 	-4.0 - plain
 empty	west	a third of 2	0.666666666666667 - plain
 metric	legacy	round unit price to 2 decimal places	2.0 - plain
-names	east	a b=1/3 s 1 lb	error Invalid assignment
+names	east	a b=1/3 s 1 lb	error Invalid expression
 empty	legacy	1e3 kg at CHF 5 per lb	money 11023.113109243879 CHF
 empty	east	1e3 kg at CHF 5 per lb	money 11023.113109243879 CHF
 us	legacy	5% off 0	0.0 - plain
@@ -1631,7 +1631,7 @@ us	legacy	 smallest of -4 and Price squared 	-4.0 - plain
 names	legacy	avg of 20 %, 0%	0.1 - percent
 names	west	avg of 20 %, 0%	0.1 - plain
 empty	legacy	price = half 1.234,5	price: 1.2345 plain ; price = 1.2345 plain
-names	east	of =  -4 crate as % of 100 ₽	error Unexpected character '₽'
+names	east	of =  -4 crate as % of 100 ₽	error Invalid expression
 names	east	€30  per  hour  *  0xFF  h	error Invalid expression
 empty	legacy	if 2hr is 15 percent, what is flag	error Invalid expression
 empty	legacy	avg of 0%, -10%	-0.05 - plain
@@ -1734,7 +1734,7 @@ empty	legacy	flag = a third of 1h	0.3333333333 h duration ; flag = 0.33333333333
 names	legacy	flag = a third of 1h	error Invalid expression
 names	west	(12.5% of 1 h 30 min) + 12	13.875 h duration
 uk	legacy	(12.5% of 1 h 30 min) + 12	12.1875 h duration
-names	east	12 min as %	error Invalid expression
+names	east	12 min as %	0.12 - plain
 names	east	15 percent × RENT	money 180.0 USD
 names	west	third part+not 2Mkm % 1h30 <= $3k times ($3k + then 0.1 divided by then 0 crate != the 1 h 30 min)	error Unexpected character '$'
 empty	legacy	calculate half of 20 %	0.1 - percent
@@ -1746,7 +1746,7 @@ names	west	multiply -10% by 5 usd	money -0.5 USD
 us	legacy	multiply -10% by 5 usd	money -0.5 USD
 us	legacy	-10% as a percent of 7.5	-0.013333333333333334 - percent
 empty	east	7.5 × rate	error Invalid expression
-names	east	1 apples + 100 the	101.0 - plain
+names	east	1 apples + 100 the	error Invalid expression
 metric	legacy	€30 or 15 percent divided by dinner 5k of (1 234 * (5% + $-4)) ÷ 2h30m	error Invalid expression
 names	west	5k | off	int 5007 10
 us	legacy	max 0 and 12.5%	0.125 - plain
@@ -2112,7 +2112,7 @@ names	west	0xFFmm > 2hr and 0 ml < 90 min	error Invalid expression
 names	west	1 is 15 percent of what	6.666666666666667 - plain
 empty	legacy	0% is 5% on what	0.0 - plain
 uk	legacy	0% is 5% on what	0.0 - plain
-empty	east	100 ml	100.0 - plain
+empty	east	100 ml	100.0 ml plain
 empty	west	1,234.5 s of 1/3 per mask && (1.234,5 hours << $-4 == (0 mm && 2x minus (12.5%-3 weeks 2 days * pi 2x) - 1/3 nautical miles))*2M	error Invalid expression
 empty	west	0% is 250%, what is 5%	0.0 - percent
 metric	legacy	1 of not rate	1.0 - plain
@@ -2251,7 +2251,7 @@ metric	legacy	the largest of 90 min, rate	90.0 - plain
 empty	west	a third of 0.1	0.0333333333333333 - plain
 metric	legacy	a third of 0.1	0.0333333333333333 - plain
 us	legacy	a third of 0.1	0.0333333333333333 - plain
-names	east	calculate half of 2 lb	1.0 - plain
+names	east	calculate half of 2 lb	1.0 lb plain
 us	legacy	0.1 kg as fraction	0.1 - plain
 empty	west	$-4 × 5%	error Invalid expression
 empty	west	5% of 12.5% + 1 day 2 h	1.1458333333 day duration
@@ -2286,7 +2286,7 @@ metric	legacy	100.	100.0 - plain
 empty	east	7.L to crate	7.0 - plain
 metric	legacy	rate is ratio off what	error Invalid expression
 empty	legacy	TAX =  $3k + people $5	money 3005.0 USD ; TAX = money 3005.0 USD
-empty	east	2X DIVIDED BY 100 LB	0.02 - plain
+empty	east	2X DIVIDED BY 100 LB	error Invalid expression
 names	legacy	2X DIVIDED BY 100 LB	error Invalid expression
 us	legacy	rate^100 inches minus 1/3 minus for third part	error Invalid expression
 us	legacy	new name of it =  40 EUR / people 0.1MB	error Invalid assignment
@@ -2384,7 +2384,7 @@ names	legacy	price = 90 min in min	price: 90.0 plain ; price = 90.0 plain
 us	legacy	price = 90 min in min	price: 90.0 plain ; price = 90.0 plain
 empty	legacy	-4	-4.0 - plain
 empty	west	-4	-4.0 - plain
-names	east	-12 m	-12000000.0 - plain
+names	east	-12 m	-12.0 m plain
 names	east	standard deviation of 3 thousand, 2M km/h	error Invalid expression
 names	legacy	5% in cups	0.05 - plain
 empty	east	smallest of ratio and CHF 5 squared	25.0 - plain
@@ -2489,7 +2489,7 @@ empty	west	zero is what percent off CHF 5	5.0 - plain
 names	west	standard deviation of 0%, 5%	0.0353553390593274 - plain
 names	legacy	1MB of 5k	error Invalid expression
 metric	legacy	sine of 12 rub	error Invalid expression
-names	east	100 GB ÷ 250%	40.0 - plain
+names	east	100 GB ÷ 250%	40.0 GB plain
 empty	west	lunch was €30 + 250% tip	money 105.0 EUR
 uk	legacy	rent=sum of 12.5% and 20 %	rent: 0.325 percent ; rent = 0.325 percent
 names	east	thirdpart and RENT / $5	error Unexpected character '$'
@@ -2532,7 +2532,7 @@ names	east	cube root of off	1.91293118277239 - plain
 uk	legacy	2 | (12 or 1 MB)	error Invalid expression
 names	east	subtract 3 from 3	0.0 - plain
 metric	legacy	count of 12.5%, 100	2.0 - plain
-empty	east	x =  0 kg of of in L	x: 0.0 plain ; x = 0.0 plain
+empty	east	x =  0 kg of of in L	error Invalid expression
 names	east	off rounded to the nearest ten	10.0 - plain
 empty	legacy	1,234.5 Sprint × 3 Sprint	3703.5 Sprint² plain
 names	west	 rate / 3 weeks 2 days 	0.0304347826086957 1/week plain
@@ -2723,7 +2723,7 @@ empty	legacy	price=5m 3s of 15 percent of of flag mod not rent | off	error Inval
 names	east	40 EUR × 3 people	money 120.0 EUR
 empty	east	цена =  12 rounded to the nearest ten	цена: 10.0 plain ; цена = 10.0 plain
 uk	legacy	2 crte - 0%	2.0 - plain
-empty	east	rent=1 W + -10%	rent: 0.9 plain ; rent = 0.9 plain
+empty	east	rent=1 W + -10%	0.9 W plain ; rent = 0.9 W standard
 names	east	of = sum of 12.5% and 0%	of: 0.125 percent ; of = 0.125 percent
 empty	east	SUBTRACT 3 MIN FROM 3GB	0.0 - plain
 empty	west	0.1 C MINUS HALF OF A	0.1 - plain
@@ -2787,10 +2787,10 @@ empty	west	sum of 20 % and -10%	0.1 - plain
 names	east	1e3 as a percent of -10%	error Invalid expression
 us	legacy	1e3 as a percent of -10%	-10000.0 - percent
 names	west	=2 or per 1/3 of 1.234,5 ml times then 2h30m	error Invalid assignment
-empty	east	1 234 MB + 0%	1234.0 - plain
+empty	east	1 234 MB + 0%	1234.0 MB plain
 names	west	flag=ratio > (1 h 30 min != 100 ₽)/(1,234.5 × 1.234,5) and 5m 3s	error Invalid expression
 names	legacy	1 N^2	1.0 N² plain
-names	east	1 N^2	1.0 - plain
+names	east	1 N^2	1.0 N² plain
 names	legacy	1,234.5 - 12.5%	1080.1875 - plain
 names	legacy	1 h 30 min as a percent of 12 rub	error Invalid expression
 metric	legacy	2M - 12 rub	money 1999988.0 RUB
@@ -2833,7 +2833,7 @@ names	legacy	100 ₽ per 12*lunch 1e3-€30 minus 5m 3s	error Invalid expression
 uk	legacy	100 ₽ per 12*lunch 1e3-€30 minus 5m 3s	error Invalid expression
 names	west	0 + 3	3.0 - plain
 uk	legacy	0 + 3	3.0 - plain
-empty	east	1/3 cup in lb	0.333333333333333 - plain
+empty	east	1/3 cup in lb	error Invalid expression
 uk	legacy	15 percent - 20 %	-0.05 - percent
 names	west	new name of it = CHF 5 as %	error Invalid assignment
 uk	legacy	rent =  if zero is 5%, what is 12.5%	error Invalid expression
@@ -2878,7 +2878,7 @@ names	east	1 was + 0.1 at	1.1 - plain
 metric	legacy	smallest of 40 EUR and 5m 3s square	error Invalid expression
 empty	legacy	1h30 != 3 thousand per 3 thousand	error Invalid expression
 metric	legacy	1 234/pi TAX	error Invalid expression
-empty	east	2 g + 15 percent	2.3 - plain
+empty	east	2 g + 15 percent	2.3 g plain
 us	legacy	1 234 MB + 1,234.5h in lb	error Invalid expression
 empty	west	1 234 as fraction	error Invalid expression
 names	west	2 kg at €30 per lb	money 132.27735731092653 EUR
@@ -2887,7 +2887,7 @@ names	west	$.5 is what % of 7.5	error Invalid expression
 names	east	sine of 0xFF lb	error Invalid expression
 names	east	price=ratio / $5 %	money 30.0 USD ; price = money 30.0 USD
 names	west	if flag then 3 weeks 2 days	error Invalid expression
-empty	east	double 1/3 Pa	0.666666666666667 - plain
+empty	east	double 1/3 Pa	0.666666666666667 1/Pa plain
 names	legacy	double 1/3 Pa	0.666666666666667 1/Pa plain
 empty	west	12 crate/kWh * 1.234,5 GB	14814.0 (1/kWh)·GB plain
 metric	legacy	two thirds of 250%	1.66666666666667 - plain
@@ -2921,7 +2921,7 @@ names	east	2^ratio	2.82842712474619 - plain
 empty	west	0.1^€30	money 1e-30 EUR
 names	legacy	0.1+$.5 * 3 thousand	error Invalid expression
 empty	west	0.1 / 1-not 100 & or 2 MB^rate	error Invalid expression
-empty	east	of = 2 crate is what % of	of: 0.02 plain ; of = 0.02 plain
+empty	east	of = 2 crate is what % of	error Invalid expression
 names	legacy	off or pm 2hr + dinner 12.5% xor $3k plus $1,200	error Invalid expression
 names	west	2x+1.234,5	1236.5 - plain
 metric	legacy	price  =    90  min  times  the  sum  of  10  s  5  ms  and  1.234,5	error Unexpected token 'identifier("min")'
@@ -2992,7 +2992,7 @@ uk	legacy	ROUND 2M TO NEAREST HUNDRED	2000000.0 - plain
 empty	west	TAX =  calculate half of 1.234,5	TAX: 617.25 plain ; TAX = 617.25 plain
 empty	west	ratio or or dist-5k h > pm 1 234 Pa divided by each $5	error Invalid expression
 empty	legacy	price =  (0xFF h)	price: 0.0 plain ; price = 0.0 plain
-empty	east	total + 1 apple	1.0 - plain
+empty	east	total + 1 apple	error Invalid expression
 names	legacy	2x > 10 s 5 ms*250% times rate	error Invalid expression
 empty	legacy	average of 3 MB, 12.5% and 2	1.79166666666667 MB plain
 uk	legacy	average of 3 MB, 12.5% and 2	1.79166666666667 MB plain
@@ -3005,7 +3005,7 @@ names	west	price =  3 / 1 day 2 h	2.76923076923077 1/day plain ; price = 2.76923
 names	east	divide CHF 5 by 5%	100.0 - plain
 metric	legacy	2 minus half of 3	0.5 - plain
 empty	east	x=round 40 EUR to 2 decimal places	error Missing comma between function arguments
-empty	east	100 minutes as %	error Invalid expression
+empty	east	100 minutes as %	1.0 - plain
 empty	west	2 minus half of 20 %	1.8 - plain
 names	east	ratio off 15 percent	error Invalid expression
 us	legacy	ratio off 15 percent	15.0 - plain
@@ -3013,7 +3013,7 @@ empty	legacy	TAX = avg of -10%, 12.5%	TAX: 0.0125 plain ; TAX = 0.0125 plain
 metric	legacy	-10% == (15 percent/12 rub / 3 thousand + 3 km * 15 percent)	error Invalid expression
 uk	legacy	a b = -10% is what percent off 0.1	a b: 2.0 percent ; a b = 2.0 percent
 us	legacy	$.5 divided by 0.1	money 5.0 USD
-names	east	multiply 2 inches by 12	24.0 - plain
+names	east	multiply 2 inches by 12	24.0 in plain
 empty	east	7.5 / 1	7.5 - plain
 metric	legacy	5k s cubed	5000.0 - plain
 empty	legacy	avg o 20 %, 12.5%	error Invalid expression
@@ -3031,7 +3031,7 @@ uk	legacy	€30 & 12.5% % (1 234 × EUROS XOR CHF 5 OR APPLES 100 ₽ / TIP 0) P
 empty	legacy	40 EUR / 3 %	money 1333.33333333333 EUR
 names	west	the square of $1,200 minus net pay	money -2998.56 USD
 us	legacy	5k × 5%	250.0 - plain
-empty	east	цена=twice 1 234 g plus ratio	цена: 2468.0 plain ; цена = 2468.0 plain
+empty	east	цена=twice 1 234 g plus ratio	цена: 1234.0 plain ; цена = 1234.0 plain
 names	legacy	new name of it=divide 100 ₽ by RENT	error Invalid expression
 names	west	1 day 2 h minus half of 1.5h 10 min	error Invalid expression
 uk	legacy	TAX =  0% to ft	TAX: 0.0 plain ; TAX = 0.0 plain
@@ -3091,7 +3091,7 @@ empty	east	price =  3 weeks 2 days + 1 day 2 h	3.4404761905 week duration ; pric
 names	east	price =  3 weeks 2 days + 1 day 2 h	3.4404761905 week duration ; price = 3.4404761904761907 week duration
 us	legacy	0 mod net pay % rate	0.0 - plain
 names	east	x = the square of euros minus ratio	money 2498.5 EUR ; x = money 2498.5 EUR
-empty	east	1 GB - 20 %	0.8 - plain
+empty	east	1 GB - 20 %	0.8 GB plain
 names	east	1 of (1 234 - 0.1 Pa != 1e3 cup-5 usd % RENT) <= 1e3 ÷ was 2 hours	error Invalid expression
 names	west	pm 90 min or	90.0 - plain
 names	west	0.1 kg at €30 per lb	money 6.613867865546327 EUR
@@ -3190,7 +3190,7 @@ empty	west	 multiply 0.1 by 1e3 	100.0 - plain
 empty	east	12 RUB TO USD	0.133333333333333 USD plain
 empty	west	12^£2.50	money 498.830632579837 GBP
 empty	east	half 1e3lb	1.0 - plain
-names	east	3 Sprint	3.0 - plain
+names	east	3 Sprint	3.0 Sprint plain
 names	legacy	12 kWh/m² * 1.234,5 kg/m³	14.814 (kWh/m²)·(kg/m³) plain
 names	west	12 kWh/m² * 1.234,5 kg/m³	14814.0 (kWh/m²)·(kg/m³) plain
 empty	east	calculate half of 2h30m	1.25 h duration
@@ -3257,7 +3257,7 @@ empty	east	a third of $3k	money 1000.0 USD
 names	legacy	0% of 1.234,5 ml	0.0 ml plain
 us	legacy	0% of 1.234,5 ml	0.0 ml plain
 names	east	multiply 12 by цена	1188.0 - plain
-empty	east	half of 12 kWh	6.0 - plain
+empty	east	half of 12 kWh	6.0 kWh plain
 empty	west	rate+ 1.234,5	1234.5 - plain
 us	legacy	rate+ 1.234,5	1.2345 - plain
 names	west	2x =  max unit price and 3weeks 2 days	error Invalid expression
@@ -3315,7 +3315,7 @@ metric	legacy	new name of it =  2x off 3	new name of it: -3.0 plain ; new name o
 empty	west	a third of -4 cups	-1.33333333333333 cup plain
 us	legacy	7.5 h - 250%	-11.25 h duration
 empty	east	RENT as multiplier of $3k	error Invalid expression
-names	east	1/3 cup as big one	0.333333333333333 - plain
+names	east	1/3 cup as big one	error Invalid expression
 names	east	0% on 250%	2.5 - plain
 empty	west	1.5h 10 min + 2hr	17.1666666667 h duration
 names	legacy	0+3 thousand minus -4 / 0+5m 3s	error Invalid expression
@@ -3707,7 +3707,7 @@ metric	legacy	my total=(0% of 2) + 90 min	90.0 min duration ; my total = 90.0 mi
 names	east	3 weeks 2 days / 5kweeks	error Invalid expression
 uk	legacy	CHF 5 divided by 7.5	0.666666666666667 - plain
 names	west	12.5% of rate	0.0125 - plain
-names	east	90 MIN	90.0 - plain
+names	east	90 MIN	90.0 min plain
 metric	legacy	90 MIN	90.0 min plain
 names	legacy	PRICE = SUM OF PRICE AND 10 S 5 MS	20.005 s duration ; PRICE = 20.005000000000003 s duration
 metric	legacy	2hr  ×  1	2.0 h duration
@@ -3724,7 +3724,7 @@ us	legacy	12 times 10 s 5 ms+(0.1 × 0)	120.06 s duration
 empty	east	flag*3 weeks 2 days - (5% | 1 day 2 h != 12 divided by not 12.5%) != 1 g / rent	error Invalid expression
 names	west	ratio of 0 min	0.0 min duration
 empty	west	A B =  TAX XOR (-4 × RENT > (15 PERCENT TIMES FOR NET PAY MOD 0.1 H+90 MIN) + WAS 12 × -4BIG ONE) * PM 1.234,5 + ZERO	error Invalid expression
-empty	east	0 Sprint	0.0 - plain
+empty	east	0 Sprint	0.0 Sprint plain
 metric	legacy	1 day 2 h * 20 %	0.2166666667 day duration
 empty	west	-4 is 20 % of what	-20.0 - plain
 empty	east	12.5% / 2M	6.25e-08 - plain
@@ -3790,7 +3790,7 @@ metric	legacy	my speed ÷ -10%	error Invalid expression
 empty	west	-10% to 20 % as %	-3.0000000000000004 - percent
 empty	east	-10% to 20 % as %	-3.0000000000000004 - percent
 us	legacy	-10% to 20 % as %	-3.0000000000000004 - percent
-names	east	-4 cup	-4.0 - plain
+names	east	-4 cup	-4.0 cup plain
 us	legacy	3 weeks 2 days plus 3 thousand × (-4 W > tip 0 of and 3 plus 20 % != and ratio)	error Invalid expression
 uk	legacy	TAX = -10% cubed	TAX: -0.001 plain ; TAX = -0.001 plain
 empty	legacy	1 h 30 min - 1 h 30 min	0.0 h duration
@@ -3963,7 +3963,7 @@ empty	legacy	1 day 2 h times 5 usd+1h30 << 0.1	error Invalid expression
 empty	east	-10% is 5% on what	-0.09523809523809523 - plain
 metric	legacy	-10% is 5% on what	-0.09523809523809523 - plain
 names	west	new name of it =  3 weeks 2 days × -10%	-0.3285714286 week duration ; new name of it = -0.32857142857142857 week duration
-names	east	new  name  of  it  =    1  day  2  h  +  1  day  2  h	2.1666666667 day duration ; new name of it = 2.1666666666666665 day duration
+names	east	new  name  of  it  =    1  day  2  h  +  1  day  2  h	error Invalid assignment
 names	east	of =  2hr in min	120.0 min plain ; of = 120.0 min standard
 empty	legacy	$.5/h × 3 hours	money 1.5 USD
 uk	legacy	1,234.5 is 12.5% off what	1410.857142857143 - plain
@@ -4047,7 +4047,7 @@ us	legacy	x = 90 min as fraction	x: 90.0 plain ; x = 90.0 plain
 names	east	1 234 - (a minus 15 percent minus 100 ₽)	error Invalid expression
 names	east	time as x of dist	error Invalid expression
 metric	legacy	rate of 5k	5000.0 - plain
-empty	east	price minus hxalf of 3 Sprint	3.0 - plain
+empty	east	price minus hxalf of 3 Sprint	error Invalid expression
 names	legacy	average of 1, 5 usd and rate	money 2.03333333333333 USD
 empty	west	2x is what percent off 12	0.8333333333333334 - percent
 empty	west	(3 apple + 2M m) / 5k	400.0006 - plain
@@ -4132,7 +4132,7 @@ names	legacy	-10% is rate on what	-0.09090909090909091 - plain
 uk	legacy	the largest of 7.5 minutes, rate	7.5 - plain
 empty	west	random number between 100 and 1e3	102.0 - plain
 names	east	random number between 100 and 1e3	102.0 - plain
-empty	east	calculate half of -4 W	-2.0 - plain
+empty	east	calculate half of -4 W	-2.0 W plain
 metric	legacy	2M GB plus each 2hr divided by 20 %	error Invalid expression
 empty	east	0xFF Sprint + my speed | dist > sqrt -10%	error Invalid expression
 names	legacy	0 minus 0xFF mod dinner 100MB*(a plus 1 == 1 day 2 h*time <= or 1,234.5N)	error Invalid expression
@@ -4273,7 +4273,7 @@ metric	legacy	price  =  not  1e3  >  0	false ; price = false
 empty	legacy	net pay minus half of 5%	-0.025 - plain
 empty	east	5 usd per 1e3+off or (3 weeks 2 days ÷ 3 * (3 cup minus 10 s 5 ms × (0 and the total per $.5 * 1h30 << 5k) of 2x) - 0.1minutes << 12.5%) / or 1/3	error Invalid expression
 empty	legacy	3 dys ago	3.0 - plain
-empty	east	rent =  12 kg of people in L	rent: 12.0 plain ; rent = 12.0 plain
+empty	east	rent =  12 kg of people in L	error Invalid expression
 empty	east	-1/3 apple	-0.333333333333333 - plain
 metric	legacy	-1/3 apple	-0.333333333333333 - plain
 names	west	 7.5 is ratio of what 	5.0 - plain
@@ -4283,7 +4283,7 @@ empty	east	250%-or 2M minus -4 times 7.5	-1999967.5 - plain
 metric	legacy	-10% and (2M minus 1/3 L | 7.5/2 per 2)	error Invalid expression
 names	east	mean 2 and 1e3	501.0 - plain
 empty	east	5% plus 0.1	0.15 - percent
-empty	east	-4 inches as % of	-0.04 - plain
+empty	east	-4 inches as % of	error Invalid expression
 empty	east	3 per 0%	error Invalid expression
 names	legacy	5k <= (7.5 cups <= 40 EUR & 7.5 or (CHF 5 % (15 percent-(12 m/s times tip 12 % 1/3 mod 2M) minus 2hr)) of 1 h 30 min) % 12 rub	error Invalid expression
 names	east	 =  €30 × 1 234 people	error Invalid assignment
@@ -4428,7 +4428,7 @@ empty	west	 = 7.5 m^2 per $.5 / (euros × 1/3) | 2x	error Invalid assignment
 names	west	TAX ÷ (90 min * 250%)-€30 == net pay	error Unexpected character '€'
 uk	legacy	1 kg at €30 per lb	money 66.13867865546327 EUR
 names	legacy	two thirds of 2 km/h	1.33333333333333 km/h plain
-empty	east	2 s + 2x	4.0 - plain
+empty	east	2 s + 2x	error Invalid expression
 names	east	multiply 12.5% by 2M	250000.0 - plain
 us	legacy	 1 h 30 min << 7.5 	error Invalid expression
 names	legacy	log base 2 of 1.234,5 inches	error Invalid expression
@@ -4487,7 +4487,7 @@ empty	east	flag=15 percent to 0% as %	flag: -1.0 percent ; flag = -1.0 percent
 us	legacy	flag=15 percent to 0% as %	flag: -1.0 percent ; flag = -1.0 percent
 uk	legacy	half of 5k	2500.0 - plain
 names	legacy	$3k << ratio × 3 weeks xor apples 0.1	error Invalid expression
-names	east	+-4 cm	-4.0 - plain
+names	east	+-4 cm	error Invalid expression
 names	legacy	avg of ratio, 20 %	0.85 - plain
 names	west	avg of ratio, 20 %	0.85 - plain
 empty	west	1/3 GB + -1%	0.323333333333333 - plain
@@ -4560,7 +4560,7 @@ empty	east	100 lb^2hr^(12.5% ÷ (1e3 % 1.5h 10 min))	error Invalid expression
 empty	west	mean 5% and unit price	0.05 - plain
 empty	east	mean 5% and unit price	0.05 - plain
 uk	legacy	mean 5% and unit price	0.05 - plain
-names	east	-3 cm	-3.0 - plain
+names	east	-3 cm	-3.0 cm plain
 empty	west	2 + 1,234.5 km	3.2345 km plain
 names	east	square root of 5m 3s	error Invalid expression
 names	east	sum  of  ratio  and  12.5%	1.625 - plain
@@ -4609,7 +4609,7 @@ names	east	flag =  2hr cubed	8.0 h³ plain ; flag = 8.0 h³ standard
 uk	legacy	ratio off 0xFF N	error Invalid expression
 metric	legacy	rent = 7.5 as a fraction	rent: 7.5 fraction 15/2 ; rent = 7.5 fraction 15/2
 empty	legacy	90 min unless flag	90.0 - plain
-empty	east	1 234 kg	1234.0 - plain
+empty	east	1 234 kg	1234.0 kg plain
 us	legacy	rent = 2 multiplied by 1,234.5, rounded	rent: 2469.0 plain ; rent = 2469.0 plain
 empty	east	log base 2 of third part	2.0 - plain
 uk	legacy	log base 2 of third part	2.0 - plain
@@ -4784,7 +4784,7 @@ empty	legacy	divide 10 s 5 ms by 15 percent	66.7 s duration
 uk	legacy	divide 10 s 5 ms by 15 percent	66.7 s duration
 us	legacy	3 cup plus 5k	5003.0 - plain
 empty	west	3 thousand^dinner zero or цена+(10 s 5 ms xor dist * pi 20 % && per 1h30)	error Invalid expression
-names	east	5% * 3 thou sand L	0.15 - plain
+names	east	5% * 3 thou sand L	error Invalid expression
 empty	west	20 % is 15 percent off what	0.23529411764705885 - plain
 metric	legacy	20 % is 15 percent off what	0.23529411764705885 - plain
 names	legacy	x =  mask as % of 7.5	x: 34.0 percent ; x = 34.0 percent
@@ -4805,13 +4805,13 @@ metric	legacy	new name of it = 40 EUR | ratio	error Invalid assignment
 names	east	difference between 1,234.5 and 1 h 30 min	error Invalid expression
 names	legacy	 2x / 100 % 	2.0 - plain
 names	east	RATE + 12.5%	0.125 - plain
-empty	east	цена =  difference between 1/3 cup and 2	цена: 1.66666666666667 plain ; цена = 1.66666666666667 plain
-names	east	цена =  difference between 1/3 cup and 2	цена: 1.66666666666667 plain ; цена = 1.66666666666667 plain
+empty	east	цена =  difference between 1/3 cup and 2	-1.66666666666667 1/cup plain ; цена = -1.6666666666666667 1/cup standard
+names	east	цена =  difference between 1/3 cup and 2	-1.66666666666667 1/cup plain ; цена = -1.6666666666666667 1/cup standard
 empty	east	sum of 1 234 USD/h and цна	error Invalid expression
 names	east	product of 12; 0xFF	int 3060 16
 names	west	dist to 12.5% as x	error Invalid expression
 metric	legacy	5 usd-1.234,5 divided by (ratio+RENT) << a	error Invalid expression
-names	east	1/3N + 1 nautical miles in hours	1.33333333333333 - plain
+names	east	1/3N + 1 nautical miles in hours	error Invalid expression
 names	west	7.5 WEEKS + 0%	75.0 week duration
 names	west	of =  1e3 is 250% of what	of: 400.0 plain ; of = 400.0 plain
 empty	legacy	1h30  /  7.5  ml	error Invalid expression
@@ -4896,7 +4896,7 @@ empty	legacy	max rate and 12	12.0 - plain
 empty	west	1h / 1e3 kg/m³	0.001 h/(kg/m³) plain
 us	legacy	1e3L in big one	1.0 - plain
 empty	west	absolute value of 1,234.5	1234.5 - plain
-names	east	+0 MB	0.0 - plain
+names	east	+0 MB	error Invalid expression
 names	legacy	standard deviation of 1, 1h	error Invalid expression
 metric	legacy	new name of it =  0% × 250%	new name of it: 0.0 plain ; new name of it = 0.0 plain
 uk	legacy	new name of it =  0% × 250%	new name of it: 0.0 plain ; new name of it = 0.0 plain
@@ -4945,14 +4945,14 @@ names	legacy	5% × ratio	0.075 - plain
 empty	west	1e3nautical miles cubed	1.0 - plain
 empty	legacy	1 h 30 min / 7.5 kg/m³	0.2 h/(kg/m³) plain
 names	west	1 h 30 min / 7.5 kg/m³	0.02 h/(kg/m³) plain
-empty	east	1/3 km/h in 2Mk	0.166666666666667 - plain
+empty	east	1/3 km/h in 2Mk	error Invalid expression
 names	west	price =  mask | 12	price: int 255 16 ; price = int 255 16
 uk	legacy	TAX=add -4 nautical miles to 100	96.0 nmi plain ; TAX = 96.0 nmi standard
 names	legacy	total - 5%	-0.05 - plain
 empty	west	a  third  of  $5	money 1.66666666666667 USD
 metric	legacy	my total =  20 % ÷ (1.234,5 min plus not 3/(0.1 of 5%)) per the $1,200 << 2 crate	error Invalid expression
 metric	legacy	difference between -10% and 3	3.1 - plain
-names	east	difference between -4 kWh and 250%	6.0 - plain
+names	east	difference between -4 kWh and 250%	6.0 kWh plain
 us	legacy	flag =  5% xor 1,234.5 W <= 15 percent	error Invalid expression
 empty	legacy	0.1 lunch + 12 the	12.1 - plain
 names	west	цена = avg of 250%, 20 %	цена: 1.35 plain ; цена = 1.35 plain
@@ -4960,7 +4960,7 @@ uk	legacy	цена = avg of 250%, 20 %	цена: 1.35 percent ; цена = 1.35 
 empty	west	5k | 12*12 or 2	int 5018 10
 names	legacy	-7.5 h	-7.5 h duration
 uk	legacy	-7.5 h	-7.5 h duration
-names	east	3 apple of Price	3.0 - plain
+names	east	3 apple of Price	30.0 apple plain
 names	legacy	avg of 0%, 0%	0.0 - percent
 us	legacy	3 C of 12m	error Invalid expression
 empty	east	max Unit  Price and цена	nil
@@ -5029,7 +5029,7 @@ empty	legacy	1h > sqrt 3 thousand Pa	error Invalid expression
 names	west	my total=add 0minutes to -4	-4.0 min duration ; my total = -4.0 min duration
 us	legacy	price =  1/3 W + 5%	0.35 1/W plain ; price = 0.35 1/W standard
 us	legacy	divide 0 by -4	-0.0 - plain
-empty	east	product of 2 g; -4 m	-8000000.0 - plain
+empty	east	product of 2 g; -4 m	-8.0 g·m plain
 empty	east	1e3 min - 1h	15.6666666667 h duration
 uk	legacy	$1,200 cubed	money 1728000000.0 USD
 metric	legacy	1e3 minutes + 1/3 crate in Sprint	0.0496045524691358 Sprint plain
@@ -5153,7 +5153,7 @@ us	legacy	add 100 cup to mask	100.0 - plain
 us	legacy	$5 per hour * 2M h	error Invalid expression
 uk	legacy	5k kg of apples in L	5000.0 - plain
 empty	legacy	mean 2M and 5%	1000000.025 - plain
-empty	east	100 MB+0	100.0 - plain
+empty	east	100 MB+0	100.0 MB plain
 names	legacy	euros is 12.5% on what	money 44.44444444444444 EUR
 us	legacy	1.234,5 in apple	1.2345 - plain
 names	east	-10% as multiplier of Price	-0.01 - multiplier
@@ -5255,7 +5255,7 @@ metric	legacy	$.5^0xFF W^цена	error Invalid expression
 uk	legacy	3 to 12.5% as %	-0.9583333333333334 - percent
 names	legacy	TAX is 0% on what	0.2 - plain
 metric	legacy	1.234,5 s-1,234.5 weeks	-1233.2655 - plain
-names	east	1 weeks	1.0 week duration
+names	east	1 weeks	1.0 week plain
 us	legacy	 sum of ratio and -10% 	-0.1 - plain
 names	west	0 kg at €30 per lb	money 0.0 EUR
 names	west	half 12.5%	0.125 - plain
@@ -5310,7 +5310,7 @@ names	legacy	difference  between  3  thousand  and  1	error Invalid expression
 uk	legacy	ratio^sqrt 100 km/h plus (1e3 hours xor and 0.1 / (1h30 == 5k) minus (off | 100 ₽ and (2min × (1/3 of 1) << not 2M and total))) | each $3k * euros	error Invalid expression
 us	legacy	median of -4, 1.234,5, 2	1.617 - plain
 empty	east	(15 percent of ratio)+ 12.5%	0.275 - plain
-empty	east	1/3 g of brown sugar in  cups	0.333333333333333 - plain
+empty	east	1/3 g of brown sugar in  cups	error Invalid expression
 names	legacy	x = 7.5+0m	x: 7.5 plain ; x = 7.5 plain
 empty	legacy	flag=15 percent / 12.5% %	flag: 1.2 percent ; flag = 1.2 percent
 names	east	12 × CHF 5	60.0 - plain
@@ -5471,7 +5471,7 @@ metric	legacy	(2M °F + 1e3 cm) / 0.1	error Invalid expression
 names	legacy	5% is ratio, what is 1,234.5	41.15 - percent
 metric	legacy	5% is ratio, what is 1,234.5	error Invalid expression
 empty	west	total divided by 20 % - of 2M	-1999999.8 - plain
-names	east	3 kWh ÷ -4	-0.75 - plain
+names	east	3 kWh ÷ -4	-0.75 kWh plain
 empty	west	3 in hex	int 3 16
 metric	legacy	TAX=0% + 15 percent	TAX: 0.15 percent ; TAX = 0.15 percent
 uk	legacy	TAX=0% + 15 percent	TAX: 0.15 percent ; TAX = 0.15 percent
@@ -5487,7 +5487,7 @@ us	legacy	цена  =  ratio  +  250%	цена: 2.5 plain ; цена = 2.5 plain
 uk	legacy	цена  =  ratio  +  250%	цена: 2.5 plain ; цена = 2.5 plain
 empty	east	12 rub % 1 day 2 h % 1/3 cm	error Invalid expression
 empty	west	my total = the largest of TAX, 100 ₽	error Invalid assignment
-empty	east	1 N/Pa * 100 L	error Invalid expression
+empty	east	1 N/Pa * 100 L	100.0 (N/Pa)·L plain
 metric	legacy	my total=20 % of $.5	money 0.1 USD ; my total = money 0.1 USD
 uk	legacy	my total=20 % of $.5	money 0.1 USD ; my total = money 0.1 USD
 names	west	250% of 1,234.5 Sprint + 1e3	1003.08625 Sprint plain
@@ -5503,7 +5503,7 @@ metric	legacy	0 crate to 1 234 m as x	error Unknown units
 uk	legacy	RENT << dinner 1/3 C	error Invalid expression
 us	legacy	price =  100 == (0 m/s mod 1,234.5 × (5 usd << (250% mod (12 rub × (RENT divided by 2 lb + 100)))) xor (20 %/(0.1 & 7.5 Pa << lunch 12^100 ₽))) == (0% / €30)	error Invalid expression
 us	legacy	x=1.234,5 times -10% divided by 20 % <= 0	true ; x = true
-empty	east	flag = 100 g of brown sugar in cups	flag: 100.0 plain ; flag = 100.0 plain
+empty	east	flag = 100 g of brown sugar in cups	error Invalid expression
 names	legacy	цена = mask as a fraction	цена: 3.0 plain ; цена = 3.0 plain
 empty	legacy	TAX = -10% to the power of 2	TAX: 0.01 plain ; TAX = 0.01 plain
 names	east	TAX = -10% to the power of 2	error Cannot assign to constant
@@ -5551,9 +5551,9 @@ names	east	x=half of 5k	x: 2500.0 plain ; x = 2500.0 plain
 uk	legacy	x=half of 5k	x: 2500.0 plain ; x = 2500.0 plain
 metric	legacy	1.234,5 times the sum of price and €30	error Invalid expression
 empty	west	x =  7.5	x: 7.5 plain ; x = 7.5 plain
-names	east	1/3 kWh as cups	0.333333333333333 - plain
+names	east	1/3 kWh as cups	error Invalid expression
 us	legacy	1/3 kWh as cups	error Invalid expression
-names	east	3 kg of applesin L	3.0 - plain
+names	east	3 kg of applesin L	error Invalid expression
 names	legacy	x=2hr - 7.5 × 3 | (5% plus apples 0% and (-10% && (10 s 5 ms of pm time * (90 min divided by 10 s 5 ms*2) <= 1 day 2 h)) - off != at 100) / (ratio & 12 rub)	error Invalid expression
 empty	west	20 % is 2x off what	-0.2 - plain
 names	east	0% of цена	0.0 - plain
@@ -5564,7 +5564,7 @@ names	legacy	1 h 30 min × 1e3 inches	1500.0 h·in plain
 metric	legacy	15 percent <= (1 day 2 h-1 day 2 h != then ratio mod 5 usd) or 2 g <= $5	error Invalid expression
 empty	west	$.5 as a percent of 1h	error Invalid expression
 empty	legacy	0 N + 20 %	0.0 N plain
-names	east	0 N + 20 %	0.0 - plain
+names	east	0 N + 20 %	0.0 N plain
 us	legacy	3rd root of 1e3	10.0 - plain
 names	west	rate of 15 percent + 12	1.215 - plain
 names	west	7.5  in  hours	7.5 - plain
@@ -5594,7 +5594,7 @@ metric	legacy	a b = 3 Pa plus dist+Unit  Price*CHF 5 - (2M minus $3k * (15 perce
 uk	legacy	ROUND UNIT  PRICE TO 2 DECIMAL PLACES	2.0 - plain
 empty	legacy	2M m + 0%	2000000.0 - plain
 metric	legacy	2M m + 0%	2000000.0 - plain
-names	east	2 N	2.0 - plain
+names	east	2 N	2.0 N plain
 metric	legacy	3 thousand cup | 3 weeks 2 days << (0%-1)	error Invalid expression
 names	legacy	count of rate, 1	2.0 - plain
 empty	east	 TAX=1 h 30 min of flag 	error Invalid expression
@@ -5641,7 +5641,7 @@ us	legacy	2 as a percent of 1,234.5	0.0016200891049007696 - percent
 names	west	 1.5h 10 min in min 	910.0 min plain
 empty	west	price=1.234,5 ft in 0kWh	error Unexpected token 'identifier("ft")'
 uk	legacy	rent plus 7.5 times 7.5	56.25 - plain
-empty	east	1/3 GB as a fraction	0.333333333333333 - plain
+empty	east	1/3 GB as a fraction	error Invalid expression
 empty	east	rent  =    1  /  -10%  %	rent: -1000.0 plain ; rent = -1000.0 plain
 us	legacy	1 × 2x	2.0 - plain
 names	west	£2.50 multiplied by 3 thousand, rounded	error Invalid expression
@@ -5721,7 +5721,7 @@ empty	east	add 7.5 to 2M	2000007.5 - plain
 names	west	1  cups  of  flour  in  g	error Unknown units
 metric	legacy	add my speed to 20 %	0.2 - plain
 names	legacy	1e3 <= 1e3	true
-names	east	цена=double -4 MB	цена: -8.0 plain ; цена = -8.0 plain
+names	east	цена=double -4 MB	-8.0 MB plain ; цена = -8.0 MB standard
 uk	legacy	3rd root of $3k	money 14.4224957030741 USD
 us	legacy	2h30m - 2hr	0.5 h duration
 names	west	sum of rate and $1,200	money 1.3 USD
@@ -5737,7 +5737,7 @@ names	legacy	7.5 as %	7.5 - percent
 names	legacy	0% * (0xFF & 20 % > 5 usd xor not 3 weeks 2 days)	error Invalid expression
 empty	legacy	 2h30m × 7.5 	18.75 h duration
 names	west	 2h30m × 7.5 	187.5 h duration
-empty	east	-2 s	-2.0 - plain
+empty	east	-2 s	-2.0 s duration
 us	legacy	цена =  twice -4 plus 20 %	цена: -9.6 plain ; цена = -9.6 plain
 names	east	(100 cups)	100.0 - plain
 empty	legacy	2MUSD/h <= the 5k apple	error Invalid expression
@@ -5882,7 +5882,7 @@ names	east	time - 5%	1.425 h duration
 us	legacy	time - 5%	-0.05 - plain
 uk	legacy	time - 5%	-0.05 - plain
 empty	legacy	the square of 0% minus 2h30m	2.5 h duration
-names	east	2 lb^2	4.0 - plain
+names	east	2 lb^2	4.0 lb² plain
 metric	legacy	2 lb^2	4.0 lb² plain
 empty	west	rent=20 % rounded to the nearest ten	rent: 0.0 plain ; rent = 0.0 plain
 uk	legacy	10 s 5 ms / 3 ft	3.335 s/ft plain
@@ -5915,7 +5915,7 @@ names	legacy	SUM OF FLAG AND 0	error Invalid expression
 us	legacy	SUM OF FLAG AND 0	0.0 - plain
 empty	east	smallest of 15 percent and ratio squared	0.15 - plain
 us	legacy	multiply 0.1 by 1,24.5	12.45 - plain
-empty	east	 0 px 	0.0 - plain
+empty	east	 0 px 	0.0 px plain
 empty	west	7.5^sqrt 1,234.5 ÷ 12	4.6397216817195044e+29 - plain
 uk	legacy	subtract 10 s 5 ms from 1/3	9.6716666667 s duration
 uk	legacy	10 s 5 ms plus (£2.50 * 0.1 km/h and 1.5h 10 min) & (0.1 & 1h30 minus -4 px times (5%-rate / -10% && then $1,200 plus 0 s)) divided by sqrt 3 and (2hr*-4 g)	error Invalid expression
@@ -6107,7 +6107,7 @@ names	legacy	                            height: geo2.height	error Invalid expre
 empty	east	exactly one UTF-16 unit	-16.0 - plain
 names	legacy	5 km to m	5000.0 m plain
 metric	legacy	inserted line above	nil
-empty	east	5,000 m	5000000.0 - plain
+empty	east	5,000 m	5.0 m plain
 names	legacy	5,000 m	5000.0 m plain
 names	east	x = 1	x: 1.0 plain ; x = 1.0 plain
 names	west	x = 12	x: 12.0 plain ; x = 12.0 plain
@@ -6173,8 +6173,8 @@ uk	legacy	no synthesized icon art	nil
 empty	legacy	selectedRange =	error Missing expression
 metric	legacy	swift	nil
 empty	west	2 mi	2.0 mi plain
-names	east	1 gal	1.0 - plain
-names	east	2 kg	2.0 - plain
+names	east	1 gal	1.0 gal plain
+names	east	2 kg	2.0 kg plain
 empty	west	100 m	100.0 m plain
 names	legacy	0.2 m	0.2 m plain
 empty	west	4 oz	4.0 oz plain
@@ -6202,14 +6202,14 @@ metric	legacy	20 ft/s²	6.096 m/s² plain
 empty	west	5 m/s	5.0 m/s plain
 metric	legacy	0.5 m	50.0 cm plain
 names	legacy	1 km	1.0 km plain
-names	east	1 m	1000000.0 - plain
+names	east	1 m	1.0 m plain
 metric	legacy	999 m	999.0 m plain
 empty	west	1000 m	1000.0 m plain
 names	legacy	1 kg	1.0 kg plain
-empty	east	-5 kg	-5.0 - plain
-names	east	x = 5 kg	x: 5.0 plain ; x = 5.0 plain
+empty	east	-5 kg	-5.0 kg plain
+names	east	x = 5 kg	5.0 kg plain ; x = 5.0 kg standard
 uk	legacy	x = 5 kg	5.0 kg plain ; x = 5.0 kg standard
-empty	east	1 h	1.0 h duration
+empty	east	1 h	1.0 h plain
 names	west	2 kW	2.0 kW plain
 names	legacy	$5	money 5.0 USD
 us	legacy	$5	money 5.0 USD
@@ -6238,13 +6238,13 @@ metric	legacy	60 / 1 min in Hz	1.0 Hz plain
 empty	west	6 m² / 2 m	3.0 m plain
 us	legacy	12 m³ / 4 m	3.0 m² plain
 empty	legacy	100 km / 50 km/h	2.0 h plain
-names	east	10 m / 1 s / 1 s	10000000.0 - plain
+names	east	10 m / 1 s / 1 s	10.0 m/s² plain
 uk	legacy	10 m / 1 s / 1 s	10.0 m/s² plain
 empty	east	2.5 kg / 5 L	0.5 - plain
 empty	west	6 m / 2 m	3.0 - plain
 names	west	6 m / 2 m	3.0 - plain
 empty	legacy	5 m² * 2 m	10.0 m³ plain
-names	east	2 ft * 3 ft * 4 ft	24.0 - plain
+names	east	2 ft * 3 ft * 4 ft	24.0 ft³ plain
 uk	legacy	2 ft * 3 ft * 4 ft	24.0 ft³ plain
 names	legacy	100 W * 60 s	6000.0 J plain
 empty	west	5 N * 2 m	10.0 J plain
@@ -6315,7 +6315,7 @@ us	legacy	rate of 200	error Invalid expression
 names	west	ru_RU	nil
 names	west	ba_RU	nil
 empty	legacy	1234567 + 1	1234568.0 - plain
-names	east	660 ft	660.0 - plain
+names	east	660 ft	660.0 ft plain
 uk	legacy	negative top clamps to zero	nil
 empty	west	degenerate inputs still draw a 1 pt caret	1.0 - plain
 us	legacy	degenerate inputs still draw a 1 pt caret	1.0 - plain
@@ -6329,7 +6329,7 @@ names	legacy	30 s	30.0 s plain
 us	legacy	30 s	30.0 s plain
 us	legacy	2 h 15 min	2.25 h duration
 empty	legacy	5m	5000000.0 - plain
-names	east	5 m	5000000.0 - plain
+names	east	5 m	5.0 m plain
 names	west	$24 per day × 12 hrs	money 12.0 USD
 empty	east	$12.00	money 12.0 USD
 names	legacy	90 km / 3 h	30.0 km/h plain
@@ -6348,7 +6348,7 @@ us	legacy	10 m / s to km/h	36.0 km/h plain
 names	west	100 Mbit per s	100.0 Mbit/s plain
 empty	east	9.8 m per s per s	9800000.0 - plain
 metric	legacy	9.8 m per s per s	9.8 m/s/s plain
-names	east	5 KM PER HOUR	5.0 - plain
+names	east	5 KM PER HOUR	5.0 km/h plain
 names	west	1 kg per hour to m per s	error Incompatible units
 empty	legacy	1 h to ms	3600000.0 ms plain
 names	legacy	1 h to ms	3600000.0 ms plain
@@ -6368,7 +6368,7 @@ empty	west	1 knot to km/h	1.852 km/h plain
 empty	east	1 knot to km/h	1.852 km/h plain
 us	legacy	1 knots to km/h	1.852 km/h plain
 names	east	ms stays the millisecond	nil
-empty	east	speed = 5 km per hour	speed: 5.0 plain ; speed = 5.0 plain
+empty	east	speed = 5 km per hour	5.0 km/h plain ; speed = 5.0 km/h standard
 empty	legacy	0.2222222222 km/min	0.2222222222 km/min plain
 names	east	20/200 %	0.1 - percent
 metric	legacy	20/200 %	0.1 - percent
@@ -6740,7 +6740,7 @@ empty	west	panel 200 pt	200.0 - plain
 us	legacy	outer inset 8	8.0 - plain
 names	legacy	inner padding 12	12.0 - plain
 metric	legacy	inner padding 12	12.0 - plain
-empty	east	a pair with 10 pt of air keeps the label	10.0 - plain
+empty	east	a pair with 10 pt of air keeps the label	error Invalid expression
 names	west	the same pair would have failed the rejected 22 pt policy	22.0 - plain
 empty	west	full bubble width	nil
 names	west	capped at 160	160.0 - plain
@@ -6786,7 +6786,7 @@ empty	legacy	r52-dark-composites-preserve-calm-contrast	error Invalid expression
 metric	legacy	boundary resolves per appearance	nil
 uk	legacy	static func sidebarWash(_ role: SidebarGlassTone.Role, isDark: Bool) -> Color	error Unexpected character ':'
 names	west	linked 4673 mg to kg	4673.0 - plain
-empty	east	4673 mg	4673.0 - plain
+empty	east	4673 mg	4673.0 mg plain
 names	west	six live tokens	nil
 empty	legacy	36 km/h to m/s	10.0 m/s plain
 empty	west	10 mpg to L/100km	23.5214583333333 L/100km plain
@@ -6802,7 +6802,7 @@ empty	legacy	marker location unchanged	nil
 empty	east	row 1 index	1.0 - plain
 names	east	row 1 index	1.0 - plain
 uk	legacy	live update to 1000 mg	1000.0 - plain
-empty	east	1 g	1.0 - plain
+empty	east	1 g	1.0 g plain
 names	west	1 g to kg	0.001 kg plain
 empty	west	3 inch to cm	7.62 cm plain
 metric	legacy	ordinary alias conversion	nil
@@ -7566,7 +7566,7 @@ names	west	4673 mg to kg	0.004673 kg plain
 empty	legacy	1 km + 1000 m	2.0 km plain
 us	legacy	1 km + 1000 m	2.0 km plain
 us	legacy	2 km - 500 m	1.5 km plain
-names	east	20 km + 300	320.0 - plain
+names	east	20 km + 300	320.0 km plain
 names	west	7 day / 2	3.5 day duration
 names	west	10 m in km	0.01 km plain
 empty	legacy	1 ft in m	0.3048 m plain
@@ -7575,16 +7575,16 @@ names	legacy	1 km/L to L/100km	100.0 L/100km plain
 names	east	1 km/L to L/100km	100.0 L/100km plain
 names	legacy	x = 1 km + 2 km	3.0 km plain ; x = 3.0 km standard
 empty	legacy	x + 500 m	error Invalid expression
-empty	east	speed = 90 km / 3 day	speed: 30.0 plain ; speed = 30.0 plain
+empty	east	speed = 90 km / 3 day	30.0 km/day plain ; speed = 30.0 km/day standard
 empty	legacy	15% of 200 m	30.0 m plain
 names	west	50% of 10 L	5.0 L plain
 names	east	3 smigg	3.0 - plain
 metric	legacy	3 smigg	3.0 - plain
-empty	east	2 m	2000000.0 - plain
+empty	east	2 m	2.0 m plain
 empty	legacy	1 bigg to m	error Unknown units
 names	east	4 flurb	4.0 - plain
-empty	east	2 flurb + 1 m	1000002.0 - plain
-names	east	2 flurb + 1 m	1000002.0 - plain
+empty	east	2 flurb + 1 m	error Invalid expression
+names	east	2 flurb + 1 m	error Invalid expression
 empty	east	123	123.0 - plain
 names	east	123	123.0 - plain
 us	legacy	123	123.0 - plain
@@ -7994,7 +7994,7 @@ names	east	rates load separately and their appearance callback has no geometry w
 empty	west	2 workdays	2.0 - plain
 us	legacy	weekday on December 24	24.0 - plain
 empty	west	180 h	180.0 h plain
-empty	east	180 h	180.0 h duration
+empty	east	180 h	180.0 h plain
 uk	legacy	Dec 26	date 2026-12-26 false
 uk	legacy	Jan 2, 2026	date 2026-1-2 true
 names	east	hoursPerWorkday.label	nil

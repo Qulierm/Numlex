@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/numlex-core"]
+members = ["crates/numlex-core", "crates/numlex-shell", "app/src-tauri"]
 
 [workspace.package]
 version = "0.1.0"

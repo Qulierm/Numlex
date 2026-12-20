@@ -11,6 +11,10 @@ use crate::aggregate::{
 use crate::answer::Answer;
 use crate::budget;
 use crate::currency;
+use crate::display::{
+    integer as format_integer_display, is_currency_code, kinded as format_kinded,
+    money as format_money_ctx, quantity as format_quantity_ctx,
+};
 use crate::dates;
 use crate::duration::{self, Part};
 use crate::format::{self, round_result};
@@ -29,7 +33,7 @@ use crate::sheet::{
     self, LineResult, SheetLine, SheetLineAnalysis, SheetLineKind, SheetLineMetadata,
 };
 use crate::text::{self, trim};
-use crate::units::{UnitContext, UnitKind, CURRENCY_CODES};
+use crate::units::{UnitContext, UnitKind};
 use crate::REFERENCE;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::rc::Rc;
@@ -106,128 +110,6 @@ impl Qty {
             fraction,
             bool_value: None,
             integer: None,
-        }
-    }
-}
-
-fn is_currency_code(label: &str) -> bool {
-    label.len() == 3 && CURRENCY_CODES.iter().any(|c| c.eq_ignore_ascii_case(label))
-}
-
-fn unit_text(unit: &str, value: f64) -> String {
-    if unit == "workdays" && (value - 1.0).abs() < 1e-9 {
-        "workday".to_owned()
-    } else {
-        unit.to_owned()
-    }
-}
-
-/// Regional money presentation; legacy keeps the fixed en_US form.
-fn format_money_ctx(value: f64, code: &str, format: &NumberFormat) -> String {
-    if format.legacy {
-        return currency::format_money(value, code);
-    }
-    if !value.is_finite() {
-        return format::display_value(value, 2, &NumberFormat::legacy());
-    }
-    let upper = code.to_ascii_uppercase();
-    let sign = if value < 0.0 { "-" } else { "" };
-    let magnitude = value.abs();
-    let body = if magnitude >= format::SCIENTIFIC_THRESHOLD {
-        let raw = format::scientific(magnitude);
-        match raw.split_once('e') {
-            Some((mantissa, exponent)) if format.decimal_separator != '.' => format!(
-                "{}e{exponent}",
-                mantissa.replace('.', &format.decimal_separator.to_string())
-            ),
-            _ => raw,
-        }
-    } else {
-        let digits = if currency::minor_digits(&upper) == 0 {
-            0
-        } else {
-            2
-        };
-        let rounded = format::round_half_even(magnitude, digits);
-        let (integer, fraction) = rounded.split_once('.').unwrap_or((&rounded, ""));
-        let integer = if format.display_grouping {
-            format::group(integer, format.grouping_separator)
-        } else {
-            integer.to_owned()
-        };
-        if digits > 0 {
-            format!("{integer}{}{fraction}", format.decimal_separator)
-        } else {
-            integer
-        }
-    };
-    match currency::symbol(&upper) {
-        Some(symbol) => format!("{sign}{symbol}{body}"),
-        None => format!("{sign}{body} {upper}"),
-    }
-}
-
-fn format_quantity_ctx(value: f64, unit: Option<&str>, dp: usize, format: &NumberFormat) -> String {
-    if let Some(unit) = unit.filter(|u| is_currency_code(u)) {
-        return format_money_ctx(value, unit, format);
-    }
-    let shown = format::display_value(value, dp, format);
-    match unit {
-        Some(unit) => format!("{shown} {}", unit_text(unit, value)),
-        None => shown,
-    }
-}
-
-fn format_integer_display(value: i64, radix: u32, format: &NumberFormat) -> String {
-    if radix != 10 {
-        return integer::format_integer(value, radix);
-    }
-    let sign = if value < 0 { "-" } else { "" };
-    let magnitude = value.unsigned_abs().to_string();
-    let separator = if format.decimal_comma() {
-        format.grouping_separator
-    } else {
-        ','
-    };
-    format!("{sign}{}", format::group(&magnitude, separator))
-}
-
-fn format_kinded(
-    value: f64,
-    unit: Option<&str>,
-    kind: NumericKind,
-    fraction: Option<Rational>,
-    dp: usize,
-    format: &NumberFormat,
-) -> String {
-    let plain_format = format.without_compact_notation();
-    match kind {
-        NumericKind::Plain | NumericKind::TimecodeSeconds => {
-            let shown = format::display_value(value, dp, &plain_format);
-            match unit {
-                Some(unit) => format!("{shown} {}", unit_text(unit, value)),
-                None => shown,
-            }
-        }
-        NumericKind::Percent => format!(
-            "{}%",
-            format::display_value(value * 100.0, dp, &plain_format)
-        ),
-        NumericKind::Fraction => match fraction {
-            Some(f) => format!("{}/{}", f.numerator, f.denominator),
-            None => format::display_value(value, dp, &plain_format),
-        },
-        NumericKind::Multiplier => format!("{}x", format::display_value(value, dp, &plain_format)),
-        NumericKind::Duration => match unit {
-            Some(unit) => crate::duration_display::text(value, unit, dp, format),
-            None => format::display_value(value, dp, &plain_format),
-        },
-        NumericKind::Timespan => {
-            let shown = format::display_value(value, dp, &plain_format);
-            match unit {
-                Some(unit) => format!("{shown} {unit}"),
-                None => shown,
-            }
         }
     }
 }

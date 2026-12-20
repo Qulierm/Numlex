@@ -214,7 +214,7 @@ fn is_word_char(c: char) -> bool {
 }
 
 /// A name of letters, digits and `_`.
-fn is_simple(name: &str) -> bool {
+pub(crate) fn is_simple(name: &str) -> bool {
     let letter = |g: &str| g.starts_with(is_name_letter);
     let digit = |g: &str| g.len() == 1 && g.starts_with(|c: char| c.is_ascii_digit());
     let mut graphemes = name.graphemes(true);

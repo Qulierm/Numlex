@@ -1,0 +1,324 @@
+// The text and, beside every line, its answer.
+
+import {
+  deleteLine,
+  history,
+  historyKeymap,
+  standardKeymap,
+} from "@codemirror/commands";
+import { EditorState, type Extension, Prec, RangeSetBuilder, StateEffect, StateField } from "@codemirror/state";
+import {
+  Decoration,
+  type DecorationSet,
+  drawSelection,
+  EditorView,
+  gutter,
+  GutterMarker,
+  highlightActiveLineGutter,
+  keymap,
+  lineNumbers,
+  placeholder,
+  WidgetType,
+} from "@codemirror/view";
+import type { Row, Sheet, View } from "./backend.ts";
+import { addLinks, identity, identityHistory, lineId, MARKER, sound } from "./identity.ts";
+import { t } from "./strings.ts";
+
+interface Shown {
+  /** Rows by line ID, so they stay with their lines until the next answer. */
+  rows: ReadonlyMap<string, Row>;
+  decorations: DecorationSet;
+}
+
+const setView = StateEffect.define<View>();
+
+class LinkWidget extends WidgetType {
+  readonly text: string;
+  readonly isBroken: boolean;
+  constructor(text: string, isBroken: boolean) {
+    super();
+    this.text = text;
+    this.isBroken = isBroken;
+  }
+  override eq(other: LinkWidget) {
+    return other.text === this.text && other.isBroken === this.isBroken;
+  }
+  override toDOM() {
+    const pill = document.createElement("span");
+    pill.className = this.isBroken ? "link broken" : "link";
+    pill.textContent = this.text;
+    return pill;
+  }
+  override ignoreEvent() {
+    return false;
+  }
+}
+
+const brokenText = (line: number) => t("lineNumber").replace("{n}", String(line));
+
+function decorate(state: EditorState, view: View): DecorationSet {
+  const builder = new RangeSetBuilder<Decoration>();
+  const links = new Map(view.links.map((link) => [link.location, link]));
+  for (let n = 1; n <= state.doc.lines; n++) {
+    const line = state.doc.line(n);
+    const ranges = (view.rows[n - 1]?.spans ?? []).map(([role, start, end]) => ({
+      from: line.from + start,
+      to: line.from + end,
+      decoration: Decoration.mark({ class: role }),
+    }));
+    for (let at = line.text.indexOf(MARKER); at >= 0; at = line.text.indexOf(MARKER, at + 1)) {
+      const link = links.get(line.from + at);
+      const text = link?.text ?? brokenText(link?.line ?? 0);
+      const widget = new LinkWidget(link ? text : "?", !link?.text);
+      ranges.push({
+        from: line.from + at,
+        to: line.from + at + 1,
+        decoration: Decoration.replace({ widget }),
+      });
+    }
+    ranges.sort((a, b) => a.from - b.from || a.decoration.startSide - b.decoration.startSide);
+    if (/^\s*\/\//.test(line.text)) builder.add(line.from, line.to, Decoration.mark({ class: "comment" }));
+    for (const { from, to, decoration } of ranges) builder.add(from, to, decoration);
+  }
+  return builder.finish();
+}
+
+const shown = StateField.define<Shown>({
+  create: () => ({ rows: new Map(), decorations: Decoration.none }),
+  update(value, tr) {
+    for (const effect of tr.effects) {
+      if (!effect.is(setView)) continue;
+      const ids = tr.state.field(identity).lineIds;
+      const rows = new Map(effect.value.rows.map((row, i) => [ids[i] ?? "", row]));
+      return { rows, decorations: decorate(tr.state, effect.value) };
+    }
+    if (!tr.docChanged) return value;
+    return { ...value, decorations: value.decorations.map(tr.changes) };
+  },
+  provide: (field) => EditorView.decorations.from(field, (value) => value.decorations),
+});
+
+export function rowAt(state: EditorState, line: number): Row | undefined {
+  return state.field(shown).rows.get(lineId(state, line));
+}
+
+class AnswerMarker extends GutterMarker {
+  readonly row: Row;
+  constructor(row: Row) {
+    super();
+    this.row = row;
+    this.elementClass = row.isDivider ? "divider-row" : row.isTotal ? "total-row" : "";
+  }
+  override eq(other: AnswerMarker) {
+    return JSON.stringify([this.row.text, this.row.note, this.elementClass])
+      === JSON.stringify([other.row.text, other.row.note, other.elementClass]);
+  }
+  override toDOM() {
+    const answer = document.createElement("div");
+    const text = answerText(this.row);
+    answer.className = this.row.note ? "answer note" : "answer";
+    answer.textContent = text;
+    if (text) answer.title = this.row.copy ?? text;
+    return answer;
+  }
+}
+
+export function answerText(row: Row | undefined): string {
+  if (!row) return "";
+  if (row.note?.kind === "ratesUnavailable") return t("ratesUnavailable");
+  if (row.note?.kind === "broken") return brokenText(row.note.line);
+  return row.text ?? "";
+}
+
+/** Links to the answer of `line`, at the caret or else on a new line below it. */
+export function insertLink(view: EditorView, line: number) {
+  const { state } = view;
+  if (!rowAt(state, line)?.isLinkable) return;
+  const source = state.doc.line(line);
+  const { main } = state.selection;
+  const caretLine = state.doc.lineAt(main.from);
+  let from = main.from;
+  let to = main.to;
+  let insert = MARKER;
+  // An answer is only known to the lines below it.
+  if (caretLine.number <= line || to > caretLine.to) {
+    from = to = source.to;
+    insert = `\n${MARKER}`;
+  } else if (main.empty && continuesCalculation(state, caretLine.text, from - caretLine.from)) {
+    insert = `${/\s$/.test(caretLine.text.slice(0, from - caretLine.from)) ? "" : " "}+ ${MARKER}`;
+  }
+  const location = from + insert.length - 1;
+  const link = { source: lineId(state, line), labelLine: line, location };
+  view.dispatch({
+    changes: { from, to, insert },
+    effects: addLinks.of([link]),
+    selection: { anchor: location + 1 },
+    userEvent: "input.link",
+    scrollIntoView: true,
+  });
+  view.focus();
+}
+
+/** A link after a finished calculation is added to it. */
+function continuesCalculation(state: EditorState, text: string, caret: number): boolean {
+  const row = rowAt(state, state.doc.lineAt(state.selection.main.from).number);
+  const before = text.slice(0, caret).trimEnd();
+  return Boolean(row?.isAmount)
+    && !text.slice(caret).trim()
+    && !/#|\/\//.test(text)
+    && /[^+\-*/×÷−^=<>!&|,;(`]$/.test(before);
+}
+
+/** An operator on an empty line continues from the answer above. */
+const continueFromAnswer = EditorView.inputHandler.of((view, from, to, text) => {
+  const { state } = view;
+  const line = state.doc.lineAt(from);
+  if (!/^[+\-*/×÷−]$/.test(text) || from !== to || line.text.trim() || view.composing) return false;
+  for (let n = line.number - 1; n > 0; n--) {
+    if (!rowAt(state, n)?.isAmount) continue;
+    const insert = `${MARKER} ${text} `;
+    view.dispatch({
+      changes: { from, insert },
+      effects: addLinks.of([{ source: lineId(state, n), labelLine: n, location: from }]),
+      selection: { anchor: from + insert.length },
+      userEvent: "input.type",
+      scrollIntoView: true,
+    });
+    return true;
+  }
+  return false;
+});
+
+/** Links only mean something in their own sheet: elsewhere they are numbers. */
+const clipboard = [
+  EditorView.clipboardInputFilter.of((text) => text.replaceAll(MARKER, "")),
+  EditorView.clipboardOutputFilter.of((text, state) => {
+    if (!text.includes(MARKER)) return text;
+    const texts: string[] = [];
+    const { from, to } = state.selection.main;
+    state.field(shown).decorations.between(from, to, (_from, _to, { spec }) => {
+      if (spec.widget instanceof LinkWidget) texts.push(spec.widget.text);
+    });
+    return text.replaceAll(MARKER, () => texts.shift() ?? "");
+  }),
+];
+
+export interface Callbacks {
+  edited(): void;
+  moved(): void;
+  answerMenu(line: number, event: MouseEvent): void;
+}
+
+export class Editor {
+  readonly view: EditorView;
+  readonly #callbacks: Callbacks;
+  /** Every sheet keeps its undo history and caret while the app runs. */
+  readonly #states = new Map<string, EditorState>();
+  #sheet = "";
+  #extensions: Extension;
+
+  constructor(parent: HTMLElement, callbacks: Callbacks) {
+    this.#callbacks = callbacks;
+    this.#extensions = this.#build();
+    this.view = new EditorView({ parent });
+  }
+
+  #build(): Extension {
+    const answers = gutter({
+      class: "answers",
+      side: "after",
+      renderEmptyElements: true,
+      lineMarker: (view, block) => {
+        const row = rowAt(view.state, view.state.doc.lineAt(block.from).number);
+        return row ? new AnswerMarker(row) : null;
+      },
+      lineMarkerChange: (update) =>
+        update.docChanged || update.startState.field(shown).rows !== update.state.field(shown).rows,
+      domEventHandlers: {
+        mousedown: (_view, _block, event) => {
+          event.preventDefault();
+          return true;
+        },
+        dblclick: (view, block) => {
+          insertLink(view, view.state.doc.lineAt(block.from).number);
+          return true;
+        },
+        contextmenu: (view, block, event) => {
+          event.preventDefault();
+          this.#callbacks.answerMenu(
+            view.state.doc.lineAt(block.from).number,
+            event as MouseEvent,
+          );
+          return true;
+        },
+      },
+    });
+    return [
+      identityHistory,
+      history(),
+      shown,
+      lineNumbers(),
+      highlightActiveLineGutter(),
+      answers,
+      drawSelection(),
+      EditorView.lineWrapping,
+      EditorView.contentAttributes.of({ spellcheck: "false", autocorrect: "off", autocapitalize: "off" }),
+      placeholder(t("placeholder")),
+      Prec.high(continueFromAnswer),
+      clipboard,
+      keymap.of([...standardKeymap, ...historyKeymap]),
+      EditorView.updateListener.of((update) => {
+        if (update.docChanged) this.#callbacks.edited();
+        else if (update.selectionSet) this.#callbacks.moved();
+      }),
+    ];
+  }
+
+  show(sheet: Sheet) {
+    if (this.#sheet) this.#states.set(this.#sheet, this.view.state);
+    this.#sheet = sheet.id;
+    const state = this.#states.get(sheet.id);
+    this.view.setState(state ?? this.#create(sheet));
+    this.#callbacks.edited();
+  }
+
+  #create(sheet: Sheet): EditorState {
+    const start = sound(sheet.content, sheet);
+    return EditorState.create({
+      doc: sheet.content,
+      selection: { anchor: sheet.content.length },
+      extensions: [identity.init(() => start), this.#extensions],
+    });
+  }
+
+  forget(sheet: string) {
+    this.#states.delete(sheet);
+    if (this.#sheet === sheet) this.#sheet = "";
+  }
+
+  /** Texts changed their language; undo histories start over. */
+  rebuild(sheet: Sheet) {
+    this.#extensions = this.#build();
+    this.#states.clear();
+    this.#sheet = "";
+    this.show(sheet);
+  }
+
+  get content() {
+    return this.view.state.doc.toString();
+  }
+
+  get identity() {
+    return this.view.state.field(identity);
+  }
+
+  answer(view: View) {
+    this.view.dispatch({ effects: setView.of(view) });
+  }
+
+  deleteLine(line: number) {
+    this.view.dispatch({ selection: { anchor: this.view.state.doc.line(line).from } });
+    deleteLine(this.view);
+    this.view.focus();
+  }
+}

@@ -1,0 +1,174 @@
+--- a/Sources/NumlexCore/Engine/Evaluator.swift
++++ b/Sources/NumlexCore/Engine/Evaluator.swift
+@@ -556,7 +556,7 @@
+     // and variables/constants named `weather` keep working outside
+     // this exact shape.
+     if let query = WeatherQuery.parse(line) {
+-        return evalWeatherLine(query, weather: weather, decimalPlaces: decimalPlaces)
++        unportedLane = true; return evalWeatherLine(query, weather: weather, decimalPlaces: decimalPlaces)
+     }
+     // r85: the geography query lane (`location of`, `latitude of`,
+     // `longitude of`, `distance between`) — the strict grammar owns
+@@ -565,7 +565,7 @@
+     // `.skip` and a failed/unresolvable place is the localized
+     // `Location unavailable` line.
+     if let gq = GeoQueryParse.parse(line, context: context) {
+-        return evalGeoLine(gq, geo: geo, decimalPlaces: decimalPlaces, context: context)
++        unportedLane = true; return evalGeoLine(gq, geo: geo, decimalPlaces: decimalPlaces, context: context)
+     }
+     // Everyday wording (`square root of 25`, `20 divided by 4`) is the
+     // notation spelled in words: the same pipeline answers the notation.
+@@ -604,9 +604,9 @@
+                                                 preferences: preferences)
+         switch TimezoneLane.tryLine(line, context: context, temporal: temporal) {
+         case .result(let result):
+-            return result
++            unportedLane = true; return result
+         case .error(let message):
+-            return .error(message: message)
++            unportedLane = true; return .error(message: message)
+         case .notMine:
+             break
+         }
+@@ -621,7 +621,7 @@
+                                                 preferences: preferences)
+         if let span = TimespanLane.tryLine(line, context: context, temporal: temporal,
+                                            unitContext: unitContext) {
+-            return span
++            unportedLane = true; return span
+         }
+     }
+     // temporal Task 4: the strict timecode lane owns timecode/frame-shaped
+@@ -635,9 +635,9 @@
+         switch TimecodeLane.tryLine(line, context: context, temporal: temporal,
+                                     unitContext: unitContext) {
+         case .result(let result):
+-            return result
++            unportedLane = true; return result
+         case .error(let message):
+-            return .error(message: message)
++            unportedLane = true; return .error(message: message)
+         case .notMine:
+             break
+         }
+@@ -651,7 +651,7 @@
+                                                 preferences: preferences)
+         if let special = SpecialDateLane.tryLine(line, context: context, temporal: temporal,
+                                                  unitContext: unitContext) {
+-            return special
++            unportedLane = true; return special
+         }
+     }
+     // temporal Task 5: the work-calendar lane owns workday/work-hour-shaped
+@@ -665,9 +665,9 @@
+         switch WorkCalendarLane.tryLine(line, context: context, temporal: temporal,
+                                         unitContext: unitContext) {
+         case .result(let result):
+-            return result
++            unportedLane = true; return result
+         case .error(let message):
+-            return .error(message: message)
++            unportedLane = true; return .error(message: message)
+         case .notMine:
+             break
+         }
+@@ -681,9 +681,9 @@
+                                            context: context, unitContext: unitContext,
+                                            financial: financial) {
+         case .result(let result):
+-            return result
++            unportedLane = true; return result
+         case .error(let message):
+-            return .error(message: message)
++            unportedLane = true; return .error(message: message)
+         case .notMine:
+             break
+         }
+@@ -698,7 +698,7 @@
+                                                 preferences: preferences)
+         if let clock = ClockLane.tryLine(line, context: context, temporal: temporal,
+                                          unitContext: unitContext) {
+-            return clock
++            unportedLane = true; return clock
+         }
+     }
+     // temporal Task 2: the strict timestamp/ISO lane owns timestamp-shaped
+@@ -711,9 +711,9 @@
+                                                 preferences: preferences)
+         switch TimestampLane.tryLine(line, context: context, temporal: temporal) {
+         case .result(let result):
+-            return result
++            unportedLane = true; return result
+         case .error(let message):
+-            return .error(message: message)
++            unportedLane = true; return .error(message: message)
+         case .notMine:
+             break
+         }
+@@ -747,7 +747,7 @@
+     // `°` always falls through. Owned lines that do not parse are a
+     // visible error.
+     if !BooleanLogic.hasAssignment(line), let dms = DMSParse.tryLine(line, context: context) {
+-        return dms
++        unportedLane = true; return dms
+     }
+     // r84: the cooking-density phrase lane (`200 g of flour to ml`,
+     // `1 cup of honey to g`) — the `of` reading is multiplication in
+@@ -1195,3 +1195,6 @@
+ public func formatNumberForDisplay(_ value: Double) -> String {
+     formatDisplayValue(value)
+ }
++
++/// Set when a lane that Rust lacks answered the line.
++nonisolated(unsafe) public var unportedLane = false
+\ No newline at end of file
+--- a/Sources/NumlexCore/Engine/MixedUnitEngine.swift
++++ b/Sources/NumlexCore/Engine/MixedUnitEngine.swift
+@@ -226,7 +226,9 @@
+                 sawDecimal = true
+                 i = line.index(after: i)
+             } else if grouping.contains(c) {
+-                i = line.index(after: i)
++                let next = line.index(after: i)
++                guard next < line.endIndex, line[next].isNumber else { break }
++                i = next
+             } else if c == "e" || c == "E" {
+                 i = line.index(after: i)
+                 if i < line.endIndex, line[i] == "+" || line[i] == "-" {
+--- a/Sources/NumlexCore/Engine/ReferenceEvaluation.swift
++++ b/Sources/NumlexCore/Engine/ReferenceEvaluation.swift
+@@ -440,9 +440,9 @@
+                                                decimalPlaces: decimalPlaces,
+                                                resolver: tokenResolver) {
+             case .result(let result):
+-                return result
++                unportedLane = true; return result
+             case .error(let message):
+-                return .error(message: message)
++                unportedLane = true; return .error(message: message)
+             case .notMine:
+                 break
+             }
+@@ -468,6 +468,7 @@
+             for p in m.operandPieces {
+                 if p.isWord, let w = p.word(), w.hasPrefix("r83tok"),
+                    let k = Int(w.dropFirst("r83tok".count)) {
++                    guard quantities.indices.contains(k) else { unportedLane = true; failed = true; break }
+                     guard let q = quantities[k] else { failed = true; break }
+                     let currency = q.unit.flatMap { isCurrencyCode($0) ? $0 : nil }
+                     ops.append(PercentageGrammar.OperandValue(
+--- a/Sources/NumlexCore/Engine/SyntaxHighlighting.swift
++++ b/Sources/NumlexCore/Engine/SyntaxHighlighting.swift
+@@ -387,10 +387,10 @@
+         let g = grps.joined(separator: "|")
+         if context.decimalComma {
+             let groupBranch = grps.isEmpty ? "" : "(?:\\d{1,3}(?:[\(g)]\\d{3})+|"
+-            return "(?:(?:\(groupBranch)\\d+)(?:[,.]\\d+)?|\\d+[,.]|[,.]\\d+|\\.\\d+)"
++            return "(?:\(groupBranch)\\d+)(?:[,.]\\d+)?|\\d+[,.]|[,.]\\d+|\\.\\d+)"
+         }
+         let groupBranch = grps.isEmpty ? "" : "(?:\\d{1,3}(?:[\(g)]\\d{3})+|"
+-        return "(?:(?:\(groupBranch)\\d+)\\.?\\d*|\\.\\d+)"
++        return "(?:\(groupBranch)\\d+)\\.?\\d*|\\.\\d+)"
+     }
+ 
+     /// The natural-line number variant (grouped | plain | leading-dot,

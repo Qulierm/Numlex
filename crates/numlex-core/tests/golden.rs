@@ -8,6 +8,8 @@ mod lines;
 mod sheets;
 #[path = "golden/units.rs"]
 mod units;
+#[path = "golden/view.rs"]
+mod view;
 
 use numlex_core::format::{display_value, shortest};
 use numlex_core::normalize::normalize;
@@ -129,5 +131,13 @@ fn lines_match_swift() {
 #[test]
 fn sheets_match_swift() {
     let recorded = recording("sheets.tsv", include_str!("golden/sheets.tsv"));
-    sheets::compare(&recorded);
+    let fixture = sheets::Fixture::new();
+    sheets::compare(&recorded, |sheet| fixture.answer(sheet));
+}
+
+#[test]
+fn views_match_swift() {
+    let units = units::Fixture::new();
+    let recorded = recording("view.tsv", include_str!("golden/view.tsv"));
+    sheets::compare(&recorded, |sheet| view::answer(&units, sheet));
 }

@@ -17,7 +17,7 @@ pub struct Fixture {
     units: Units,
 }
 
-fn unescape(text: &str) -> String {
+pub fn unescape(text: &str) -> String {
     let mut out = String::new();
     let mut chars = text.chars();
     while let Some(c) = chars.next() {
@@ -163,7 +163,7 @@ fn token_text(location: usize, state: &TokenState) -> String {
     format!("{location} {body}")
 }
 
-fn seeded(profile: &str) -> Names {
+pub fn seeded(profile: &str) -> Names {
     let mut names = Names::default();
     if profile == "constants" {
         names.set_constant("TAX", Value::plain(0.2));
@@ -183,11 +183,11 @@ fn local_units(profile: &str) -> Option<UnitSystem> {
     }
 }
 
-fn line_uuid(index: usize) -> String {
+pub fn line_uuid(index: usize) -> String {
     format!("A0000000-0000-4000-8000-{index:012}")
 }
 
-fn parse_refs(raw: &str, ids: &[String]) -> Vec<AnswerReference> {
+pub fn parse_refs(raw: &str, ids: &[String]) -> Vec<AnswerReference> {
     if raw.is_empty() {
         return Vec::new();
     }
@@ -272,8 +272,7 @@ impl Fixture {
 }
 
 /// Recorded rows: `name, mode, format, profile, content, refs, expected`.
-pub fn compare(recorded: &str) {
-    let fixture = Fixture::new();
+pub fn compare(recorded: &str, answer: impl Fn(&str) -> String) {
     let mut failures = Vec::new();
     let mut count = 0usize;
     for row in recorded.lines() {
@@ -281,7 +280,7 @@ pub fn compare(recorded: &str) {
             panic!("bad row {row:?}")
         };
         let expected = unescape(expected);
-        let got = fixture.answer(input);
+        let got = answer(input);
         count += 1;
         if got != expected {
             let sw: Vec<&str> = expected.split('\n').collect();
@@ -292,8 +291,9 @@ pub fn compare(recorded: &str) {
                 .position(|(a, b)| a != b)
                 .unwrap_or(sw.len().min(rs.len()));
             failures.push(format!(
-                "{}: line {first}: swift {:?}, rust {:?} (lines {} vs {})",
+                "{}: {:?} line {first}: swift {:?}, rust {:?} (lines {} vs {})",
                 input.split('\t').take(4).collect::<Vec<_>>().join(" "),
+                input.split('\t').nth(4).and_then(|text| text.split("\\n").nth(first)),
                 sw.get(first),
                 rs.get(first),
                 sw.len(),

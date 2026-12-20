@@ -402,6 +402,15 @@ pub(crate) fn evaluate_forms(
     }
 }
 
+/// Whether the line reads as a percent phrase, finished or not.
+pub fn has_shape(line: &str, names: &Names) -> bool {
+    if division_as_percent(line).is_some() {
+        return true;
+    }
+    let pieces = pieces(line);
+    !pieces.is_empty() && forms(names).any(|form| !matches!(fit(&form, &pieces, names), Fit::No))
+}
+
 /// `None` when the line is no percent phrase.
 pub fn evaluate(
     line: &str,
