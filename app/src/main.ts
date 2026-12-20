@@ -197,6 +197,32 @@ async function importSheetFile() {
   select(sheet.id);
 }
 
+/** Copies sheets and folders from the macOS app into this library. */
+async function importFromMac() {
+  const imported = await backend.importMacOs();
+  const folderIds = new Set(library.folders.map((folder) => folder.id));
+  for (const folder of imported.folders) {
+    if (!folderIds.has(folder.id)) {
+      library.folders.push(folder);
+      folderIds.add(folder.id);
+    }
+  }
+  const sheetIds = new Set(library.sheets.map((sheet) => sheet.id));
+  let first: Sheet | undefined;
+  let count = 0;
+  for (const sheet of imported.sheets) {
+    if (sheetIds.has(sheet.id)) continue;
+    library.sheets.push(sheet);
+    sheetIds.add(sheet.id);
+    first ??= sheet;
+    count++;
+  }
+  if (!first) return 0;
+  folder = first.folder;
+  select(first.id);
+  return count;
+}
+
 /** Saves the selected sheet as a portable .nlx file. */
 async function exportSheetFile() {
   const sheet = selected();
@@ -461,7 +487,7 @@ function showSettings() {
       old,
       new: next,
     });
-  });
+  }, importFromMac);
 }
 
 function removeSheet(sheet: Sheet) {

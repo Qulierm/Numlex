@@ -52,6 +52,8 @@ pub enum Request {
     Recalc,
     /// The bundled sales-tax presets for the settings dialog.
     TaxPresets,
+    /// Reads sheets and folders from the macOS app's store.
+    ImportMacOs,
     /// Evaluates a sheet under two regional formats and lists changed answers.
     RegionPreview {
         sheet: String,
@@ -195,6 +197,10 @@ impl Worker {
             Request::Recalc => {
                 self.samples.clear();
                 Ok(json!(null))
+            }
+            Request::ImportMacOs => {
+                let imported = store::macos_store().unwrap_or_default();
+                serde_json::to_value(imported).map_err(|error| error.to_string())
             }
             Request::TaxPresets => Ok(json!(numlex_core::financial::TaxPresets::all()
                 .iter()

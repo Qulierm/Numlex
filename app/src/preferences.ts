@@ -45,6 +45,7 @@ export function openSettings(
   current: () => Settings,
   apply: (settings: Settings) => void,
   regionChange?: (old: ReturnType<typeof environment>, next: ReturnType<typeof environment>) => Promise<string[]>,
+  migrate?: () => Promise<number>,
 ) {
   let settings = current();
   let families: Family[] = [];
@@ -247,6 +248,16 @@ export function openSettings(
           { edited: t("sortEdited"), created: t("sortCreated"), name: t("sortName") })),
       ),
       taxSection(),
+      migrate ? group(t("importMacTitle"),
+        row(t("importMac"), el("button", {
+          class: "button",
+          onclick: () => {
+            void migrate().then((count) => showMessage(
+              t("importMacTitle"),
+              count > 0 ? t("importMacDone").replace("{n}", String(count)) : t("importMacNone"),
+            )).catch(() => showMessage(t("importMacTitle"), t("importMacNone")));
+          },
+        }, t("importMac")), t("importMacCap"))) : false,
       el("div", { class: "about" },
         el("button", {
           class: "button",

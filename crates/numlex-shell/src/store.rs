@@ -176,6 +176,135 @@ fn salvage(data: &[u8]) -> Library {
 
 pub const VERSION: u32 = 1;
 
+/// The sheets and folders found in the macOS app's store.
+#[derive(Debug, Default, PartialEq, Serialize)]
+pub struct MacImport {
+    pub sheets: Vec<Sheet>,
+    pub folders: Vec<Folder>,
+}
+
+fn apple_time(value: Option<&Value>) -> f64 {
+    value
+        .and_then(Value::as_f64)
+        .map(|seconds| (seconds + 978_307_200.0) * 1000.0)
+        .unwrap_or(0.0)
+}
+
+/// Reads the macOS app's store JSON (seconds since 2001, `lineIDs`,
+/// `references`) and converts the parts that survive into this app's model.
+pub fn parse_macos_store(data: &[u8]) -> Option<MacImport> {
+    let root: Value = serde_json::from_slice(data).ok()?;
+    let object = root.as_object()?;
+    let folders: Vec<Folder> = object
+        .get("folders")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|folder| {
+            let folder = folder.as_object()?;
+            Some(Folder {
+                id: folder.get("id")?.as_str()?.to_owned(),
+                title: folder.get("title")?.as_str()?.to_owned(),
+            })
+        })
+        .collect();
+    let mut sheets = Vec::new();
+    for raw in object.get("sheets").and_then(Value::as_array).into_iter().flatten() {
+        let Some(sheet) = raw.as_object() else { continue };
+        let (Some(id), Some(title), Some(content)) = (
+            sheet.get("id").and_then(Value::as_str),
+            sheet.get("title").and_then(Value::as_str),
+            sheet.get("content").and_then(Value::as_str),
+        ) else {
+            continue;
+        };
+        let strings = |key: &str| -> Vec<String> {
+            sheet
+                .get(key)
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .filter_map(Value::as_str)
+                .map(str::to_owned)
+                .collect()
+        };
+        let line_ids = strings("lineIDs");
+        let links = sheet
+            .get("references")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(|reference| {
+                let reference = reference.as_object()?;
+                let source = reference.get("sourceLineID")?.as_str()?.to_owned();
+                let label_line = reference.get("labelLine")?.as_u64()? as usize;
+                let location = reference.get("location")?.as_u64()? as usize;
+                Some(Link { source, label_line, location })
+            })
+            .collect();
+        let answer_display = sheet
+            .get("answerDisplay")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(|format| {
+                let format = format.as_object()?;
+                let line_id = format.get("lineID")?.as_str()?.to_owned();
+                let decimal_places = format.get("decimalPlaces")?.as_i64()?;
+                let notation = format
+                    .get("notation")
+                    .and_then(Value::as_str)
+                    .map(str::to_owned);
+                Some(AnswerFormat {
+                    line_id,
+                    decimal_places: decimal_places.clamp(0, 10) as usize,
+                    notation,
+                })
+            })
+            .collect();
+        let highlights = sheet
+            .get("highlights")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(|highlight| {
+                let highlight = highlight.as_object()?;
+                Some(Highlight {
+                    line_id: highlight.get("lineID")?.as_str()?.to_owned(),
+                    color: highlight.get("color")?.as_str()?.to_owned(),
+                })
+            })
+            .collect();
+        sheets.push(Sheet {
+            id: id.to_owned(),
+            title: title.to_owned(),
+            is_title_custom: sheet.get("isTitleCustom").and_then(Value::as_bool).unwrap_or(false),
+            content: content.to_owned(),
+            line_ids,
+            links,
+            folder: sheet.get("folderID").and_then(Value::as_str).map(str::to_owned),
+            created_at: apple_time(sheet.get("createdAt")),
+            modified_at: apple_time(sheet.get("modifiedAt")),
+            highlights,
+            answer_display,
+        });
+    }
+    Some(MacImport { sheets, folders })
+}
+
+/// The default macOS app store, or the one named by `NUMLEX_MACOS_STORE`.
+pub fn macos_store() -> Option<MacImport> {
+    let path = if let Some(path) = std::env::var_os("NUMLEX_MACOS_STORE") {
+        PathBuf::from(path)
+    } else if cfg!(target_os = "macos") {
+        PathBuf::from(std::env::var_os("HOME")?)
+            .join("Library/Application Support/Numlex/store.json")
+    } else {
+        return None;
+    };
+    parse_macos_store(&fs::read(path).ok()?)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -218,6 +347,36 @@ mod tests {
         assert_eq!(store.library.sheets.len(), 1);
         let Some(Issue::Recovered { backup }) = &store.issue else { panic!("{:?}", store.issue) };
         assert_eq!(fs::read_to_string(backup).unwrap(), damaged);
+    }
+
+    #[test]
+    fn the_macos_store_keeps_sheets_folders_links_and_metadata() {
+        let swift = br#"{
+            "version": 2,
+            "sheets": [{
+                "id":"11111111-1111-4111-8111-111111111111",
+                "title":"Trip",
+                "content":"5\n\uFFFC",
+                "lineIDs":["11111111-1111-4111-8111-111111111111","22222222-2222-4222-8222-222222222222"],
+                "references":[{"id":"33333333-3333-4333-8333-333333333333","sourceLineID":"11111111-1111-4111-8111-111111111111","labelLine":1,"location":2}],
+                "folderID":"44444444-4444-4444-8444-444444444444",
+                "createdAt":0, "modifiedAt":60, "isTitleCustom":true,
+                "answerDisplay":[{"lineID":"11111111-1111-4111-8111-111111111111","decimalPlaces":4,"notation":"scientific"}],
+                "highlights":[{"lineID":"22222222-2222-4222-8222-222222222222","color":"green"}]
+            }],
+            "folders":[{"id":"44444444-4444-4444-8444-444444444444","title":"Travel"}]
+        }"#;
+        let imported = parse_macos_store(swift).unwrap();
+        assert_eq!(imported.folders[0].title, "Travel");
+        let sheet = &imported.sheets[0];
+        assert_eq!(sheet.title, "Trip");
+        assert_eq!(sheet.line_ids.len(), 2);
+        assert_eq!(sheet.links[0].source, "11111111-1111-4111-8111-111111111111");
+        assert_eq!(sheet.links[0].location, 2);
+        assert_eq!(sheet.answer_display[0].decimal_places, 4);
+        assert_eq!(sheet.highlights[0].color, "green");
+        assert_eq!(sheet.created_at, 978_307_200_000.0);
+        assert_eq!(sheet.modified_at, 978_307_260_000.0);
     }
 
     #[test]

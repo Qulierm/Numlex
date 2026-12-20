@@ -228,7 +228,12 @@
     "taxName": "Tax name",
     "taxNameCap": "Accepted case-insensitively in tax phrases; defaults to Sales Tax.",
     "taxRate": "Tax rate",
-    "taxRateCap": "Percent used by + VAT, VAT on, pre-tax and gross phrases. Leave empty to disable automatic tax."
+    "taxRateCap": "Percent used by + VAT, VAT on, pre-tax and gross phrases. Leave empty to disable automatic tax.",
+    "importMac": "Import Sheets from Numlex for macOS",
+    "importMacCap": "Copies sheets and folders from the macOS app. Existing sheets stay; settings are not copied.",
+    "importMacTitle": "Import from macOS",
+    "importMacDone": "Imported: {n}.",
+    "importMacNone": "No sheets were found in the macOS app."
   },
   "ru": {
     "newSheet": "Новый лист",
@@ -460,7 +465,12 @@
     "taxName": "Название налога",
     "taxNameCap": "Принимается в налоговых фразах без учёта регистра; по умолчанию Sales Tax.",
     "taxRate": "Ставка налога",
-    "taxRateCap": "Процент для фраз + VAT, VAT on, pre-tax и gross. Оставьте пустым, чтобы отключить автоматический налог."
+    "taxRateCap": "Процент для фраз + VAT, VAT on, pre-tax и gross. Оставьте пустым, чтобы отключить автоматический налог.",
+    "importMac": "Импортировать листы из Numlex для macOS",
+    "importMacCap": "Копирует листы и папки из приложения для macOS. Существующие листы остаются; настройки не переносятся.",
+    "importMacTitle": "Импорт из macOS",
+    "importMacDone": "Импортировано: {n}.",
+    "importMacNone": "В приложении для macOS листы не найдены."
   },
   "de": {
     "newSheet": "Neues Blatt",
@@ -691,7 +701,12 @@
     "taxName": "Steuername",
     "taxNameCap": "Wird in Steuerphrasen ohne Beachtung der Groß-/Kleinschreibung akzeptiert; Standard Sales Tax.",
     "taxRate": "Steuersatz",
-    "taxRateCap": "Prozent für + VAT, VAT on, pre-tax und gross. Leer lassen, um die automatische Steuer zu deaktivieren."
+    "taxRateCap": "Prozent für + VAT, VAT on, pre-tax und gross. Leer lassen, um die automatische Steuer zu deaktivieren.",
+    "importMac": "Blätter aus Numlex für macOS importieren",
+    "importMacCap": "Kopiert Blätter und Ordner aus der macOS-App. Vorhandene Blätter bleiben; Einstellungen werden nicht übernommen.",
+    "importMacTitle": "Von macOS importieren",
+    "importMacDone": "Importiert: {n}.",
+    "importMacNone": "In der macOS-App wurden keine Blätter gefunden."
   },
   "fr": {
     "newSheet": "Nouvelle feuille",
@@ -922,7 +937,12 @@
     "taxName": "Nom de la taxe",
     "taxNameCap": "Accepté sans distinction de casse dans les phrases fiscales ; par défaut Sales Tax.",
     "taxRate": "Taux de taxe",
-    "taxRateCap": "Pourcentage utilisé par + VAT, VAT on, pre-tax et gross. Laissez vide pour désactiver la taxe automatique."
+    "taxRateCap": "Pourcentage utilisé par + VAT, VAT on, pre-tax et gross. Laissez vide pour désactiver la taxe automatique.",
+    "importMac": "Importer les feuilles de Numlex pour macOS",
+    "importMacCap": "Copie les feuilles et dossiers de l’application macOS. Les feuilles existantes restent ; les réglages ne sont pas copiés.",
+    "importMacTitle": "Importer depuis macOS",
+    "importMacDone": "Importés : {n}.",
+    "importMacNone": "Aucune feuille n’a été trouvée dans l’application macOS."
   },
   "it": {
     "newSheet": "Nuovo foglio",
@@ -1153,7 +1173,12 @@
     "taxName": "Nome imposta",
     "taxNameCap": "Accettato senza distinzione di maiuscole nelle frasi fiscali; predefinito Sales Tax.",
     "taxRate": "Aliquota",
-    "taxRateCap": "Percentuale usata da + VAT, VAT on, pre-tax e gross. Lascia vuoto per disattivare l’imposta automatica."
+    "taxRateCap": "Percentuale usata da + VAT, VAT on, pre-tax e gross. Lascia vuoto per disattivare l’imposta automatica.",
+    "importMac": "Importa fogli da Numlex per macOS",
+    "importMacCap": "Copia fogli e cartelle dall’app macOS. I fogli esistenti restano; le impostazioni non vengono copiate.",
+    "importMacTitle": "Importa da macOS",
+    "importMacDone": "Importati: {n}.",
+    "importMacNone": "Nessun foglio trovato nell’app macOS."
   },
   "zh": {
     "newSheet": "新建工作表",
@@ -1383,6 +1408,11 @@
     "taxName": "税种名称",
     "taxNameCap": "在税务短语中不区分大小写；默认为 Sales Tax。",
     "taxRate": "税率",
-    "taxRateCap": "用于 + VAT、VAT on、pre-tax 和 gross 等短语的百分比。留空即关闭自动计税。"
+    "taxRateCap": "用于 + VAT、VAT on、pre-tax 和 gross 等短语的百分比。留空即关闭自动计税。",
+    "importMac": "从 macOS 版 Numlex 导入工作表",
+    "importMacCap": "复制 macOS 应用中的工作表和文件夹。现有工作表保留；设置不会复制。",
+    "importMacTitle": "从 macOS 导入",
+    "importMacDone": "已导入：{n}。",
+    "importMacNone": "macOS 应用中未找到工作表。"
   }
 }

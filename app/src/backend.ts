@@ -196,6 +196,8 @@ export const regionPreview = (preview: {
 }) => send<string[]>({ request: "regionPreview", ...preview });
 export const fonts = () => send<Family[]>({ request: "fonts" });
 export const taxPresets = () => send<TaxPreset[]>({ request: "taxPresets" });
+export interface MacImport { sheets: Sheet[]; folders: Folder[] }
+export const importMacOs = () => send<MacImport>({ request: "importMacOs" });
 
 /** Opens an https address in the system browser. */
 export const openUrl = (url: string) =>
