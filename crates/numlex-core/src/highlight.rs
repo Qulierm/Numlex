@@ -153,6 +153,16 @@ fn expression(line: &str, names: &mut Names, context: &Context) -> Spans {
             found.extend(all(r"\b(?:days?|weeks?|months?|years?)\b", line, Role::Unit));
             found
         }
+        Some(Answer::Clock { .. } | Answer::Laptime { .. }) => arithmetic(line, names, format),
+        Some(Answer::DateTime { .. } | Answer::Timestamp { .. } | Answer::Timecode { .. } | Answer::FrameCount { .. }) => {
+            let mut found = numbers(line, format);
+            found.extend(all(
+                r"\b(?:current|timestamp|iso8601|to|in|date)\b",
+                line,
+                Role::Unit,
+            ));
+            found
+        }
         Some(Answer::Error(_)) => {
             if natural {
                 natural_spans(line, names, format)

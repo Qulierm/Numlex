@@ -4,6 +4,8 @@
 use numlex_core::constants::{self, ConstantRow, ConstantStatus};
 use numlex_core::dates::Date;
 use numlex_core::financial::{FinancialContext, TaxPreferences};
+use numlex_core::temporal::context::{utc_from_seconds};
+use numlex_core::temporal::{AppLanguage, ClockStyle, CustomTimeZone, TemporalContext, TemporalPreferences, Zone};
 use numlex_core::line::{self, Context};
 use numlex_core::mixed::UnitSystem;
 use numlex_core::names::Names;
@@ -47,6 +49,39 @@ pub struct Environment {
     pub units: Vec<CustomUnit>,
     #[serde(default)]
     pub tax: TaxOptions,
+    #[serde(default)]
+    pub temporal: TemporalOptions,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct TemporalOptions {
+    pub hours_per_workday: f64,
+    pub holiday_region: String,
+    pub custom_time_zones: Vec<CustomTimeZone>,
+    /// Seconds since 1970; absent falls back to noon UTC on `today`.
+    pub now: Option<f64>,
+    pub time_zone: Option<String>,
+    pub utc_offset_seconds: Option<i32>,
+    pub locale_region: Option<String>,
+    pub clock_style: Option<String>,
+    pub language: Option<String>,
+}
+
+impl Default for TemporalOptions {
+    fn default() -> Self {
+        TemporalOptions {
+            hours_per_workday: 8.0,
+            holiday_region: "automatic".into(),
+            custom_time_zones: Vec::new(),
+            now: None,
+            time_zone: None,
+            utc_offset_seconds: None,
+            locale_region: None,
+            clock_style: None,
+            language: None,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -193,6 +228,7 @@ pub struct Prepared<'a> {
     today: Date,
     local_units: Option<UnitSystem>,
     decimal_places: usize,
+    temporal: numlex_core::temporal::TemporalContext,
     /// The constants.
     pub names: Names,
     pub presentation: Presentation,
@@ -224,6 +260,7 @@ impl Prepared<'_> {
             random,
             local_units: self.local_units,
             decimal_places: self.decimal_places,
+            temporal: Some(&self.temporal),
         }
     }
 
@@ -255,20 +292,76 @@ impl Prepared<'_> {
 impl Environment {
     pub fn prepare<'a>(&self, rates: &'a Rates) -> Prepared<'a> {
         let (year, month, day) = self.today;
+        let today = Date::new(year, month, day);
+        let mut format = self.format();
+        if matches!(self.region, Region::System) {
+            if let Some(style) = match self.temporal.clock_style.as_deref() {
+                Some("twentyFourHour") => Some(ClockStyle::TwentyFourHour),
+                Some("twelveHour") => Some(ClockStyle::TwelveHour),
+                _ => None,
+            } {
+                format.clock_style = style;
+            }
+        }
+        let fallback = TemporalContext::default_from(today, &format);
+        let now = self
+            .temporal
+            .now
+            .and_then(utc_from_seconds)
+            .unwrap_or(fallback.now);
+        let zone = self
+            .temporal
+            .time_zone
+            .as_deref()
+            .filter(|name| !name.is_empty())
+            .and_then(Zone::from_identifier)
+            .or_else(|| self.temporal.utc_offset_seconds.map(Zone::Fixed))
+            .unwrap_or(fallback.time_zone);
+        let clock_style = match self.temporal.clock_style.as_deref() {
+            Some("twelveHour") => ClockStyle::TwelveHour,
+            Some("twentyFourHour") => ClockStyle::TwentyFourHour,
+            _ => format.clock_style(),
+        };
+        let language = self
+            .temporal
+            .language
+            .as_deref()
+            .and_then(AppLanguage::from_code)
+            .unwrap_or(AppLanguage::En);
+        let locale_region = self
+            .temporal
+            .locale_region
+            .clone()
+            .filter(|region| !region.is_empty())
+            .or_else(|| format.locale_region().map(str::to_owned));
+        let preferences = TemporalPreferences::new(
+            self.temporal.hours_per_workday,
+            self.temporal.holiday_region.clone(),
+            self.temporal.custom_time_zones.clone(),
+        );
+        let temporal = TemporalContext::new(
+            now,
+            zone,
+            clock_style,
+            language,
+            preferences,
+            locale_region,
+        );
         let presentation = self.presentation.read();
         let max_denominator = self.presentation.max_denominator.clamp(2, 10_000);
         let pattern = Pattern::parse(&self.presentation.pattern);
         let mut prepared = Prepared {
-            format: self.format(),
+            format,
             units: UnitContext::default(),
             rates,
-            today: Date::new(year, month, day),
+            today,
             local_units: self.local_units.map(|system| match system {
                 System::Metric => UnitSystem::Metric,
                 System::Us => UnitSystem::Us,
                 System::Uk => UnitSystem::Uk,
             }),
             decimal_places: self.decimal_places,
+            temporal,
             names: Names::default(),
             is_presented: presentation != Presentation::default(),
             presentation,

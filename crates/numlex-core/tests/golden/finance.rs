@@ -152,6 +152,7 @@ fn result_text(answer: Option<&Answer>) -> String {
         }
         Some(Answer::Boolean(value)) => value.to_string(),
         Some(Answer::Error(message)) => format!("error {message}"),
+        _ => "other".into(),
     }
 }
 
@@ -187,6 +188,7 @@ pub fn compare(recorded: &str) {
             units: &units,
             rates: &fixture.rates,
             financial: Some(&fixture.financial),
+            temporal: None,
             today: Date::new(2026, 3, 15),
             random: None,
             local_units: None,

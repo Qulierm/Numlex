@@ -7,6 +7,12 @@ export interface NamedRow {
   value: string;
 }
 
+export interface CustomTimeZoneRow {
+  id: string;
+  name: string;
+  identifier: string;
+}
+
 export const roles = [
   "numbers", "operators", "variables", "units", "specifiers", "headings", "comments", "labels",
 ] as const;
@@ -99,6 +105,9 @@ const defaults = {
   taxPreset: "",
   taxName: "Sales Tax",
   taxRate: "",
+  holidayRegion: "automatic",
+  workHours: "8",
+  customTimeZones: [] as CustomTimeZoneRow[],
 };
 
 type Widened<K, T> = K extends Choice ? Choices[K][number] : T extends string ? string : T;
@@ -155,6 +164,16 @@ export function readSettings(saved: unknown): Settings {
   );
   settings.constants = readRows(stored.constants);
   settings.units = readRows(stored.units);
+  const zones = Array.isArray(stored.customTimeZones) ? stored.customTimeZones : [];
+  settings.customTimeZones = zones
+    .filter((zone): zone is Record<string, unknown> => Boolean(zone) && typeof zone === "object")
+    .map((zone) => ({
+      id: typeof zone.id === "string" && zone.id ? zone.id : crypto.randomUUID(),
+      name: typeof zone.name === "string" ? zone.name : "",
+      identifier: typeof zone.identifier === "string" ? zone.identifier : "",
+    }))
+    .filter((zone) => zone.name !== "" || zone.identifier !== "")
+    .slice(0, 100);
   return settings as Settings;
 }
 
@@ -193,7 +212,33 @@ export function environment(settings: Settings): Environment {
       name: settings.taxName,
       ratePercent: taxRateValue(settings.taxRate, settings.region, decimal, grouping),
     },
+    temporal: {
+      hoursPerWorkday: workHoursValue(settings.workHours),
+      holidayRegion: settings.holidayRegion || "automatic",
+      customTimeZones: settings.customTimeZones,
+      now: now.getTime() / 1000,
+      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      utcOffsetSeconds: -now.getTimezoneOffset() * 60,
+      localeRegion: settings.region === "system" ? localeRegion() : undefined,
+      clockStyle: settings.region === "system" ? clockStyle() : undefined,
+    },
   };
+}
+
+function workHoursValue(text: string): number {
+  const value = Number(text.trim().replace(",", "."));
+  return Number.isFinite(value) ? value : 8;
+}
+
+function localeRegion(): string | undefined {
+  const locale = Intl.DateTimeFormat().resolvedOptions().locale;
+  const match = /[-_]([A-Za-z]{2})(?:[-_]|$)/.exec(locale);
+  return match?.[1]?.toUpperCase();
+}
+
+function clockStyle(): string {
+  const cycle = new Intl.DateTimeFormat(undefined, { hour: "numeric" }).resolvedOptions().hourCycle;
+  return cycle === "h23" || cycle === "h24" ? "twentyFourHour" : "twelveHour";
 }
 
 /** The tax-rate field text as a finite percent, or null when unset/invalid. */

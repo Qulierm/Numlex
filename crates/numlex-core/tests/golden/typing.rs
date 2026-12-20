@@ -28,6 +28,7 @@ pub fn typed(format: &NumberFormat, input: &str, units: &UnitContext) -> String 
         random: None,
         local_units: None,
         decimal_places: 7,
+        temporal: None,
     };
     format_line(input, &ALL, &Names::default(), &context).unwrap_or_else(|| "-".into())
 }

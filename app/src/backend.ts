@@ -118,6 +118,20 @@ export interface Environment {
   constants: { name: string; value: string }[];
   units: { name: string; definition: string }[];
   tax: { preset: string; name: string; ratePercent: number | null };
+  temporal: {
+    hoursPerWorkday: number;
+    holidayRegion: string;
+    customTimeZones: { id: string; name: string; identifier: string }[];
+    now: number;
+    timeZone?: string;
+    utcOffsetSeconds: number;
+    localeRegion?: string;
+    clockStyle?: string;
+  };
+}
+
+export interface TemporalOptions {
+  holidayRegions: string[];
 }
 
 export interface TaxPreset {
@@ -198,6 +212,9 @@ export const regionPreview = (preview: {
 }) => send<string[]>({ request: "regionPreview", ...preview });
 export const fonts = () => send<Family[]>({ request: "fonts" });
 export const taxPresets = () => send<TaxPreset[]>({ request: "taxPresets" });
+export const temporalOptions = () => send<TemporalOptions>({ request: "temporalOptions" });
+export const validateTimeZones = (zones: { id: string; name: string; identifier: string }[]) =>
+  send<string[]>({ request: "validateTimeZones", zones });
 export interface MacImport { sheets: Sheet[]; folders: Folder[] }
 export const importMacOs = () => send<MacImport>({ request: "importMacOs" });
 

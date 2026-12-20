@@ -15,6 +15,35 @@ pub enum Answer {
     Money { value: f64, code: String },
     Date { date: Date, show_year: bool },
     Boolean(bool),
+    /// A wall-clock value (an instant of day), with a whole-day offset.
+    Clock {
+        hour: i64,
+        minute: i64,
+        second: i64,
+        has_seconds: bool,
+        day_offset: i32,
+    },
+    /// An elapsed/laptime value in seconds.
+    Laptime { seconds: f64 },
+    /// A calendar date-time: wall components plus the UTC offset of the
+    /// presentation zone; `iso` selects the canonical ISO 8601 text.
+    DateTime {
+        year: i64,
+        month: i64,
+        day: i64,
+        hour: i64,
+        minute: i64,
+        second: i64,
+        has_seconds: bool,
+        utc_offset_seconds: i32,
+        iso: bool,
+    },
+    /// An epoch-seconds value.
+    Timestamp { seconds: f64 },
+    /// A video timecode: total frames at a frame rate.
+    Timecode { frames: i64, fps: i32 },
+    /// A whole frame count.
+    FrameCount { frames: i64 },
     Error(Cow<'static, str>),
 }
 

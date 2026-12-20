@@ -41,6 +41,13 @@ pub struct NumberFormat {
     /// Sheets saved before regional settings existed: fractions stay
     /// ungrouped and every comma outside a call is a grouping comma.
     pub legacy: bool,
+    /// The regional preset behind the separators, when one is known.
+    /// The legacy context is `None` but still uses US conventions.
+    pub region: Option<NumberRegion>,
+    /// Clock presentation for temporal answers (`6:00 pm` or `18:00`).
+    /// Legacy and North America use 12-hour; Western and Eastern Europe
+    /// use 24-hour. The shell can override this through `TemporalContext`.
+    pub clock_style: crate::temporal::ClockStyle,
 }
 
 impl NumberFormat {
@@ -53,6 +60,28 @@ impl NumberFormat {
             compact_notation: false,
             convert_foreign_on_paste: false,
             legacy: true,
+            region: None,
+            clock_style: crate::temporal::ClockStyle::TwelveHour,
+        }
+    }
+
+    /// The clock style the number preset implies.
+    pub fn clock_style(&self) -> crate::temporal::ClockStyle {
+        self.clock_style
+    }
+
+    /// The region a temporal context uses for automatic holiday
+    /// resolution. The fixed presets mirror Swift's locale identifiers
+    /// (en_US, de_DE, ru_RU); the legacy context is en_US.
+    pub fn locale_region(&self) -> Option<&'static str> {
+        if self.legacy {
+            return Some("US");
+        }
+        match self.region {
+            Some(NumberRegion::NorthAmerica) => Some("US"),
+            Some(NumberRegion::WesternEurope) => Some("DE"),
+            Some(NumberRegion::EasternEurope) => Some("RU"),
+            _ => None,
         }
     }
 
@@ -66,7 +95,7 @@ impl NumberFormat {
             NumberRegion::WesternEurope => (',', '.', vec![]),
             NumberRegion::EasternEurope => (',', '\u{a0}', vec!['\u{a0}', ' ']),
         };
-        NumberFormat {
+        let format = NumberFormat {
             decimal_separator: decimal,
             grouping_separator: grouping,
             input_grouping: input,
@@ -74,7 +103,22 @@ impl NumberFormat {
             compact_notation: prefs.use_compact_notation,
             convert_foreign_on_paste: prefs.convert_foreign_on_paste,
             legacy: false,
-        }
+            region: match prefs.region {
+                NumberRegion::System => None,
+                other => Some(other),
+            },
+            clock_style: match prefs.region {
+                NumberRegion::NorthAmerica => crate::temporal::ClockStyle::TwelveHour,
+                NumberRegion::WesternEurope | NumberRegion::EasternEurope => {
+                    crate::temporal::ClockStyle::TwentyFourHour
+                }
+                NumberRegion::System if decimal == ',' => {
+                    crate::temporal::ClockStyle::TwentyFourHour
+                }
+                NumberRegion::System => crate::temporal::ClockStyle::TwelveHour,
+            },
+        };
+        format
     }
 
     pub fn decimal_comma(&self) -> bool {

@@ -38,6 +38,7 @@ pub mod reference;
 pub mod region;
 pub mod sheet;
 pub mod statistics;
+pub mod temporal;
 pub mod text;
 pub mod tokenizer;
 pub mod typing;

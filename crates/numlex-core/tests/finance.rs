@@ -30,6 +30,7 @@ fn context_for<'a>(
         units,
         rates,
         financial: Some(financial),
+        temporal: None,
         today: Date::new(2026, 3, 15),
         random: None,
         local_units: None,

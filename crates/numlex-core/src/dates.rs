@@ -218,6 +218,9 @@ const SHORT_MONTHS: [&str; 12] =
 
 /// `Jun 17`, `Jun 17, 2027`.
 pub fn display(date: Date, show_year: bool) -> String {
+    if !(1..=12).contains(&date.month) {
+        return String::new();
+    }
     let month = SHORT_MONTHS[date.month as usize - 1];
     if show_year { format!("{month} {}, {}", date.day, date.year) } else { format!("{month} {}", date.day) }
 }

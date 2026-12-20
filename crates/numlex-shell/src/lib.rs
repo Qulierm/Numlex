@@ -52,6 +52,10 @@ pub enum Request {
     Recalc,
     /// The bundled sales-tax presets for the settings dialog.
     TaxPresets,
+    /// The holiday-region choices for the settings dialog.
+    TemporalOptions,
+    /// The live validation state of the custom timezone rows.
+    ValidateTimeZones { zones: Vec<numlex_core::temporal::CustomTimeZone> },
     /// Reads sheets and folders from the macOS app's store.
     ImportMacOs,
     /// Marks the first-launch welcome as seen.
@@ -214,6 +218,31 @@ impl Worker {
             Request::ImportMacOs => {
                 let imported = store::macos_store().unwrap_or_default();
                 serde_json::to_value(imported).map_err(|error| error.to_string())
+            }
+            Request::TemporalOptions => Ok(json!({
+                "holidayRegions": numlex_core::temporal::HolidayCatalog::shared()
+                    .map(|catalog| catalog.countries.clone())
+                    .unwrap_or_default(),
+            })),
+            Request::ValidateTimeZones { zones } => {
+                let catalog = numlex_core::temporal::TimezoneCatalog::shared();
+                let states = numlex_core::temporal::timezone_editor::custom_time_zone_states(
+                    &zones,
+                    catalog,
+                );
+                let names: Vec<&'static str> = states
+                    .into_iter()
+                    .map(|state| match state {
+                        numlex_core::temporal::timezone_editor::CustomTimeZoneState::Empty => "empty",
+                        numlex_core::temporal::timezone_editor::CustomTimeZoneState::Incomplete => "incomplete",
+                        numlex_core::temporal::timezone_editor::CustomTimeZoneState::InvalidName => "invalidName",
+                        numlex_core::temporal::timezone_editor::CustomTimeZoneState::Duplicate => "duplicate",
+                        numlex_core::temporal::timezone_editor::CustomTimeZoneState::BuiltInCollision => "builtInCollision",
+                        numlex_core::temporal::timezone_editor::CustomTimeZoneState::UnknownZone => "unknownZone",
+                        numlex_core::temporal::timezone_editor::CustomTimeZoneState::Active => "active",
+                    })
+                    .collect();
+                Ok(json!(names))
             }
             Request::TaxPresets => Ok(json!(numlex_core::financial::TaxPresets::all()
                 .iter()
@@ -400,6 +429,20 @@ mod tests {
         let region = json!({ "region": "westernEurope" });
         let text = ask(&mut worker(), "", json!({ "request": "paste", "text": "1,234.56 km" }), region);
         assert_eq!(text, "1.234,56 km");
+    }
+
+    #[test]
+    fn temporal_settings_reach_the_lanes() {
+        let view = ask(&mut worker(), "6pm\n6pm + 2 hours", json!({}), json!({
+            "region": "system",
+            "temporal": {
+                "now": 1554112800.0, "timeZone": "UTC", "utcOffsetSeconds": 0,
+                "clockStyle": "twentyFourHour", "hoursPerWorkday": 8,
+                "holidayRegion": "automatic"
+            }
+        }));
+        assert_eq!(view["rows"][0]["text"], "18:00");
+        assert_eq!(view["rows"][1]["text"], "20:00");
     }
 
     #[test]

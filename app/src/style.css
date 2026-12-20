@@ -1234,3 +1234,33 @@ dialog.closing::backdrop {
   min-width: 128px;
   margin-top: 10px;
 }
+
+/* Dates and times */
+
+.zone-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 6px 0 10px;
+}
+
+.zone-row {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.zone-row .field {
+  width: 100%;
+}
+
+.zone-status {
+  min-width: 28px;
+  font-size: 11px;
+  color: var(--secondary);
+}
+
+.zone-status.problem {
+  color: var(--danger);
+}

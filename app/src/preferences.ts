@@ -26,12 +26,13 @@ import {
 } from "./settings.ts";
 import { type Key, languages, t } from "./strings.ts";
 
-type Section = "general" | "notebook" | "editing" | "numbers" | "styling" | "constants";
+type Section = "general" | "notebook" | "editing" | "numbers" | "dates" | "styling" | "constants";
 const sections: [Section, Key][] = [
   ["general", "settingsGeneral"],
   ["notebook", "settingsNotebook"],
   ["editing", "settingsEditing"],
   ["numbers", "settingsNumbers"],
+  ["dates", "settingsDatesTimes"],
   ["styling", "settingsStyling"],
   ["constants", "settingsConstants"],
 ];
@@ -50,8 +51,29 @@ export function openSettings(
   let settings = current();
   let families: Family[] = [];
   let taxPresets: TaxPreset[] = [];
+  let holidayRegions: string[] = [];
+  let zoneStatusSetters: ((state: string) => void)[] = [];
+  let zoneRequest = 0;
   let showPreview: ((preview: Preview) => void)[] = [];
   let asked = 0;
+
+  const refreshZones = () => {
+    const request = ++zoneRequest;
+    const zones = settings.customTimeZones;
+    backend.validateTimeZones(zones).then((states) => {
+      if (request !== zoneRequest) return;
+      zoneStatusSetters.forEach((setState, i) => setState(states[i] ?? "empty"));
+    }).catch((error) => console.error("No timezone check:", error));
+  };
+  const zoneText: Record<string, string> = {
+    empty: "",
+    incomplete: t("timezonesStatusIncomplete"),
+    invalidName: t("timezonesStatusInvalidName"),
+    duplicate: t("timezonesStatusDuplicate"),
+    builtInCollision: t("timezonesStatusBuiltInCollision"),
+    unknownZone: t("timezonesStatusUnknownZone"),
+    active: t("timezonesStatusActive"),
+  };
 
   const page = el("div", { class: "page" });
   const nav = el("nav", { "aria-label": t("settings") });
@@ -341,6 +363,8 @@ export function openSettings(
         { off: t("off"), metric: t("metric"), us: t("us"), uk: t("uk") }), t("localUnitsCap"))),
     ],
 
+    dates: () => datesPage(),
+
     styling: () => [
       previewSheet(),
       group(t("typography"),
@@ -414,6 +438,93 @@ export function openSettings(
         field(t("taxRate"), settings.taxRate, 12, (value) => change({ taxRate: value }), "field short"), "%"),
         t("taxRateCap")),
     );
+  }
+
+  function datesPage(): (HTMLElement | false)[] {
+    const input = (label: string, value: string, maxlength: number, change: (text: string) => void, className = "field") => {
+      const field = el("input", {
+        class: className,
+        "aria-label": label,
+        maxlength,
+        spellcheck: "false",
+        autocorrect: "off",
+        autocapitalize: "off",
+        oninput: () => change(field.value),
+      });
+      field.value = value;
+      return field;
+    };
+    const regions = new Intl.DisplayNames(["en"], { type: "region" });
+    const hours = row(t("hoursPerWorkdayLabel"),
+      input(t("hoursPerWorkdayLabel"), settings.workHours, 10, (value) => change({ workHours: value }), "field short"),
+      t("hoursPerWorkdayCap"));
+    const zoneRows = settings.customTimeZones.map((zone, index) => {
+      const update = (patch: Partial<typeof zone>) => {
+        const customTimeZones = settings.customTimeZones.map((other, i) =>
+          i === index ? { ...other, ...patch } : other);
+        change({ customTimeZones });
+        void refreshZones();
+      };
+      const status = el("small", { class: "zone-status", role: "status" });
+      zoneStatusSetters.push((state) => {
+        status.textContent = zoneText[state] ?? "";
+        status.classList.toggle("problem", Boolean(state) && state !== "active" && state !== "empty");
+      });
+      return el("div", { class: "zone-row" },
+        input(t("timezonesName"), zone.name, 60, (value) => update({ name: value })),
+        input(t("timezonesIdentifier"), zone.identifier, 64, (value) => update({ identifier: value })),
+        status,
+        el("button", {
+          class: "tool",
+          "aria-label": `${t("timezonesDelete")}: ${zone.name}`,
+          title: t("timezonesDelete"),
+          onclick: () => set({ customTimeZones: settings.customTimeZones.filter((_, i) => i !== index) }),
+        }, icon("close")),
+      );
+    });
+    const addZone = () => {
+      if (settings.customTimeZones.length >= 100) return;
+      const taken = new Set(settings.customTimeZones.map((zone) => zone.name.trim().toLowerCase()));
+      let number = 1;
+      let name = "Alias";
+      while (taken.has(name.toLowerCase())) {
+        number += 1;
+        name = `Alias ${number}`;
+      }
+      set({
+        customTimeZones: [...settings.customTimeZones, { id: crypto.randomUUID(), name, identifier: "" }],
+      });
+      const rows = [...page.querySelectorAll<HTMLElement>(".zone-row")];
+      rows.at(-1)?.querySelector<HTMLInputElement>("input")?.select();
+    };
+    return [
+      group(t("datesTimesWork"),
+        row(t("holidayRegionLabel"), picker(t("holidayRegionLabel"), [
+          {
+            title: t("holidayRegionAutomatic"),
+            isChosen: settings.holidayRegion === "automatic",
+            choose: () => set({ holidayRegion: "automatic" }),
+          },
+          ...holidayRegions.map((code) => ({
+            title: `${code} — ${regions.of(code) ?? code}`,
+            isChosen: settings.holidayRegion === code,
+            choose: () => set({ holidayRegion: code }),
+          })),
+        ]), t("holidayRegionCap")),
+        hours,
+      ),
+      group(t("timezonesGroup"),
+        el("p", { class: "intro" }, t("timezonesIntro")),
+        settings.customTimeZones.length === 0
+          ? el("p", { class: "empty" }, `${t("timezonesEmptyTitle")}. ${t("timezonesEmptyCap")}`)
+          : el("div", { class: "zone-list" }, ...zoneRows),
+        el("button", {
+          class: "button",
+          disabled: settings.customTimeZones.length >= 100,
+          onclick: addZone,
+        }, icon("plus"), t("timezonesAdd")),
+      ),
+    ];
   }
 
   function patternField() {
@@ -592,6 +703,7 @@ export function openSettings(
   // Drawn again after a change, so the dialog speaks a new language at once.
   function draw() {
     showPreview = [];
+    zoneStatusSetters = [];
     dialog.setAttribute("aria-label", t("settings"));
     nav.replaceChildren(
       el("h2", {}, t("settings")),
@@ -618,6 +730,7 @@ export function openSettings(
       ...pages[section]().filter((part) => part !== false),
     );
     page.scrollTop = scroll;
+    if (section === "dates") void refreshZones();
     void refresh();
   }
 
@@ -648,6 +761,10 @@ export function openSettings(
     taxPresets = found;
     if (section === "general" && dialog.open) draw();
   }).catch((error) => console.error("No tax presets:", error));
+  backend.temporalOptions().then((found) => {
+    holidayRegions = found.holidayRegions;
+    if (section === "dates" && dialog.open) draw();
+  }).catch((error) => console.error("No temporal options:", error));
 }
 
 export const statisticNames = (): Record<Settings["statistic"], string> => ({

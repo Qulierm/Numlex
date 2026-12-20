@@ -5,7 +5,7 @@ use crate::answer::Answer;
 use crate::currency;
 use crate::display;
 use crate::duration;
-use crate::format::{display_value, group, mantissa, SCIENTIFIC_THRESHOLD};
+use crate::format::{display_value, mantissa, SCIENTIFIC_THRESHOLD};
 use crate::number::NumericKind;
 use crate::pattern::Pattern;
 use crate::region::NumberFormat;
@@ -73,10 +73,16 @@ impl Presentation {
             Answer::Number { value, unit: Some(code), .. } if display::is_currency_code(code) => {
                 self.money(*value, code, format)
             }
-            Answer::Number { value, unit: Some(unit), kind: NumericKind::Plain | NumericKind::Duration, .. }
-                if self.notation == Notation::Timespan && is_time(unit) =>
+            Answer::Number { value, unit: Some(unit), kind, .. }
+                if self.notation == Notation::Timespan
+                    && !matches!(kind, NumericKind::Duration | NumericKind::Timespan)
+                    && is_time(unit) =>
             {
-                self.signed(&timespan(*value, unit, places, format)?)
+                if let Some(span) = timespan(*value, unit, places, format) {
+                    self.signed(&span)
+                } else {
+                    self.signed(&plain()?)
+                }
             }
             Answer::Number { kind: NumericKind::Duration | NumericKind::Timespan | NumericKind::TimecodeSeconds, .. }
             | Answer::Number { fraction: Some(_), .. }
@@ -230,53 +236,9 @@ fn is_time(unit: &str) -> bool {
     resolve_expression(unit).is_some_and(|u| matches!(u.kind, UnitKind::Factor(d, _) if d == duration::TIME))
 }
 
-/// Spelled out from an hour on, short below: `4 hours 32 minutes`, `5 min 30 s`.
-/// Average months only appear next to years.
+/// The shared timespan text for a time-dimension quantity.
 fn timespan(value: f64, unit: &str, places: usize, format: &NumberFormat) -> Option<String> {
-    const YEAR: f64 = 31_556_952.0;
-    const PARTS: [(f64, &str, &str, &str); 7] = [
-        (YEAR, "yr", "yr", "yr"),
-        (YEAR / 12.0, "mo", "mo", "mo"),
-        (604_800.0, "week", "weeks", "wk"),
-        (86_400.0, "day", "days", "d"),
-        (3_600.0, "hour", "hours", "h"),
-        (60.0, "minute", "minutes", "min"),
-        (1.0, "second", "seconds", "s"),
-    ];
-    let UnitKind::Factor(_, seconds) = resolve_expression(unit)?.kind else { return None };
-    let round = |value: f64, places: usize| {
-        let scale = 10f64.powi(places as i32);
-        (value * scale).round() / scale
-    };
-    let places = places.min(10);
-    let mut rest = round((value * seconds).abs(), places.max(3));
-    if rest.is_nan() || rest > 8.64e15 {
-        return None;
-    }
-    let plain = format.without_compact_notation();
-    let (is_long, has_months) = (rest >= 3_600.0, rest >= YEAR);
-    let mut parts = Vec::new();
-    for (size, one, many, short) in PARTS {
-        if one == "mo" && !has_months {
-            continue;
-        }
-        let count = (rest / size).floor();
-        if count > 0.0 {
-            rest -= count * size;
-            let name = if !is_long { short } else if count == 1.0 { one } else { many };
-            let count = (count as u64).to_string();
-            let count = if format.display_grouping { group(&count, format.grouping_separator) } else { count };
-            parts.push(format!("{count} {name}"));
-        }
-    }
-    let milliseconds = round(rest * 1000.0, places);
-    if milliseconds > 0.0 && milliseconds < 1000.0 {
-        parts.push(format!("{} ms", display_value(milliseconds, places, &plain)));
-    }
-    if parts.is_empty() {
-        return Some("0 s".into());
-    }
-    Some(format!("{}{}", if value < 0.0 { "-" } else { "" }, parts.join(" ")))
+    crate::temporal::display::timespan_text_for_quantity(value, unit, places, format)
 }
 
 #[cfg(test)]
