@@ -208,7 +208,9 @@
     "formatTimespan": "Timespan",
     "formatCustom": "Custom",
     "customPatternInvalid": "Set a valid custom pattern in Settings to use Custom.",
-    "resetFormatting": "Reset Formatting to Defaults"
+    "resetFormatting": "Reset Formatting to Defaults",
+    "documentation": "Documentation",
+    "welcomeGetStarted": "Get Started"
   },
   "ru": {
     "newSheet": "Новый лист",
@@ -420,7 +422,9 @@
     "formatTimespan": "Промежуток",
     "formatCustom": "Свой",
     "customPatternInvalid": "Укажите корректный шаблон в настройках, чтобы использовать «Свой».",
-    "resetFormatting": "Сбросить форматирование"
+    "resetFormatting": "Сбросить форматирование",
+    "documentation": "Документация",
+    "welcomeGetStarted": "Начать"
   },
   "de": {
     "newSheet": "Neues Blatt",
@@ -631,7 +635,9 @@
     "formatTimespan": "Zeitspanne",
     "formatCustom": "Eigene",
     "customPatternInvalid": "Gib in den Einstellungen ein gültiges Muster an, um „Eigene“ zu nutzen.",
-    "resetFormatting": "Formatierung zurücksetzen"
+    "resetFormatting": "Formatierung zurücksetzen",
+    "documentation": "Dokumentation",
+    "welcomeGetStarted": "Loslegen"
   },
   "fr": {
     "newSheet": "Nouvelle feuille",
@@ -842,7 +848,9 @@
     "formatTimespan": "Durée",
     "formatCustom": "Personnalisé",
     "customPatternInvalid": "Définis un motif valide dans les Réglages pour utiliser Personnalisé.",
-    "resetFormatting": "Réinitialiser la mise en forme"
+    "resetFormatting": "Réinitialiser la mise en forme",
+    "documentation": "Documentation",
+    "welcomeGetStarted": "Commencer"
   },
   "it": {
     "newSheet": "Nuovo foglio",
@@ -1053,7 +1061,9 @@
     "formatTimespan": "Intervallo",
     "formatCustom": "Personalizzato",
     "customPatternInvalid": "Imposta un modello valido nelle Impostazioni per usare Personalizzato.",
-    "resetFormatting": "Ripristina formattazione"
+    "resetFormatting": "Ripristina formattazione",
+    "documentation": "Documentazione",
+    "welcomeGetStarted": "Inizia"
   },
   "zh": {
     "newSheet": "新建工作表",
@@ -1263,6 +1273,8 @@
     "formatTimespan": "时间跨度",
     "formatCustom": "自定义",
     "customPatternInvalid": "请在设置中填写有效的自定义模式以使用自定义格式。",
-    "resetFormatting": "恢复默认格式"
+    "resetFormatting": "恢复默认格式",
+    "documentation": "文档",
+    "welcomeGetStarted": "开始使用"
   }
 }

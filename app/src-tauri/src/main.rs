@@ -9,6 +9,21 @@ fn request(request: Request, shell: State<Shell>) -> Result<serde_json::Value, S
     shell.call(request)
 }
 
+#[tauri::command]
+fn open_url(url: String) -> Result<(), String> {
+    if !url.starts_with("https://") {
+        return Err("only https links open".into());
+    }
+    let status = if cfg!(target_os = "macos") {
+        std::process::Command::new("open").arg(&url).status()
+    } else if cfg!(target_os = "windows") {
+        std::process::Command::new("cmd").args(["/C", "start", "", &url]).status()
+    } else {
+        std::process::Command::new("xdg-open").arg(&url).status()
+    };
+    status.map(|_| ()).map_err(|error| error.to_string())
+}
+
 /// `--data-dir <dir>` or `NUMLEX_DATA_DIR` keeps test runs away from the
 /// user's sheets.
 fn data_directory() -> Option<PathBuf> {
@@ -22,7 +37,8 @@ fn data_directory() -> Option<PathBuf> {
 
 fn main() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![request])
+        .plugin(tauri_plugin_window_state::Builder::default().build())
+        .invoke_handler(tauri::generate_handler![request, open_url])
         .setup(|app| {
             let directory = data_directory().map_or_else(|| app.path().app_data_dir(), Ok)?;
             app.manage(Shell::start(directory));

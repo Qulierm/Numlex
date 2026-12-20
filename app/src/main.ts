@@ -28,6 +28,8 @@ let settings = readSettings(library.settings);
 // Before anything is drawn.
 setLanguage(settings.language);
 let folder: string | null = null;
+/** Session-only: no sidebar, no floating total. */
+let minimalMode = false;
 
 const notebook = document.querySelector<HTMLElement>("#notebook")!;
 const announcer = document.querySelector<HTMLElement>("#announcer")!;
@@ -473,22 +475,28 @@ const prefersDark = matchMedia("(prefers-color-scheme: dark)");
 
 function draw() {
   const { appearance, statistic } = settings;
-  applyLook(root, settings, appearance === "auto" ? prefersDark.matches : appearance === "dark");
+  const shown = {
+    ...settings,
+    sidebar: settings.sidebar && !minimalMode,
+    showTotal: settings.showTotal && !minimalMode,
+  };
+  root.classList.toggle("minimal-mode", minimalMode);
+  applyLook(root, shown, appearance === "auto" ? prefersDark.matches : appearance === "dark");
   answersEdge.setAttribute("aria-label", t("resizeAnswers"));
   sidebarEdge.setAttribute("aria-label", t("resizeSidebar"));
   showSidebar.title = t("showSheets");
   showSidebar.setAttribute("aria-label", t("showSheets"));
   totalTitle.textContent = statisticNames()[statistic];
-  layOut();
+  totalBar.hidden = minimalMode || !settings.showTotal || totals[0] === "";
+  layOut(shown.sidebar);
 }
 
 /** The columns as wide as wished, as long as the text keeps its room. */
-function layOut() {
-  const { sidebar } = settings;
+function layOut(sidebarShown = settings.sidebar && !minimalMode) {
   const sidebarWidth = within(settings.sidebarWidth, MIN_SIDEBAR,
     Math.max(MIN_SIDEBAR, innerWidth - MIN_TEXT - MIN_ANSWERS));
   answersWidth = within(settings.answersWidth, MIN_ANSWERS,
-    Math.max(MIN_ANSWERS, innerWidth - MIN_TEXT - (sidebar ? sidebarWidth : 0)));
+    Math.max(MIN_ANSWERS, innerWidth - MIN_TEXT - (sidebarShown ? sidebarWidth : 0)));
   root.style.setProperty("--sidebar", `${sidebarWidth}px`);
   root.style.setProperty("--answers", `${answersWidth}px`);
   sidebarEdge.setAttribute("aria-valuenow", String(sidebarWidth));
@@ -522,6 +530,11 @@ window.addEventListener("keydown", (event) => {
     if (key === "t") {
       event.preventDefault();
       editor.addSubtotal(true);
+    } else if (key === "m") {
+      event.preventDefault();
+      minimalMode = !minimalMode;
+      draw();
+      editor.view.focus();
     }
     return;
   }
@@ -546,7 +559,7 @@ window.addEventListener("contextmenu", (event) => {
 });
 prefersDark.addEventListener("change", draw);
 window.addEventListener("focus", () => void answer());
-window.addEventListener("resize", layOut);
+window.addEventListener("resize", () => layOut());
 
 draw();
 // What is there from the start does not move into place.

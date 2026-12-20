@@ -177,6 +177,10 @@ export const paste = (text: string, environment: Environment) =>
   send<string>({ request: "paste", text, environment });
 export const fonts = () => send<Family[]>({ request: "fonts" });
 
+/** Opens an https address in the system browser. */
+export const openUrl = (url: string) =>
+  inApp ? invoke<void>("open_url", { url }) : Promise.resolve(window.open(url, "_blank", "noopener,noreferrer"));
+
 const HOUR = 3_600_000;
 const MINUTE = 60_000;
 

@@ -398,6 +398,12 @@ button {
   transition: opacity 160ms 120ms;
 }
 
+.minimal-mode .show-sidebar {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .in-app.mac .show-sidebar {
   inset-inline-start: 88px;
 }
@@ -851,7 +857,13 @@ dialog:focus {
   color: var(--danger);
 }
 
-.version {
+.about {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.about .version {
   padding-top: 18px;
   color: var(--secondary);
 }

@@ -192,7 +192,13 @@ export function openSettings(current: () => Settings, apply: (settings: Settings
         row(t("sort"), pick(t("sort"), "sort",
           { edited: t("sortEdited"), created: t("sortCreated"), name: t("sortName") })),
       ),
-      el("p", { class: "version" }, `Numlex Desktop · ${t("version").replace("{n}", version)}`),
+      el("div", { class: "about" },
+        el("button", {
+          class: "button",
+          onclick: () => void backend.openUrl("https://numlex.tech/docs/"),
+        }, t("documentation")),
+        el("p", { class: "version" }, `Numlex Desktop · ${t("version").replace("{n}", version)}`),
+      ),
     ],
 
     notebook: () => [
