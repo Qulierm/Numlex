@@ -25,14 +25,6 @@
 - **Рабочие дни и часы:** `today + 10 workdays`, `55h in work days`,
   `workdays between May 1 and June 3`, `$500/workday * 4 weeks`.
 
-### Погода и места
-
-- **Погода:** `weather in Paris`, `Paris temperature`, `high in Paris`,
-  `low in Paris`, `feels like in Paris`.
-- **Координаты и расстояния:** `location of Paris`, `latitude of Paris`,
-  `longitude of Paris`, `distance between Paris and London`.
-- **Градусы, минуты и секунды:** `41°24'12" N`.
-
 ### Здесь ответ есть, но он неверный
 
 Эти строки относятся к тем же функциям, но сейчас показывают обычное число:

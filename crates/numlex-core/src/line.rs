@@ -7,6 +7,7 @@ use crate::dates::{self, Date};
 use crate::duration;
 use crate::financial::{self, FinancialContext};
 use crate::format::round_result;
+use crate::geo::{self, GeoContext};
 use crate::functions;
 use crate::integer;
 use crate::logic::{self, assignment, is_assignment};
@@ -25,6 +26,7 @@ use crate::region::NumberFormat;
 use crate::text::{has_number, trim, words};
 use crate::tokenizer::{tokenize, Token};
 use crate::units::{resolve_expression, Presentation, Quantity, UnitContext, UnitKind};
+use crate::weather::{self, WeatherContext};
 use std::collections::BTreeSet;
 
 /// Everything a line depends on besides its text and the names above it.
@@ -41,6 +43,10 @@ pub struct Context<'a> {
     pub local_units: Option<UnitSystem>,
     /// How many decimals token displays use. Answers keep full precision.
     pub decimal_places: usize,
+    /// Last-good weather snapshots and failure marks, when supplied.
+    pub weather: Option<&'a WeatherContext>,
+    /// Last-good place snapshots, pending and failure marks, when supplied.
+    pub geo: Option<&'a GeoContext>,
 }
 
 impl<'a> Context<'a> {
@@ -48,10 +54,30 @@ impl<'a> Context<'a> {
     pub fn financial(&self) -> &'a FinancialContext {
         self.financial.unwrap_or(&crate::financial::DEFAULTS)
     }
+
+    /// The weather context, or an empty one when the caller supplies none.
+    pub fn weather(&self) -> &WeatherContext {
+        let context: &WeatherContext = self.weather.unwrap_or(weather::empty_context());
+        context
+    }
+
+    /// The geography context, or an empty one when the caller supplies none.
+    pub fn geo(&self) -> &GeoContext {
+        let context: &GeoContext = self.geo.unwrap_or(geo::empty_context());
+        context
+    }
 }
 
 /// `None` for prose. An assignment adds its name to `names`.
 pub fn evaluate(line: &str, names: &mut Names, context: &Context) -> Option<Answer> {
+    // Weather and geography own only their strict grammars; anything else
+    // keeps flowing through the ordinary lanes.
+    if let Some(query) = weather::WeatherQuery::parse(line) {
+        return weather::eval_weather_line(&query, context.weather(), context.decimal_places);
+    }
+    if let Some(query) = geo::GeoQuery::parse(line, context.format) {
+        return geo::eval_geo_line(&query, context.geo(), context.decimal_places, context.format);
+    }
     if let Some(answer) = math_phrases::evaluate(line, names, context) {
         return Some(answer);
     }
@@ -110,6 +136,7 @@ fn phrase(line: &str, names: &Names, context: &Context) -> Option<Answer> {
         .or_else(|| financial::evaluate(line, names, context))
         .or_else(|| integer::evaluate(line, names, context.format))
         .or_else(|| phrases::pixels(line, context))
+        .or_else(|| geo::DMSParse::try_line(line, context.format))
         .or_else(|| phrases::cooking(line, context))
         .or_else(|| phrases::rate(line, context))
         .or_else(|| phrases::price(line, context.units))

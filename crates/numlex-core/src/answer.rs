@@ -1,6 +1,7 @@
 //! What a line evaluates to.
 
 use crate::dates::Date;
+use crate::geo::{DMSParts, GeoCoordinate};
 use crate::number::{NumericKind, Rational};
 use std::borrow::Cow;
 
@@ -15,6 +16,10 @@ pub enum Answer {
     Money { value: f64, code: String },
     Date { date: Date, show_year: bool },
     Boolean(bool),
+    /// A resolved place: its name, optional country and coordinate.
+    Location { name: String, country: Option<String>, coordinate: GeoCoordinate },
+    /// A decimal degree split into degrees, minutes and seconds.
+    Dms(DMSParts),
     Error(Cow<'static, str>),
 }
 

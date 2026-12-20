@@ -86,6 +86,16 @@ fn answer_text(answer: &Answer) -> String {
             format!("date {}-{}-{} {show_year}", date.year, date.month, date.day)
         }
         Answer::Boolean(b) => format!("bool {b}"),
+        Answer::Location { name, country, coordinate } => format!(
+            "location {name} {} {} {}",
+            country.as_deref().unwrap_or("-"),
+            shortest(coordinate.latitude),
+            shortest(coordinate.longitude)
+        ),
+        Answer::Dms(parts) => format!(
+            "dms {} {} {} {}",
+            parts.degrees, parts.minutes, shortest(parts.seconds), parts.negative
+        ),
         Answer::Error(message) => format!("error {message}"),
     }
 }
@@ -158,6 +168,19 @@ fn token_text(location: usize, state: &TokenState) -> String {
         } => {
             format!("int {value} {radix} {display}")
         }
+        TokenState::ActiveCoordinate {
+            coordinate,
+            place_name,
+            country,
+            display,
+        } => format!(
+            "coord {} {} {} {} {}",
+            place_name,
+            country.as_deref().unwrap_or("-"),
+            shortest(coordinate.latitude),
+            shortest(coordinate.longitude),
+            display
+        ),
         TokenState::Broken { line } => format!("broken {line}"),
     };
     format!("{location} {body}")
@@ -237,6 +260,8 @@ impl Fixture {
             random: Some(&random),
             local_units: local_units(profile),
             decimal_places: 2,
+            weather: None,
+            geo: None,
         };
         let mut names = seeded(profile);
         match mode {

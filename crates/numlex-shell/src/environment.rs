@@ -4,6 +4,7 @@
 use numlex_core::constants::{self, ConstantRow, ConstantStatus};
 use numlex_core::dates::Date;
 use numlex_core::financial::{FinancialContext, TaxPreferences};
+use numlex_core::geo::GeoContext;
 use numlex_core::line::{self, Context};
 use numlex_core::mixed::UnitSystem;
 use numlex_core::names::Names;
@@ -19,6 +20,7 @@ use numlex_core::names::Value;
 use numlex_core::typing::Typing;
 use numlex_core::units::custom::{self, CustomUnitRow, CustomUnitStatus};
 use numlex_core::units::UnitContext;
+use numlex_core::weather::WeatherContext;
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Deserialize)]
@@ -215,6 +217,16 @@ impl Prepared<'_> {
     }
 
     pub fn context<'a>(&'a self, random: Option<&'a RandomContext>) -> Context<'a> {
+        self.context_with(random, None, None)
+    }
+
+    /// The context with weather and geography snapshots threaded through.
+    pub fn context_with<'a>(
+        &'a self,
+        random: Option<&'a RandomContext>,
+        weather: Option<&'a WeatherContext>,
+        geo: Option<&'a GeoContext>,
+    ) -> Context<'a> {
         Context {
             format: &self.format,
             units: &self.units,
@@ -224,6 +236,8 @@ impl Prepared<'_> {
             random,
             local_units: self.local_units,
             decimal_places: self.decimal_places,
+            weather,
+            geo,
         }
     }
 
@@ -259,7 +273,7 @@ impl Environment {
         let max_denominator = self.presentation.max_denominator.clamp(2, 10_000);
         let pattern = Pattern::parse(&self.presentation.pattern);
         let mut prepared = Prepared {
-            format: self.format(),
+            format: self.number_format(),
             units: UnitContext::default(),
             rates,
             today: Date::new(year, month, day),
@@ -303,10 +317,10 @@ impl Environment {
 
     /// Pasted text with its numbers in the format of this environment.
     pub fn localize(&self, text: &str) -> String {
-        paste::localize(text, &self.format())
+        paste::localize(text, &self.number_format())
     }
 
-    fn format(&self) -> NumberFormat {
+    pub fn number_format(&self) -> NumberFormat {
         let region = match self.region {
             Region::Standard => return NumberFormat {
                 display_grouping: self.show_thousands,

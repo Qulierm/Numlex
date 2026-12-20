@@ -44,6 +44,8 @@ pub fn answer(units: &crate::units::Fixture, recorded: &str) -> String {
         random: Some(&random),
         local_units: None,
         decimal_places: 2,
+        weather: None,
+        geo: None,
     };
     let ids: Vec<String> = (0..content.split('\n').count()).map(crate::sheets::line_uuid).collect();
     let references = crate::sheets::parse_refs(references, &ids);

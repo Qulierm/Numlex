@@ -15,7 +15,8 @@ answers, links between lines, settings and six languages.
 | Single lines: variables, mixed units, percentages, money, integers, conditions, arithmetic in words, calendar dates | ported |
 | Sheets: headings, comments, tags, inline totals, subtotals, grand totals, tag aggregates, linked answers | ported |
 | Finance: investments, loans, sales tax, income tax, inflation | ported |
-| Time zones, clock times, timecodes, work calendar, weather, places, coordinates | not started |
+| Weather, places, coordinates, DMS | engine, caches and window API ported; the window's fetch wiring is the next step |
+| Time zones, clock times, timecodes, work calendar | not started |
 | Window, storage, exchange rates, six languages | works |
 | Settings: formatting while typing, paste, number formats, total, fonts and colors, constants, custom units | works |
 | Settings for dates, tax, Quick Calculator, app icon, updates | wait for their features |
@@ -90,6 +91,8 @@ for name in typing notations; do
   python3 tools/golden/typing.py $name.tsv 9999999 > golden/$name.tsv
 done
 swift run Golden <repository>/tools/golden/finance_cases.tsv finance > golden/finance.tsv
+swift run Golden <repository>/tools/golden/geo_cases.tsv geo > golden/geo_weather.tsv
+swift run Golden <repository>/tools/golden/geo_cases.tsv geospans > golden/geo_spans.tsv
 NUMLEX_GOLDEN=$PWD/golden cargo test
 ```
 

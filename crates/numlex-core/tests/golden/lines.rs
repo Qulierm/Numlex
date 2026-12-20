@@ -76,6 +76,16 @@ fn answer_text(answer: Option<Answer>) -> String {
             format!("date {}-{}-{} {show_year}", date.year, date.month, date.day)
         }
         Some(Answer::Boolean(b)) => b.to_string(),
+        Some(Answer::Location { name, country, coordinate }) => format!(
+            "location {name} {} {} {}",
+            country.as_deref().unwrap_or("-"),
+            shortest(coordinate.latitude),
+            shortest(coordinate.longitude)
+        ),
+        Some(Answer::Dms(parts)) => format!(
+            "dms {} {} {} {}",
+            parts.degrees, parts.minutes, shortest(parts.seconds), parts.negative
+        ),
         Some(Answer::Error(message)) => format!("error {message}"),
     }
 }
@@ -116,6 +126,8 @@ impl Fixture {
                 _ => None,
             },
             decimal_places: 2,
+            weather: None,
+            geo: None,
         };
         let mut after = before.clone();
         let mut text = vec![answer_text(line::evaluate(input, &mut after, &context))];

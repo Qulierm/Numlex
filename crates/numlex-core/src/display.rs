@@ -4,6 +4,7 @@ use crate::answer::Answer;
 use crate::currency;
 use crate::dates;
 use crate::format;
+use crate::geo::{DMSTools, GeoPresentation};
 use crate::integer;
 use crate::number::{NumericKind, Rational};
 use crate::region::NumberFormat;
@@ -38,6 +39,8 @@ pub fn full(result: &LineResult, decimal_places: usize, format: &NumberFormat) -
         Answer::Money { value, code } => money(*value, code, format),
         Answer::Date { date, show_year } => dates::display(*date, *show_year),
         Answer::Boolean(value) => value.to_string(),
+        Answer::Location { coordinate, .. } => GeoPresentation::coordinate_text(*coordinate, format),
+        Answer::Dms(parts) => DMSTools::display(*parts, format),
         Answer::Error(_) => return None,
     })
 }

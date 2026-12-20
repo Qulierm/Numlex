@@ -16,6 +16,7 @@ pub mod duration_display;
 pub mod financial;
 pub mod format;
 pub mod functions;
+pub mod geo;
 pub mod highlight;
 pub mod integer;
 pub mod line;
@@ -42,6 +43,7 @@ pub mod text;
 pub mod tokenizer;
 pub mod typing;
 pub mod units;
+pub mod weather;
 
 /// Stands in the text for a link to another line's answer.
 pub const REFERENCE: char = '\u{fffc}';
