@@ -4,8 +4,8 @@
 
 :root {
   --text: #09090b;
-  --secondary: rgb(9 9 11 / 0.62);
-  --tertiary: rgb(9 9 11 / 0.48);
+  --secondary: rgb(9 9 11 / 0.68);
+  --tertiary: rgb(9 9 11 / 0.56);
   --editor: #ffffff;
   --surface-neutral: #f7f7f8;
   --surface-sand: #f8f6f1;
@@ -40,19 +40,19 @@
 }
 
 [data-theme="dark"] {
-  --text: #ffffff;
-  --secondary: rgb(255 255 255 / 0.56);
-  --tertiary: rgb(255 255 255 / 0.42);
-  --editor: #0b0b0c;
-  --surface-neutral: #121214;
-  --surface-sand: #171510;
-  --surface-slate: #10151a;
-  --surface-sage: #111612;
-  --surface-blush: #181213;
-  --raised: #18181a;
-  --line: rgb(255 255 255 / 0.08);
-  --fill: rgb(255 255 255 / 0.06);
-  --fill-strong: rgb(255 255 255 / 0.11);
+  --text: #f4f4f5;
+  --secondary: rgb(255 255 255 / 0.7);
+  --tertiary: rgb(255 255 255 / 0.54);
+  --editor: #1e1e20;
+  --surface-neutral: #262629;
+  --surface-sand: #2a2823;
+  --surface-slate: #23282d;
+  --surface-sage: #242a26;
+  --surface-blush: #2c2627;
+  --raised: #2c2c30;
+  --line: rgb(255 255 255 / 0.11);
+  --fill: rgb(255 255 255 / 0.07);
+  --fill-strong: rgb(255 255 255 / 0.13);
   --selection: rgb(255 255 255 / 0.2);
   --focus: rgb(255 255 255 / 0.5);
   --danger: #ff6961;
@@ -224,7 +224,7 @@ button {
 .new-sheet kbd {
   margin-inline-start: auto;
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 400;
   color: var(--tertiary);
 }
@@ -273,7 +273,7 @@ button {
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--secondary);
   white-space: nowrap;
 }
@@ -406,7 +406,7 @@ button {
 #notebook .cm-lineNumbers .cm-gutterElement {
   min-width: 42px;
   padding: 0 0 0 10px;
-  font: 400 11px system-ui, "Segoe UI", sans-serif;
+  font: 400 12px system-ui, "Segoe UI", sans-serif;
   /* The small numbers sit on the baseline of the text. */
   line-height: calc(var(--font-size) * 1.6 + 2px);
 }
@@ -506,7 +506,7 @@ button {
 }
 
 .total-bar span {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--secondary);
 }
 
@@ -606,7 +606,7 @@ button {
 
 .menu-title {
   padding: 6px 10px 2px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--secondary);
 }
 
