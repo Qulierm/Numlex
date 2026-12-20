@@ -176,6 +176,7 @@ mod tests {
             format: &NumberFormat::legacy(),
             units: &UnitContext::default(),
             rates: &Rates::default(),
+            financial: None,
             today: Date::new(2026, 1, 5),
             random: None,
             local_units: None,

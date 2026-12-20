@@ -1806,6 +1806,8 @@ name = "numlex-core"
 version = "0.1.0"
 dependencies = [
  "fancy-regex",
+ "serde_json",
+ "sha2",
  "unicode-normalization",
  "unicode-segmentation",
 ]

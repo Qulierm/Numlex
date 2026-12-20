@@ -4,6 +4,8 @@
 
 #[path = "golden/lines.rs"]
 mod lines;
+#[path = "golden/finance.rs"]
+mod finance;
 #[path = "golden/sheets.rs"]
 mod sheets;
 #[path = "golden/typing.rs"]
@@ -128,6 +130,15 @@ fn lines_match_swift() {
     let sheets = lines::Fixture::new();
     let recorded = recording("lines.tsv", include_str!("golden/lines.tsv"));
     compare(&recorded, |sheet, format, input| sheets.answer(sheet, format, input));
+}
+
+#[test]
+fn finance_matches_swift() {
+    let recorded = std::env::var("NUMLEX_GOLDEN")
+        .ok()
+        .and_then(|dir| std::fs::read_to_string(format!("{dir}/finance.tsv")).ok())
+        .unwrap_or_else(|| include_str!("golden/finance.tsv").to_owned());
+    finance::compare(&recorded);
 }
 
 #[test]

@@ -23,6 +23,7 @@ pub fn typed(format: &NumberFormat, input: &str, units: &UnitContext) -> String 
         format,
         units,
         rates: &Rates::default(),
+        financial: None,
         today: Date::new(2026, 3, 15),
         random: None,
         local_units: None,

@@ -5,6 +5,7 @@ use crate::answer::Answer;
 use crate::convert;
 use crate::dates::{self, Date};
 use crate::duration;
+use crate::financial::{self, FinancialContext};
 use crate::format::round_result;
 use crate::functions;
 use crate::integer;
@@ -32,12 +33,21 @@ pub struct Context<'a> {
     pub format: &'a NumberFormat,
     pub units: &'a UnitContext,
     pub rates: &'a Rates,
+    /// App-global tax settings and optional bundled finance catalogs.
+    pub financial: Option<&'a FinancialContext>,
     pub today: Date,
     pub random: Option<&'a RandomContext>,
     /// Shows lone quantities in these units.
     pub local_units: Option<UnitSystem>,
     /// How many decimals token displays use. Answers keep full precision.
     pub decimal_places: usize,
+}
+
+impl<'a> Context<'a> {
+    /// The default financial context when the caller supplies none.
+    pub fn financial(&self) -> &'a FinancialContext {
+        self.financial.unwrap_or(&crate::financial::DEFAULTS)
+    }
 }
 
 /// `None` for prose. An assignment adds its name to `names`.
@@ -97,6 +107,7 @@ pub fn evaluate(line: &str, names: &mut Names, context: &Context) -> Option<Answ
 /// The lanes that own a whole line and never an assignment.
 fn phrase(line: &str, names: &Names, context: &Context) -> Option<Answer> {
     phrases::statistic(line, names, context)
+        .or_else(|| financial::evaluate(line, names, context))
         .or_else(|| integer::evaluate(line, names, context.format))
         .or_else(|| phrases::pixels(line, context))
         .or_else(|| phrases::cooking(line, context))

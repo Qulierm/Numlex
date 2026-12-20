@@ -25,19 +25,6 @@
 - **Рабочие дни и часы:** `today + 10 workdays`, `55h in work days`,
   `workdays between May 1 and June 3`, `$500/workday * 4 weeks`.
 
-### Деньги
-
-- **Вклады и проценты:** `$1000 after 3 years at 5%`,
-  `interest on $1000 at 5% for 2 years`,
-  `present value of $1000 after 10 years at 5%`.
-- **Кредиты:** `monthly repayment on $10000 over 5 years at 6%`.
-- **Доходность:** `$1000 invested $1500 returned`,
-  `annual return on $1000 invested $1500 returned after 3 years`.
-- **Инфляция:** `what is $100 from 1990`, `$100 in 1990 dollars`.
-- **Налог с продаж и НДС:** `$100 + VAT`, `VAT on $100`,
-  `pre-tax price of $120`.
-- **Подоходный налог по странам:** `income tax on $80000 in Germany`.
-
 ### Погода и места
 
 - **Погода:** `weather in Paris`, `Paris temperature`, `high in Paris`,
@@ -63,7 +50,6 @@
 | Регион праздников | рабочих дней |
 | Часов в рабочем дне | рабочих дней |
 | Свои часовые пояса | часовых поясов |
-| Налог: регион, название, ставка | налога с продаж и НДС |
 | Быстрый калькулятор: значок в строке меню, сочетание клавиш, место, последний расчёт | быстрого калькулятора |
 | Действие ⌘N: новый лист или новое окно | нескольких окон |
 | Значок приложения: светлый или тёмный | – |

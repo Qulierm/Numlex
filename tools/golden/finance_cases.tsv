@@ -1,0 +1,199 @@
+defaults	$1,000 after 3 years at 7%
+defaults	$1,000 for 3 years at 7% compounding monthly
+defaults	$1,000 for 3 years at 7% compounding quarterly
+defaults	$1,000 for 3 years at 7% compounding annually
+defaults	interest on $1,000 after 3 years at 7%
+defaults	interest on $1,000 for 3 years at 7% compounding monthly
+defaults	$500 invested $1,500 returned
+defaults	annual return on $1,000 invested $1,500 returned after 3 years
+defaults	present value of $1,000 after 3 years at 7%
+defaults	$1,000 after 3 years @ 7%
+defaults	present value of $1,225.04 for 3 years at 7%
+defaults	$1,000 after 2 years at -5%
+defaults	$1,000 after 1.5 years at 7%
+defaults	$1,000 after 1 year at 5% compounding daily
+defaults	$1,000 after 0 years at 7%
+defaults	$1,000 after -3 years at 7%
+defaults	$1,000 after 3 years at 7% compounding hourly
+defaults	$1,000 after 3 years at 7% compounding
+defaults	$1,000 after 3 years at 7% extra
+defaults	$1,000 after 3 years at -1200%
+defaults	$1,000 after 3.5 years at -400%
+defaults	$0 invested $500 returned
+defaults	$100 invested $0 returned
+defaults	annual return on $0 invested $500 returned after 3 years
+defaults	annual return on $100 invested $0 returned after 3 years
+defaults	annual return on $100 invested $200 returned after 0 years
+defaults	$1000 after 3 years at 5%
+defaults	interest on $1000 at 5% for 2 years
+defaults	interest on $1000 for 2 years at 5%
+defaults	present value of $1000 after 10 years at 5%
+defaults	$1,000 invested $1,500 returned
+defaults	$1,000 invested €1,500 returned
+defaults	$1,000 after 3 years at 5% compounding monthly
+defaults	$1,000 after 1 year at 5% compounding quarterly
+defaults	annual return on $1,000 invested $1,500 returned after 7 years
+defaults	present value of $1,000 after 20 years at 10%
+defaults	$500 invested $1,500 returned after 3 years
+defaults	annual return on $1,000 invested $1,500 returned
+defaults	interest on $1,000
+defaults	interest on my savings is low
+defaults	$1000 after 3 years at 5%
+defaults	caret after 5m stays put
+defaults	$600
+defaults	$5 + $3
+defaults	lunch was $55 + 25% tip
+defaults	VAT on
+defaults	I paid VAT yesterday
+defaults	$300 + VAT
+defaults	$345 - VAT
+defaults	VAT on $300
+defaults	sales tax on $300
+defaults	gross price of $300
+defaults	$300 including VAT
+defaults	pre-tax price of $345
+defaults	$100 + VAT
+defaults	VAT on $100
+defaults	pre-tax price of $120
+defaults	sales tax 8% of $120
+defaults	$300 + $45
+defaults	VAT on my lunch
+defaults	monthly repayment on $10,000 over 6 years at 6%
+defaults	daily repayment on $10,000 over 6 years at 6%
+defaults	annual repayment on $10,000 over 6 years at 6%
+defaults	total repayment on $10,000 over 6 years at 6%
+defaults	daily interest on $10,000 over 6 years at 6%
+defaults	monthly interest on $10,000 over 6 years at 6%
+defaults	annual interest on $10,000 over 6 years at 6%
+defaults	total interest on $10,000 over 6 years at 6%
+defaults	monthly repayment on $10000 over 5 years at 6%
+defaults	monthly repayment on $12,000 over 1 year at 0%
+defaults	total repayment on $12,000 over 1 year at 0%
+defaults	total interest on $12,000 over 1 year at 0%
+defaults	monthly repayment on $12,000 over 0.5 years at 0%
+defaults	monthly repayment on $10,000 over 0 years at 6%
+defaults	monthly repayment on $10,000 over -2 years at 6%
+defaults	monthly repayment on $10,000 over 6 years at 100%
+defaults	monthly repayment on $10,000 over 6 years at 150%
+defaults	monthly repayment on 10,000 over 6 years at 6%
+defaults	weekly repayment on $10,000 over 6 years at 6%
+defaults	monthly repayment on $10000 over 5 years at 5%
+west	$1.000 after 3 years at 7,5%
+west	interest on €1.000 for 2 years at 5%
+west	€1.000 invested €1.500 returned
+west	1.000 € + VAT
+tax15	$300 + VAT
+tax15	$345 - VAT
+tax15	VAT on $300
+tax15	pre-tax price of $345
+tax15	gross price of $300
+tax15	$300 including VAT
+tax15	$300 + GST
+tax15	sales tax on $300
+tax15	GST ON $300
+tax15	$0.05 + VAT
+tax15	VAT on $19.99
+tax15	€345 - VAT
+tax15	£300 + VAT
+tax15	$100 + VAT
+tax15	VAT on $100
+tax15	pre-tax price of $120
+tax15	$300 + vat
+tax15	VAT on
+tax15	I paid VAT yesterday
+tax15	VAT on my lunch
+tax15	$300 + $
+tax8	$300 + Sales Tax
+tax8	sales tax on $300
+tax8	$100 + sales tax
+tax8	pre-tax price of $100
+taxCustom	$200 + my tax
+taxCustom	MY TAX on $200
+taxCustom	pre-tax price of $200
+taxUS0	$300 + sales tax
+taxUS0	$300 + VAT
+taxUS0	$300 - sales tax
+tax150	$300 + VAT
+tax150	$300 + sales tax
+westTax	1.000 € + VAT
+westTax	1.234,50 € - VAT
+westTax	VAT on 1.000 €
+app	income tax on $75,000 in US
+app	income after tax on $75,000 in US
+app	tax rate on $75,000 in US
+app	income tax on $75,000 in usa
+app	income tax on $75,000 in United States
+app	income tax on $0 in US
+app	tax rate on $0 in US
+app	income tax on £50,270 in UK
+app	income tax on €50,000 in DE
+app	income tax on ₹1,000,000 in IN
+app	income tax on ¥5,000,000 in JP
+app	income tax on A$100,000 in AU
+app	income tax on CA$100,000 in CA
+app	income tax on ₽3,000,000 in RU
+app	income tax on €50,000 in FR
+app	income tax on €50,000 in NL
+app	income tax on $75,000 in Atlantis
+app	income tax on -$5,000 in US
+app	income tax on $80,000 in Germany
+app	income tax on $75,000 in
+app	income after tax on $0 in US
+app	income tax on $75,000 in US extra
+app	tax rate on €72,000 in US
+defaults	income tax on $75,000 in US
+defaults	tax rate on $75,000 in US
+defaults	income after tax on $75,000 in US
+incomeRates	income tax on €72,000 in US
+incomeRates	tax rate on €72,000 in US
+incomeRates	income tax on $80000 in Germany
+incomeRates	income tax on $80,000 in Germany
+incomeRates	income after tax on $80000 in Germany
+incomeEmptyRates	income tax on €72,000 in US
+incomeEmptyRates	income tax on $80000 in Germany
+defaults	what is $1,000 from 1990
+defaults	$1,000 in 1990 dollars
+defaults	what will $1,000 be worth in 2035 at 3%
+cpi	what is $1,000 from 1990
+cpi	value of $1,000 from 1990
+cpi	$1,000 from 1990 worth what today
+cpi	$1,000 from 1990 worth today
+cpi	$1,000 in 1990 dollars
+cpi	what was $1,000 worth in 1990
+cpi	value of $1,000 in 1990
+cpi	$1,000 is worth what in 1990
+cpi	what is $1,000 in 1990 worth in 2020
+cpi	$1,000 from 1990 is worth what in 2020
+cpi	what is $1,000 from 1913
+cpi	what is $1,000 from 2025
+cpi	value of $1,000 in 2026
+cpi	what is $1,000 from 2026
+cpi	what is $1,000 from 2013
+cpi	what is $1,000 from 2019
+cpi	what will $1,000 be worth in 2035 at 3%
+cpi	what will $1,000 be worth in 2035 at 3% inflation
+cpi	what will $1,000 be worth in 2035 assuming 3% inflation
+cpi	what will $1,000 be worth in 2030 with 2.5% inflation
+cpi	what will $1,000 be worth in 2030 at 0%
+cpi	value of €1,000 in 1990
+cpi	what is ¥1,000 from 1990
+cpi	what is $1,000 from 1900
+cpi	what was $1,000 worth in 2099
+cpi	what will $1,000 be worth in 2035
+cpi	what will $1,000 be worth in 2020 at 3%
+cpi	what will $1,000 be worth in 2035 at -200%
+cpi	what is $100 from 1990
+cpi	$100 in 1990 dollars
+cpi	$600
+cpi	what is $1,000 from 1990 extra
+cpi	what is worth in 2020
+cpi	what was worth in 1990
+cpi	what is from 1990
+cpi	what will $1,000 be worth in 2035 at 3% extra words
+cpi	$1,000 from 1990 worth what
+catalogs	$1,000 after 3 years at 7%
+catalogs	income tax on $75,000 in US
+catalogs	what is $1,000 from 1990
+appTax	$300 + VAT
+appTax	income tax on $75,000 in US
+appTax	what is $1,000 from 1990
