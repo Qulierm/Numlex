@@ -1,6 +1,7 @@
 // The requests of `numlex-shell`.
 
 import { invoke, isTauri } from "@tauri-apps/api/core";
+import type { Changes } from "./shared.ts";
 
 export interface Link {
   /** The ID of the line the link points at. */
@@ -208,6 +209,15 @@ export interface Edit {
 
 export const inApp = isTauri();
 
+/** Browser tabs tell each other about changes; in the app, Rust does. */
+const tabs = inApp ? undefined : new BroadcastChannel("numlex");
+
+/** Another window changed the sheets. */
+export function onChange(run: () => void) {
+  if (tabs) tabs.onmessage = run;
+  else (window as unknown as { __numlexChanged?: () => void }).__numlexChanged = run;
+}
+
 async function send<T>(request: object): Promise<T> {
   if (inApp) return invoke<T>("request", { request });
   const response = await fetch("/request", { method: "POST", body: JSON.stringify(request) });
@@ -237,10 +247,17 @@ export const removeDragFile = (path: string) =>
   invoke<void>("remove_drag_file", { path });
 export const quick = (input: string, environment: Environment) =>
   send<Row | null>({ request: "quick", input, environment });
-export const save = (library: Library) => send<null>({ request: "save", library });
+export const save = async (changes: Changes) => {
+  await send<null>({ request: "save", changes });
+  tabs?.postMessage("");
+};
 /** Starts a new epoch for random values. */
 export const recalc = () => send<null>({ request: "recalc" });
-export const edit = (edit: Edit) => send<View>({ request: "edit", ...edit });
+export const edit = async (edit: Edit) => {
+  const view = await send<View>({ request: "edit", ...edit });
+  if (edit.modifiedAt !== null) tabs?.postMessage("");
+  return view;
+};
 export const preview = (environment: Environment) => send<Preview>({ request: "preview", environment });
 /** The text with its numbers in the format in use. */
 export const paste = (text: string, environment: Environment) =>

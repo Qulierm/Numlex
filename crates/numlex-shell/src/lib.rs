@@ -21,7 +21,7 @@ use std::rc::Rc;
 use std::sync::mpsc::{channel, Receiver, RecvTimeoutError, Sender};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
-use store::{Issue, Library, Link, Store, VERSION};
+use store::{Changes, Issue, Library, Link, Store};
 use view::view;
 
 #[derive(Debug, Deserialize)]
@@ -29,9 +29,10 @@ use view::view;
 pub enum Request {
     /// The library as it was last saved.
     Open,
-    /// Replaces the whole library: new, renamed, moved and deleted sheets.
-    Save { library: Library },
-    /// Replaces the text of one sheet and answers it.
+    /// What one window changed: new, renamed, moved and deleted sheets,
+    /// folders and settings. Other windows may have changed the rest.
+    Save { changes: Changes },
+    /// Answers the text of one sheet, and keeps it if it has a time.
     Edit {
         sheet: String,
         content: String,
@@ -113,6 +114,13 @@ struct Opened<'a> {
     rates_fetched_at: u64,
     /// Whether this is the first launch in an empty data directory.
     welcome: bool,
+}
+
+impl Request {
+    /// Whether other windows have to show something new.
+    pub fn changes_library(&self) -> bool {
+        matches!(self, Request::Save { .. } | Request::Edit { modified_at: Some(_), .. })
+    }
 }
 
 enum Message {
@@ -330,8 +338,8 @@ impl Worker {
                 self.welcome = false;
                 Ok(json!(null))
             }
-            Request::Save { library } => {
-                self.store.library = Library { version: VERSION, ..library };
+            Request::Save { changes } => {
+                self.store.library.apply(changes);
                 self.store.save().map_err(|error| {
                     self.changed = Some(Instant::now());
                     error.to_string()
@@ -490,19 +498,20 @@ impl Worker {
                 let format = environment.number_format();
                 let lookups = self.lookups(&content, &format);
                 let sheets = &mut self.store.library.sheets;
-                let sheet = sheets.iter_mut().find(|s| s.id == sheet).ok_or("no such sheet")?;
-                if sheet.content != content {
+                let stored = sheets.iter_mut().find(|s| s.id == sheet).ok_or("no such sheet")?;
+                if stored.content != content {
                     self.samples.clear();
                 }
-                if sheet.content != content || sheet.line_ids != line_ids || sheet.links != links {
-                    sheet.content = content;
-                    sheet.line_ids = line_ids;
-                    sheet.links = links;
-                    self.changed = Some(Instant::now());
-                }
-                if let Some(time) = modified_at {
-                    sheet.modified_at = time;
-                }
+                let mut shown = store::Sheet { content, line_ids, links, ..stored.clone() };
+                let sheet = match modified_at {
+                    Some(time) => {
+                        shown.modified_at = time;
+                        *stored = shown;
+                        self.changed = Some(Instant::now());
+                        stored
+                    }
+                    None => &mut shown,
+                };
                 let view = view(
                     sheet,
                     &typed,
@@ -560,6 +569,47 @@ mod tests {
         let sheet = &worker.store.library.sheets[0];
         assert_eq!((sheet.title.as_str(), sheet.modified_at), ("flight = 1200", 5.0));
         assert!(worker.changed.is_some());
+    }
+
+    #[test]
+    fn windows_do_not_undo_each_other() {
+        let dir = temp_dir("windows");
+        let mut worker = worker_in(&dir);
+        worker.store.library.settings = json!({ "sort": "name", "fontSize": 20 });
+        apply_update(&mut worker, json!({ "request": "save", "changes": {
+            "added": [{ "id": "new", "title": "New", "content": "1", "folder": "f" }],
+            "folders": [{ "id": "f", "title": "Folder" }],
+            "settings": { "fontSize": 24 }
+        } }));
+        edit(&mut worker, "2 + 2", json!([]));
+        // A window that knows neither the sheet nor the text.
+        apply_update(&mut worker, json!({ "request": "save", "changes": {
+            "changed": [{ "id": "s", "folder": "f" }, { "id": "gone", "folder": "f" }],
+            "selected": "s"
+        } }));
+        let library = &worker.store.library;
+        let sheets: Vec<_> = library.sheets.iter().map(|s| (s.id.as_str(), s.content.as_str())).collect();
+        assert_eq!(sheets, [("s", "2 + 2"), ("new", "1")]);
+        assert_eq!(library.sheets[0].folder.as_deref(), Some("f"));
+        assert_eq!(library.settings, json!({ "sort": "name", "fontSize": 24 }));
+        assert_eq!(Store::open(&dir).library, *library);
+
+        apply_update(&mut worker, json!({ "request": "save", "changes": {
+            "removed": ["s"], "removedFolders": ["f"]
+        } }));
+        let library = &worker.store.library;
+        assert_eq!((library.sheets.len(), library.folders.len()), (1, 0));
+        assert_eq!(library.sheets[0].folder, None);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn showing_a_sheet_does_not_write_it() {
+        let mut worker = worker();
+        edit(&mut worker, "1 + 1", json!([]));
+        let view = ask(&mut worker, "3 + 3", json!({ "modifiedAt": null }), json!({}));
+        assert_eq!(view["rows"][0]["text"], "6");
+        assert_eq!(worker.store.library.sheets[0].content, "1 + 1");
     }
 
     #[test]

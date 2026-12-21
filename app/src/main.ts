@@ -19,6 +19,7 @@ import {
   type Settings,
   within,
 } from "./settings.ts";
+import { changesSince, merge, textChanged } from "./shared.ts";
 import { Sidebar } from "./sidebar.ts";
 import { setLanguage, t } from "./strings.ts";
 
@@ -28,6 +29,8 @@ root.classList.toggle("mac", isMac);
 
 const { library, issue, ratesFetchedAt, welcome } = await backend.open();
 let settings = readSettings(library.settings);
+/** The sheets as the store has them, as far as this window knows. */
+const known = structuredClone(library);
 void backend.setAppIcon(settings.appIcon === "light");
 // Before anything is drawn.
 setLanguage(settings.language);
@@ -156,6 +159,15 @@ const answersEdge = edge("answersWidth", -1);
 notebook.append(answersEdge);
 document.body.append(sidebarEdge);
 
+/** Requests that read or write the sheets go one after another. */
+let saving: Promise<unknown> = Promise.resolve();
+
+function inOrder<T>(work: () => Promise<T>): Promise<T> {
+  const result = saving.then(work);
+  saving = result.catch(() => {});
+  return result;
+}
+
 const selected = (): Sheet => library.sheets.find((sheet) => sheet.id === library.selected)!;
 
 /** Stores or removes one line's background highlight. */
@@ -215,33 +227,10 @@ async function resetFormatting(line: number) {
 
 async function openNewWindow() {
   try {
+    await saving;
     await backend.newWindow();
   } catch (error) {
     console.error("The window could not be opened:", error);
-  }
-}
-
-/** Fetches sheets changed by other windows when this window comes forward. */
-async function syncFromStore() {
-  try {
-    const fresh = await backend.open();
-    if (fresh.library.sheets.length === 0) return;
-    const ids = new Set(fresh.library.sheets.map((sheet) => sheet.id));
-    if (!library.sheets.length) return;
-    library.sheets = fresh.library.sheets;
-    library.folders = fresh.library.folders;
-    let id = library.selected;
-    if (!id || !ids.has(id)) {
-      id = fresh.library.sheets[0]!.id;
-      library.selected = id;
-    }
-    const sheet = library.sheets.find((candidate) => candidate.id === id)!;
-    folder = sheet.folder;
-    if (editor.content !== sheet.content) editor.show(sheet);
-    sidebar.show(library, folder, settings.sort);
-    if (editor.content === sheet.content) void answer();
-  } catch (error) {
-    console.error("Sheets could not be refreshed:", error);
   }
 }
 
@@ -322,7 +311,6 @@ async function exportSheetFile() {
 
 let isSending = false;
 let isStale = false;
-let isModified = false;
 let totals: [string, string] = ["", ""];
 let answersWidth = settings.answersWidth;
 
@@ -402,20 +390,7 @@ async function refreshLookups(view: View) {
 }
 
 async function request() {
-  const sheet = selected();
-  const { content, lineIds, links } = sheet;
-  const modifiedAt = isModified ? sheet.modifiedAt : null;
-  isModified = false;
-  const typed = editor.typedLines;
-  const view = await backend.edit({
-    sheet: sheet.id,
-    content,
-    lineIds,
-    links,
-    modifiedAt,
-    typed,
-    environment: environment(settings),
-  });
+  const { sheet, typed, view } = await inOrder(ask);
   if (!sheet.isTitleCustom && view.title && view.title !== sheet.title) {
     sheet.title = view.title;
     sidebar.show(library, folder, settings.sort);
@@ -428,6 +403,29 @@ async function request() {
   announce();
 }
 
+async function ask() {
+  const sheet = selected();
+  const typed = editor.typedLines;
+  const before = known.sheets.find(({ id }) => id === sheet.id);
+  const { content, lineIds, links } = sheet;
+  // Text that only stands here is not written: another window may be ahead.
+  const modifiedAt = textChanged(before, sheet) ? sheet.modifiedAt : null;
+  const view = await backend.edit({
+    sheet: sheet.id,
+    content,
+    lineIds,
+    links,
+    modifiedAt,
+    typed,
+    environment: environment(settings),
+  });
+  if (before && modifiedAt !== null) {
+    Object.assign(before, { content, lineIds, links, modifiedAt });
+    if (!before.isTitleCustom && view.title) before.title = view.title;
+  }
+  return { sheet, typed, view };
+}
+
 function edited() {
   const sheet = selected();
   const content = editor.content;
@@ -437,7 +435,6 @@ function edited() {
     const wasFirst = library.sheets.every((s) => s.folder !== folder || s.modifiedAt <= sheet.modifiedAt);
     const isRecent = Date.now() - sheet.modifiedAt < 60_000;
     sheet.modifiedAt = Date.now();
-    isModified = true;
     sheet.content = content;
     if (hadLines !== content.split("\n").length || !wasFirst || !isRecent) sidebar.show(library, folder, settings.sort);
   }
@@ -570,12 +567,46 @@ const editor = new Editor(notebook, {
   },
 });
 
-const save = () => {
+const save = () => inOrder(async () => {
   library.settings = settings;
-  return backend.save(library).catch((error) => {
-    console.error("The sheets were not saved:", error);
+  const changes = changesSince(known, library);
+  if (!changes) return;
+  const saved = structuredClone(library);
+  await backend.save(changes);
+  Object.assign(known, saved);
+}).catch((error) => {
+  console.error("The sheets were not saved:", error);
+});
+
+/** Takes over what other windows changed. */
+async function sync() {
+  const text = JSON.stringify([selected().content, selected().lineIds, selected().links]);
+  await inOrder(async () => {
+    const { library: fresh } = await backend.open();
+    library.settings = settings;
+    const before = library.sheets;
+    merge(known, library, fresh);
+    Object.assign(known, structuredClone(fresh), { selected: known.selected });
+    for (const { id } of before) if (!library.sheets.some((sheet) => sheet.id === id)) editor.forget(id);
+    if (folder && !library.folders.some(({ id }) => id === folder)) folder = null;
+    if (!selected()) showNext();
   });
-};
+  const theirs = readSettings(library.settings);
+  if (JSON.stringify(theirs) !== JSON.stringify(settings)) adopt(theirs);
+  const { content, lineIds, links } = selected();
+  if (JSON.stringify([content, lineIds, links]) !== text) editor.show(selected());
+  sidebar.show(library, folder, settings.sort);
+  void answer();
+}
+
+let syncing: ReturnType<typeof setTimeout> | undefined;
+
+function syncSoon() {
+  clearTimeout(syncing);
+  syncing = setTimeout(() => {
+    sync().catch((error) => console.error("The sheets could not be refreshed:", error));
+  }, 100);
+}
 
 function changed() {
   sidebar.show(library, folder, settings.sort);
@@ -635,10 +666,14 @@ function showSettings() {
 }
 
 function removeSheet(sheet: Sheet) {
-  const at = library.sheets.indexOf(sheet);
-  library.sheets.splice(at, 1);
+  library.sheets = library.sheets.filter(({ id }) => id !== sheet.id);
   editor.forget(sheet.id);
   if (library.selected !== sheet.id) return changed();
+  showNext();
+}
+
+/** The selected sheet is gone. */
+function showNext() {
   const here = library.sheets.filter((other) => other.folder === folder);
   if (here.length > 0) return select(newest(here).id);
   if (library.sheets.length === 0) return newSheet(null);
@@ -725,16 +760,23 @@ function layOut(sidebarShown = settings.sidebar && !minimalMode) {
   editor.restyled();
 }
 
-function apply(next: Settings) {
-  const previous = settings;
-  if (next.appIcon !== settings.appIcon) void backend.setAppIcon(next.appIcon === "light");
+/** Shows settings chosen here or in another window. */
+function adopt(next: Settings) {
   const isTranslated = next.language !== settings.language;
   settings = next;
   if (isTranslated) {
     setLanguage(settings.language);
-    void backend.setMenuLabels(menuLabels());
     editor.rebuild(selected());
   }
+  draw();
+}
+
+function apply(next: Settings) {
+  const previous = settings;
+  if (next.appIcon !== previous.appIcon) void backend.setAppIcon(next.appIcon === "light");
+  const isTranslated = next.language !== settings.language;
+  adopt(next);
+  if (isTranslated) void backend.setMenuLabels(menuLabels());
   if (
     isTranslated ||
     previous.quickMenuBarIcon !== next.quickMenuBarIcon ||
@@ -743,7 +785,6 @@ function apply(next: Settings) {
   ) {
     configureQuick(next);
   }
-  draw();
   changed();
   void answer();
 }
@@ -793,10 +834,8 @@ window.addEventListener("contextmenu", (event) => {
   if (backend.inApp && !(event.target as Element).closest(".cm-content, input")) event.preventDefault();
 });
 prefersDark.addEventListener("change", draw);
-window.addEventListener("focus", () => {
-  void answer();
-  setTimeout(() => { if (document.hasFocus()) void syncFromStore(); }, 200);
-});
+window.addEventListener("focus", syncSoon);
+backend.onChange(syncSoon);
 window.addEventListener("resize", () => layOut());
 
 function toggleMinimal() {

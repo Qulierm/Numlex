@@ -8,11 +8,24 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
 use tauri::menu::{Menu, MenuBuilder, MenuItemBuilder, SubmenuBuilder};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{AppHandle, Manager, PhysicalPosition, RunEvent, State, WebviewUrl, WebviewWindowBuilder};
+use tauri::{AppHandle, Manager, PhysicalPosition, RunEvent, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent};
 
 #[tauri::command(async)]
-fn request(request: Request, shell: State<Shell>) -> Result<serde_json::Value, String> {
-    shell.call(request)
+fn request(
+    request: Request,
+    shell: State<Shell>,
+    window: WebviewWindow,
+) -> Result<serde_json::Value, String> {
+    let changes_library = request.changes_library();
+    let answer = shell.call(request)?;
+    if changes_library {
+        for other in sheet_windows(window.app_handle()) {
+            if other.label() != window.label() {
+                let _ = other.eval("window.__numlexChanged?.()");
+            }
+        }
+    }
+    Ok(answer)
 }
 
 #[tauri::command]
@@ -237,12 +250,7 @@ fn configure_quick(
             })
             .on_menu_event(|app, event| match event.id().0.as_str() {
                 "quick-open" => show_quick(app),
-                "quick-show" => {
-                    if let Some(window) = app.get_webview_window("main") {
-                        let _ = window.show();
-                        let _ = window.set_focus();
-                    }
-                }
+                "quick-show" => show_sheets(app),
                 "quick-quit" => app.exit(0),
                 _ => {}
             })
@@ -259,20 +267,57 @@ fn hide_quick_command(app: AppHandle) {
 
 static NEXT_WINDOW: AtomicUsize = AtomicUsize::new(1);
 
-#[tauri::command]
-fn new_window(app: tauri::AppHandle) -> Result<(), String> {
-    let number = NEXT_WINDOW.fetch_add(1, Ordering::Relaxed);
-    WebviewWindowBuilder::new(
-        &app,
-        format!("sheet-{number}"),
-        WebviewUrl::App("index.html".into()),
-    )
-    .title("Numlex")
-    .inner_size(900.0, 620.0)
-    .min_inner_size(720.0, 360.0)
-    .build()
-    .map(|_| ())
-    .map_err(|error| error.to_string())
+/// Every window with sheets, so all but the quick calculator.
+fn sheet_windows(app: &AppHandle) -> Vec<WebviewWindow> {
+    app.webview_windows().into_values().filter(|window| window.label() != "quick").collect()
+}
+
+fn front_window(app: &AppHandle) -> Option<WebviewWindow> {
+    let mut windows = sheet_windows(app);
+    let focused = windows.iter().position(|window| window.is_focused().unwrap_or(false));
+    match focused {
+        Some(at) => Some(windows.swap_remove(at)),
+        None => windows.pop(),
+    }
+}
+
+/// Another window like the first one.
+#[tauri::command(async)]
+fn new_window(app: AppHandle) -> Result<(), String> {
+    let front = front_window(&app);
+    let mut config = app.config().app.windows.first().cloned().ok_or("no window is configured")?;
+    if app.get_webview_window(&config.label).is_some() {
+        config.label = format!("sheet-{}", NEXT_WINDOW.fetch_add(1, Ordering::Relaxed));
+    }
+    let window = WebviewWindowBuilder::from_config(&app, &config)
+        .and_then(|builder| builder.build())
+        .map_err(|error| error.to_string())?;
+    if let Some(at) = front.and_then(|front| front.outer_position().ok()) {
+        let step = (28.0 * window.scale_factor().unwrap_or(1.0)) as i32;
+        let _ = window.set_position(PhysicalPosition::new(at.x + step, at.y + step));
+    }
+    Ok(())
+}
+
+/// Windows cannot open a window from an event handler on the same thread.
+fn open_window_soon(app: &AppHandle) {
+    let app = app.clone();
+    std::thread::spawn(move || {
+        if let Err(error) = new_window(app) {
+            eprintln!("The window could not be opened: {error}");
+        }
+    });
+}
+
+fn show_sheets(app: &AppHandle) {
+    match front_window(app) {
+        Some(window) => {
+            let _ = window.unminimize();
+            let _ = window.show();
+            let _ = window.set_focus();
+        }
+        None => open_window_soon(app),
+    }
 }
 
 #[tauri::command]
@@ -467,6 +512,7 @@ fn build_menu(app: &AppHandle, labels: &HashMap<String, String>) -> tauri::Resul
         .build()?;
     let window = SubmenuBuilder::new(app, label(labels, "menu-window", "Window"))
         .minimize()
+        .close_window()
         .build()?;
     MenuBuilder::new(app)
         .item(&application)
@@ -496,14 +542,9 @@ fn main() {
                 return;
             }
             let script = format!("window.__numlexMenu?.({id:?})");
-            for window in app.webview_windows().values() {
-                if window.is_focused().unwrap_or(false) {
-                    let _ = window.eval(&script);
-                    return;
-                }
-            }
-            if let Some(window) = app.get_webview_window("main") {
-                let _ = window.eval(&script);
+            match front_window(app) {
+                Some(window) => drop(window.eval(&script)),
+                None => open_window_soon(app),
             }
         })
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
@@ -554,9 +595,19 @@ fn main() {
         })
         .build(tauri::generate_context!())
         .expect("the window could not be created")
-        .run(|app, event| {
-            if let RunEvent::Exit = event {
-                app.state::<Shell>().flush();
+        .run(|app, event| match event {
+            RunEvent::Exit => app.state::<Shell>().flush(),
+            #[cfg(target_os = "macos")]
+            RunEvent::Reopen { has_visible_windows: false, .. } => show_sheets(app),
+            // The hidden quick calculator would keep the app running with
+            // nothing to bring it back. macOS has the Dock for that.
+            RunEvent::WindowEvent { event: WindowEvent::Destroyed, .. }
+                if !cfg!(target_os = "macos")
+                    && sheet_windows(app).is_empty()
+                    && app.tray_by_id("quick").is_none() =>
+            {
+                app.exit(0);
             }
+            _ => {}
         });
 }

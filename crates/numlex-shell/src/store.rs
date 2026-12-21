@@ -1,7 +1,7 @@
 //! The user's sheets in one JSON file.
 
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
-use serde_json::Value;
+use serde_json::{Map, Value};
 use std::fs::{self, File};
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
@@ -81,6 +81,63 @@ pub struct Library {
     pub selected: Option<String>,
     #[serde(default)]
     pub settings: Value,
+}
+
+/// What one window changed since it last saved.
+#[derive(Debug, Default, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct Changes {
+    pub added: Vec<Sheet>,
+    /// Sheets with an `id` and only the fields that changed.
+    pub changed: Vec<Map<String, Value>>,
+    pub removed: Vec<String>,
+    /// New and renamed folders.
+    pub folders: Vec<Folder>,
+    pub removed_folders: Vec<String>,
+    pub settings: Map<String, Value>,
+    pub selected: Option<String>,
+}
+
+impl Library {
+    pub fn apply(&mut self, changes: Changes) {
+        self.version = VERSION;
+        self.sheets.retain(|sheet| !changes.removed.contains(&sheet.id));
+        for sheet in changes.added {
+            match self.sheets.iter_mut().find(|known| known.id == sheet.id) {
+                Some(known) => *known = sheet,
+                None => self.sheets.push(sheet),
+            }
+        }
+        for fields in changes.changed {
+            // Another window may have deleted the sheet meanwhile.
+            let id = fields.get("id").and_then(Value::as_str);
+            let Some(sheet) = self.sheets.iter_mut().find(|sheet| Some(sheet.id.as_str()) == id) else { continue };
+            let Ok(Value::Object(mut merged)) = serde_json::to_value(&*sheet) else { continue };
+            merged.extend(fields);
+            if let Ok(merged) = serde_json::from_value(Value::Object(merged)) {
+                *sheet = merged;
+            }
+        }
+        for folder in changes.folders {
+            match self.folders.iter_mut().find(|known| known.id == folder.id) {
+                Some(known) => *known = folder,
+                None => self.folders.push(folder),
+            }
+        }
+        self.folders.retain(|folder| !changes.removed_folders.contains(&folder.id));
+        // A sheet in a folder that is gone would not be listed anywhere.
+        for sheet in &mut self.sheets {
+            sheet.folder.take_if(|id| self.folders.iter().all(|folder| folder.id != *id));
+        }
+        if let Value::Object(settings) = &mut self.settings {
+            settings.extend(changes.settings);
+        } else {
+            self.settings = Value::Object(changes.settings);
+        }
+        if changes.selected.is_some() {
+            self.selected = changes.selected;
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]

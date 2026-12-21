@@ -275,6 +275,13 @@ export interface Callbacks {
   answerMenu(line: number, event: MouseEvent): void;
 }
 
+/** Whether the state still is the sheet's text. */
+function holds(state: EditorState, { content, lineIds, links }: Sheet) {
+  const own = state.field(identity);
+  return state.doc.toString() === content
+    && JSON.stringify([own.lineIds, own.links]) === JSON.stringify([lineIds, links]);
+}
+
 export class Editor {
   readonly view: EditorView;
   readonly #callbacks: Callbacks;
@@ -376,15 +383,22 @@ export class Editor {
     this.#sheet = sheet.id;
     this.#typed.clear();
     const state = this.#states.get(sheet.id);
-    this.view.setState(state ?? this.#create(sheet));
+    if (state && holds(state, sheet)) {
+      this.view.setState(state);
+    } else {
+      // Another window changed the text, so its undo history starts over.
+      const { scrollTop } = this.view.scrollDOM;
+      this.view.setState(this.#create(sheet, state?.selection.main.head));
+      if (state) requestAnimationFrame(() => { this.view.scrollDOM.scrollTop = scrollTop; });
+    }
     this.#callbacks.edited();
   }
 
-  #create(sheet: Sheet): EditorState {
+  #create(sheet: Sheet, caret = Infinity): EditorState {
     const start = sound(sheet.content, sheet);
     return EditorState.create({
       doc: sheet.content,
-      selection: { anchor: sheet.content.length },
+      selection: { anchor: Math.min(caret, sheet.content.length) },
       extensions: [identity.init(() => start), this.#extensions],
     });
   }
