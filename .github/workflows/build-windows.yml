@@ -1,0 +1,57 @@
+name: Build Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Preserve LF line endings for embedded resource checksums
+        run: git config --global core.autocrlf false
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build artifacts
+        uses: swatinem/rust-cache@v2
+
+      - name: Install frontend dependencies
+        working-directory: app
+        run: npm ci
+
+      - name: Run frontend checks
+        working-directory: app
+        run: |
+          npx tsc --noEmit
+          npm test
+
+      - name: Build Windows executable and installer
+        working-directory: app
+        run: npx tauri build --bundles nsis
+
+      - name: Upload Windows portable exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: numlex-desktop-windows-exe
+          path: target/release/numlex-desktop.exe
+          if-no-files-found: error
+
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: numlex-desktop-windows-installer
+          path: target/release/bundle/nsis/*.exe
+          if-no-files-found: error
