@@ -23,6 +23,7 @@ answers, links between lines, settings and six languages.
 
 [NOT_IMPLEMENTED.md](NOT_IMPLEMENTED.md) lists every missing feature and setting, in
 Russian.
+[AGENTS.md](AGENTS.md) explains how to work on the code.
 
 ## Layout
 
