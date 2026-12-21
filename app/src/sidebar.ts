@@ -39,6 +39,7 @@ export class Sidebar {
   #dragging: string | null = null;
   /** Rows still animating out, kept across redraws so rapid refreshes do not cut them off. */
   #leaving = new Set<HTMLElement>();
+  #suppressClick = false;
   #dropTargets = new WeakMap<HTMLElement, () => void>();
 
   constructor(root: HTMLElement, actions: Actions) {
@@ -173,29 +174,84 @@ export class Sidebar {
     return (a, b) => compare(a.title, b.title) || b.createdAt - a.createdAt;
   }
 
-  async #dragToFinder(sheet: Sheet) {
-    try {
-      const path = await backend.prepareDragFile(suggestedFilename(sheet.title), exportSheet(sheet));
-      let finished = false;
-      const end = (position?: { x: number; y: number }) => {
-        if (finished) return;
-        finished = true;
+  #armNativeDrag(sheet: Sheet, down: PointerEvent) {
+    if (down.button !== 0 || down.ctrlKey || down.metaKey) return;
+    this.#suppressClick = false;
+    const startX = down.clientX;
+    const startY = down.clientY;
+    let started = false;
+    let released = false;
+    let readyPath: string | null = null;
+    const pendingPath = backend.prepareDragFile(suggestedFilename(sheet.title), exportSheet(sheet))
+      .then((path) => {
+        if (released && !started) {
+          void backend.removeDragFile(path).catch(() => {});
+          return null;
+        }
+        readyPath = path;
+        return path;
+      })
+      .catch((error) => {
+        console.error("The sheet file could not be prepared:", error);
+        return null;
+      });
+
+    const begin = (path: string) => {
+      this.#suppressClick = true;
+      let cleaned = false;
+      const cleanup = (position?: { x: number; y: number }) => {
+        if (cleaned) return;
+        cleaned = true;
         if (position) this.#dropAtCursor(sheet, position);
-        setTimeout(() => void backend.removeDragFile(path).catch(() => {}), 60_000);
+        setTimeout(() => { this.#suppressClick = false; }, 0);
+        setTimeout(() => void backend.removeDragFile(path).catch(() => {}), 120_000);
       };
-      await startDrag(
+      void startDrag(
         { item: [path], icon: dragIcon(), mode: "copy" },
-        (payload) => end(payload.cursorPos as { x: number; y: number }),
-      );
-      end();
-    } catch (error) {
-      console.error("The sheet could not be dragged:", error);
-    }
+        (payload) => cleanup(payload.cursorPos as { x: number; y: number }),
+      ).catch((error) => {
+        console.error("The sheet could not be dragged:", error);
+        cleanup();
+      });
+    };
+
+    const onMove = (event: PointerEvent) => {
+      if (started || released) return;
+      if ((event.buttons & 1) === 0) {
+        stop();
+        return;
+      }
+      if (Math.hypot(event.clientX - startX, event.clientY - startY) < 5) return;
+      started = true;
+      stop();
+      if (readyPath) begin(readyPath);
+      else void pendingPath.then((path) => { if (path) begin(path); });
+    };
+
+    const onUp = () => {
+      released = true;
+      stop();
+    };
+
+    const stop = () => {
+      window.removeEventListener("pointermove", onMove, true);
+      window.removeEventListener("pointerup", onUp, true);
+      window.removeEventListener("pointercancel", onUp, true);
+      if (released && readyPath && !started) {
+        void backend.removeDragFile(readyPath).catch(() => {});
+        readyPath = null;
+      }
+    };
+
+    window.addEventListener("pointermove", onMove, true);
+    window.addEventListener("pointerup", onUp, true);
+    window.addEventListener("pointercancel", onUp, true);
   }
 
   #dropAtCursor(sheet: Sheet, position: { x: number; y: number }) {
-    const x = window.screenX + position.x;
-    const y = window.screenY + position.y;
+    const scale = isMac ? 1 : (window.devicePixelRatio || 1);
+    const x = position.x / scale;
+    const y = position.y / scale;
     for (const tab of this.#root.querySelectorAll<HTMLElement>(".folders .folder")) {
       const box = tab.getBoundingClientRect();
       const left = window.screenX + box.left;
@@ -224,18 +280,26 @@ export class Sidebar {
     if (this.#renaming === sheet.id) {
       return el("div", { class: "sheet" }, this.#field(sheet.title, (title) => this.#actions.rename(sheet, title)));
     }
-    return el("button", {
+    const row = el("button", {
       class: "sheet",
       "data-id": sheet.id,
       "aria-current": sheet.id === this.#library.selected ? "true" : undefined,
-      draggable: true,
-      onclick: () => select(sheet.id),
+      draggable: !backend.inApp,
+      onclick: () => {
+        if (this.#suppressClick) {
+          this.#suppressClick = false;
+          return;
+        }
+        select(sheet.id);
+      },
       ondblclick: () => this.rename(sheet.id),
       oncontextmenu: (event: MouseEvent) => openMenu(event, menu),
+      onpointerdown: (event: PointerEvent) => {
+        if (backend.inApp) this.#armNativeDrag(sheet, event);
+      },
       ondragstart: (event: DragEvent) => {
         if (backend.inApp) {
           event.preventDefault();
-          void this.#dragToFinder(sheet);
           return;
         }
         this.#dragging = sheet.id;
@@ -252,6 +316,7 @@ export class Sidebar {
         el("span", {}, lineCount(sheet.content.split("\n").length)),
       ),
     );
+    return row;
   }
 
   #tab(folder: Folder | null): HTMLElement {

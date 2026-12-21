@@ -385,8 +385,7 @@ fn check_updates() -> Result<UpdateInfo, String> {
 
 #[tauri::command(async)]
 fn prepare_drag_file(name: String, content: String) -> Result<String, String> {
-    let directory = std::env::temp_dir().join("numlex-drag");
-    std::fs::create_dir_all(&directory).map_err(|error| error.to_string())?;
+    let base = std::env::temp_dir().join("numlex-drag");
     let safe: String = name
         .chars()
         .map(|c| if c == '/' || c == '\\' || c == ':' || c.is_control() { '-' } else { c })
@@ -396,17 +395,24 @@ fn prepare_drag_file(name: String, content: String) -> Result<String, String> {
         .duration_since(std::time::UNIX_EPOCH)
         .map(|time| time.as_nanos())
         .unwrap_or(0);
-    let path = directory.join(format!("{stamp}-{safe}"));
+    let directory = base.join(stamp.to_string());
+    std::fs::create_dir_all(&directory).map_err(|error| error.to_string())?;
+    let path = directory.join(safe);
     std::fs::write(&path, content).map_err(|error| error.to_string())?;
     Ok(path.to_string_lossy().into_owned())
 }
 
 #[tauri::command(async)]
 fn remove_drag_file(path: String) -> Result<(), String> {
-    let directory = std::env::temp_dir().join("numlex-drag");
+    let base = std::env::temp_dir().join("numlex-drag");
     let path = PathBuf::from(path);
-    if path.starts_with(&directory) {
-        std::fs::remove_file(path).map_err(|error| error.to_string())?;
+    if path.starts_with(&base) {
+        let _ = std::fs::remove_file(&path);
+        if let Some(parent) = path.parent() {
+            if parent != base && parent.starts_with(&base) {
+                let _ = std::fs::remove_dir(parent);
+            }
+        }
     }
     Ok(())
 }

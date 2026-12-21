@@ -277,8 +277,6 @@ export function openSettings(
           { line: t("startLine"), heading: t("startHeading") }), t("newSheetStartCap"), "alignLeft"),
         row(t("sort"), pick(t("sort"), "sort",
           { edited: t("sortEdited"), created: t("sortCreated"), name: t("sortName") }), "", "sort"),
-      ),
-      group("",
         row(t("commandN"), pick(t("commandN"), "commandN", {
           sheet: t("commandNNewSheet"), window: t("commandNNewWindow"),
         }), t("commandNCap"), "command"),
