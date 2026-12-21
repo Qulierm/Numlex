@@ -38,22 +38,28 @@
   --highlight-blue: #dce9f8;
   --highlight-purple: #ece4f6;
   --highlight-pink: #f7e2ec;
-  --link: linear-gradient(rgb(195 220 255 / 0.98), rgb(195 220 255 / 0.72));
-  --link-text: rgb(0 0 0 / 0.85);
+  --link: linear-gradient(115deg, #c5dbfa, #94a6bc);
+  --link-shadow: inset 0 0 0 1px rgb(233 243 255 / 0.66), inset 0 1px rgb(255 255 255 / 0.45);
+  --link-text: #070a0f;
   --broken: #424248;
   --broken-text: #a8a8b0;
   --bar: 0px;
-  --glass-bg: rgb(0 0 0 / 0.04);
-  --glass-bg-strong: rgb(0 0 0 / 0.075);
+  --win-surface: linear-gradient(180deg, #f8f9fa 0%, #f3f4f6 82%, #ededf0);
+  --win-surface-hover: linear-gradient(180deg, #ffffff 0%, #f6f7f9 82%, #f0f1f4);
+  --win-edge: inset 0 1px rgb(255 255 255 / 0.8), inset 0 0 0 1px rgb(0 0 0 / 0.08);
+  --win-toggle-bg: #f4f5f7;
+  --win-toggle-ring: 0 0 0 0.5px rgb(0 0 0 / 0.12);
+  --glass-bg: var(--win-surface);
+  --glass-bg-strong: var(--win-surface-hover);
   --glass-wash: transparent;
   --glass-drop: rgb(52 120 247 / 0.12);
   --glass-border: rgb(0 0 0 / 0.10);
-  --glass-highlight: 0 0 0 0.5px var(--glass-border);
+  --glass-highlight: var(--win-edge);
   --glass-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
-  --glass-menu-bg: rgb(244 245 247 / 0.78);
-  --glass-dialog-bg: rgb(242 243 245 / 0.90);
-  --glass-header-bg: rgb(240 241 243 / 0.78);
-  --glass-total-bg: rgb(236 238 242 / 0.64);
+  --glass-menu-bg: rgb(244 245 247 / 0.84);
+  --glass-dialog-bg: rgb(242 243 245 / 0.92);
+  --glass-header-bg: rgb(240 241 243 / 0.82);
+  --glass-total-bg: var(--win-surface);
   color-scheme: light;
   font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   text-rendering: optimizeLegibility;
@@ -94,17 +100,22 @@
   --highlight-blue: #202b38;
   --highlight-purple: #2f2937;
   --highlight-pink: #382631;
-  --glass-bg: rgb(255 255 255 / 0.09);
-  --glass-bg-strong: rgb(255 255 255 / 0.14);
+  --win-surface: linear-gradient(180deg, #303030 0%, #353535 82%, #383838);
+  --win-surface-hover: linear-gradient(180deg, #383838 0%, #3c3c3c 82%, #404040);
+  --win-edge: inset 0 1px rgb(255 255 255 / 0.15), inset 0 0 0 1px rgb(255 255 255 / 0.065);
+  --win-toggle-bg: #2f2f2f;
+  --win-toggle-ring: 0 0 0 1px #181818;
+  --glass-bg: var(--win-surface);
+  --glass-bg-strong: var(--win-surface-hover);
   --glass-wash: transparent;
   --glass-drop: rgb(255 255 255 / 0.22);
   --glass-border: rgb(255 255 255 / 0.11);
-  --glass-highlight: 0 0 0 0.5px var(--glass-border);
+  --glass-highlight: var(--win-edge);
   --glass-shadow: none;
-  --glass-menu-bg: rgb(32 32 34 / 0.72);
-  --glass-dialog-bg: rgb(28 28 30 / 0.86);
-  --glass-header-bg: rgb(28 28 30 / 0.74);
-  --glass-total-bg: rgb(42 42 44 / 0.58);
+  --glass-menu-bg: rgb(32 32 34 / 0.80);
+  --glass-dialog-bg: rgb(28 28 30 / 0.90);
+  --glass-header-bg: rgb(28 28 30 / 0.78);
+  --glass-total-bg: var(--win-surface);
   color-scheme: dark;
 }
 
@@ -303,20 +314,25 @@ button {
 
 .new-sheet {
   flex: none;
-  min-height: 30px;
+  min-height: 32px;
   margin-top: 2px;
   border-radius: 10px;
-  font-weight: 500;
-  background: var(--glass-bg);
-  box-shadow: inset 0 0 0 0.5px var(--glass-border);
+  font-weight: 600;
+  background: var(--win-surface);
+  box-shadow: var(--win-edge);
 }
 
 .new-sheet:hover {
-  background: var(--glass-bg-strong);
+  background: var(--win-surface-hover);
 }
 
 .new-sheet:active {
-  background: var(--glass-bg);
+  background: var(--win-surface);
+}
+
+.new-sheet .icon svg {
+  width: 20px;
+  height: 16px;
 }
 
 .sheets {
@@ -353,8 +369,8 @@ button {
 
 .sheet[aria-current],
 .folder[aria-current] {
-  background: var(--glass-bg);
-  box-shadow: inset 0 0 0 0.5px var(--glass-border);
+  background: var(--win-surface);
+  box-shadow: var(--win-edge);
 }
 
 .title {
@@ -457,11 +473,22 @@ button {
 .no-sidebar:not(.no-sidebar-button) .show-sidebar {
   visibility: visible;
   opacity: 1;
-  background: var(--glass-total-bg);
-  box-shadow: inset 0 0 0 0.5px var(--glass-border);
-  backdrop-filter: blur(24px) saturate(160%);
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border-radius: 50%;
+  background: var(--win-toggle-bg);
+  box-shadow: var(--win-edge), var(--win-toggle-ring);
+  color: var(--text);
   transition: opacity 160ms 120ms, background-color 120ms;
+}
+
+.in-app.mac #sidebar header .tool:last-child {
+  border-radius: 50%;
+  background: var(--win-toggle-bg);
+  box-shadow: var(--win-edge), var(--win-toggle-ring);
+  color: var(--text);
+}
+
+.in-app.mac #sidebar header .tool:last-child:hover {
+  background: var(--win-surface-hover);
 }
 
 .minimal-mode .show-sidebar {
@@ -623,16 +650,14 @@ button {
   min-height: 40px;
   padding: 6px 12px;
   overflow: hidden;
-  border-radius: 9px;
-  background: var(--glass-total-bg);
-  box-shadow: inset 0 0 0 0.5px var(--glass-border), 0 2px 10px rgb(0 0 0 / 0.10);
-  backdrop-filter: blur(28px) saturate(160%);
-  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  border-radius: 10px;
+  background: var(--win-surface);
+  box-shadow: var(--win-edge);
   white-space: nowrap;
 }
 
 .total-bar:hover {
-  background: var(--glass-bg-strong);
+  background: var(--win-surface-hover);
 }
 
 .ready:not(.resizing) .total-bar,
@@ -695,6 +720,7 @@ button {
   padding: 0 8px;
   border-radius: 7px;
   background: var(--link);
+  box-shadow: var(--link-shadow);
   color: var(--link-text);
 }
 
@@ -1029,8 +1055,8 @@ dialog:focus {
 }
 
 .settings nav [aria-current] {
-  background: var(--glass-bg);
-  box-shadow: inset 0 0 0 0.5px var(--glass-border);
+  background: var(--win-surface);
+  box-shadow: var(--win-edge);
   color: var(--text);
   font-weight: 500;
 }

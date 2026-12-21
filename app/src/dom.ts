@@ -31,7 +31,7 @@ const paths = {
   list: '<path d="M6.5 5h8M6.5 9h8M6.5 13h8M3.5 5h.01M3.5 9h.01M3.5 13h.01"/>',
   listRect: '<rect x="2.5" y="3.5" width="13" height="11" rx="2.5"/><path d="M5.5 6.5h.01M8 6.5h4.5M5.5 9h.01M8 9h4.5M5.5 11.5h.01M8 11.5h4.5"/>',
   folder: '<path d="M2.5 5.5A1.5 1.5 0 0 1 4 4h2.6l1.8 1.8H14a1.5 1.5 0 0 1 1.5 1.5v5.2A1.5 1.5 0 0 1 14 14H4a1.5 1.5 0 0 1-1.5-1.5z"/>',
-  plusCapsule: '<rect x="1.8" y="3.8" width="14.4" height="10.4" rx="5.2"/><path d="M9 6.3v5.4M6.3 9h5.4"/>',
+  plusCapsule: '<rect x="1" y="2.5" width="16" height="13" rx="6.5"/><path d="M9 6v6M6 9h6"/>',
   arrowRight: '<path d="M3.5 9h11M10.5 5l4 4-4 4"/>',
   pencil: '<path d="M12.3 3.2l2.5 2.5-8.4 8.4-3.2.7.7-3.2zM10.7 4.8l2.5 2.5"/>',
   trash: '<path d="M3.5 5h11M7 5V3.5a.8.8 0 0 1 .8-.8h2.4a.8.8 0 0 1 .8.8V5M5 5l.6 9a1.2 1.2 0 0 0 1.2 1.1h4.4a1.2 1.2 0 0 0 1.2-1.1L13 5M7.5 8v4M10.5 8v4"/>',
