@@ -1,15 +1,18 @@
 // The settings dialog: sections on the left, their settings on the right.
 
 import { version } from "../package.json";
+import darkIcon from "../src-tauri/icons/app-icon-dark.png";
+import lightIcon from "../src-tauri/icons/app-icon-light.png";
 import * as backend from "./backend.ts";
 import type { Face, Family, Preview, RowPreview, TaxPreset } from "./backend.ts";
-import { dot, el, icon, isMac, shortcut } from "./dom.ts";
+import { dot, el, icon, type IconName, isMac, shortcut } from "./dom.ts";
 import { type Item, openMenu } from "./menu.ts";
 import { fadeIn, fadeOut } from "./motion.ts";
 import {
   type Amount,
   type Choice,
   colorOf,
+  type ColorPreset,
   defaultColors,
   denominators,
   environment,
@@ -26,15 +29,16 @@ import {
 } from "./settings.ts";
 import { type Key, languages, t } from "./strings.ts";
 
-type Section = "general" | "notebook" | "editing" | "numbers" | "dates" | "styling" | "constants";
-const sections: [Section, Key][] = [
-  ["general", "settingsGeneral"],
-  ["notebook", "settingsNotebook"],
-  ["editing", "settingsEditing"],
-  ["numbers", "settingsNumbers"],
-  ["dates", "settingsDatesTimes"],
-  ["styling", "settingsStyling"],
-  ["constants", "settingsConstants"],
+type Section = "general" | "notebook" | "editing" | "numbers" | "dates" | "styling" | "constants" | "about";
+const sections: [Section, Key, IconName][] = [
+  ["general", "settingsGeneral", "gear"],
+  ["notebook", "settingsNotebook", "book"],
+  ["editing", "settingsEditing", "pencil"],
+  ["numbers", "settingsNumbers", "hash"],
+  ["dates", "settingsDatesTimes", "calendar"],
+  ["styling", "settingsStyling", "paintbrush"],
+  ["constants", "settingsConstants", "fn"],
+  ["about", "settingsAbout", "info"],
 ];
 /** The dialog opens where it was left. */
 let section: Section = "general";
@@ -106,17 +110,23 @@ export function openSettings(
     const controls = () => [...page.querySelectorAll<HTMLElement>("input, button")];
     const at = controls().indexOf(document.activeElement as HTMLElement);
     draw();
-    if (at >= 0) controls()[at]?.focus({ preventScroll: true });
+    if (at >= 0 && document.documentElement.classList.contains("using-keyboard")) {
+      controls()[at]?.focus({ preventScroll: true });
+    }
   };
 
   // Controls
 
-  const row = (title: string, control: HTMLElement, caption = "") =>
-    el("div", { class: "row" }, label(title, caption), control);
+  const row = (title: string, control: HTMLElement, caption = "", symbol?: IconName) =>
+    el("div", { class: "row" }, leading(title, caption, symbol), control);
+  const leading = (title: string, caption: string, symbol?: IconName) =>
+    symbol
+      ? el("div", { class: "row-lead" }, el("span", { class: "row-icon", "aria-hidden": "true" }, icon(symbol)), label(title, caption))
+      : label(title, caption);
   const label = (title: string, caption: string) =>
     el("div", { class: "label" }, el("span", {}, title), caption && el("small", {}, caption));
 
-  const toggle = (title: string, key: Switch, caption = "") => {
+  const toggle = (title: string, key: Switch, caption = "", symbol?: IconName) => {
     const box = el("input", {
       type: "checkbox",
       role: "switch",
@@ -128,7 +138,7 @@ export function openSettings(
       },
     });
     box.checked = settings[key];
-    return el("label", { class: "row" }, label(title, caption), box);
+    return el("label", { class: "row" }, leading(title, caption, symbol), box);
   };
 
   /** All the choices side by side. */
@@ -257,32 +267,24 @@ export function openSettings(
             title: title!,
             isChosen: settings.language === value,
             choose: () => set({ language: value! }),
-          })))),
-        row(t("appearance"), segments(t("appearance"), "appearance", {
-          auto: t("appearanceAuto"),
-          light: t("appearanceLight"),
-          dark: t("appearanceDark"),
-        })),
-        row(t("appIcon"), pick(t("appIcon"), "appIcon", {
-          dark: t("appIconDark"),
-          light: t("appIconLight"),
-        })),
+          }))), "", "globe"),
+        row(t("appearance"), appearancePicker(), "", "contrast"),
+        row(t("appIcon"), appIconPicker(), "", "app"),
       ),
       group(t("sheetsGroup"),
-        row(t("launch"), pick(t("launch"), "launch", { last: t("launchLast"), new: t("launchNew") })),
+        row(t("launch"), pick(t("launch"), "launch", { last: t("launchLast"), new: t("launchNew") }), "", "launch"),
         row(t("newSheetStart"), pick(t("newSheetStart"), "newSheetStart",
-          { line: t("startLine"), heading: t("startHeading") }), t("newSheetStartCap")),
+          { line: t("startLine"), heading: t("startHeading") }), t("newSheetStartCap"), "alignLeft"),
         row(t("sort"), pick(t("sort"), "sort",
-          { edited: t("sortEdited"), created: t("sortCreated"), name: t("sortName") })),
+          { edited: t("sortEdited"), created: t("sortCreated"), name: t("sortName") }), "", "sort"),
       ),
       group("",
         row(t("commandN"), pick(t("commandN"), "commandN", {
           sheet: t("commandNNewSheet"), window: t("commandNNewWindow"),
-        }), t("commandNCap")),
+        }), t("commandNCap"), "command"),
       ),
       quickSection(),
       taxSection(),
-      updatesSection(),
       migrate ? group(t("importMacTitle"),
         row(t("importMac"), el("button", {
           class: "button",
@@ -292,28 +294,21 @@ export function openSettings(
               count > 0 ? t("importMacDone").replace("{n}", String(count)) : t("importMacNone"),
             )).catch(() => showMessage(t("importMacTitle"), t("importMacNone")));
           },
-        }, t("importMac")), t("importMacCap"))) : false,
-      el("div", { class: "about" },
-        el("button", {
-          class: "button",
-          onclick: () => void backend.openUrl("https://numlex.tech/docs/"),
-        }, t("documentation")),
-        el("p", { class: "version" }, `Numlex Desktop · ${t("version").replace("{n}", version)}`),
-      ),
+        }, t("importMacAction")), t("importMacCap"), "importFile")) : false,
     ],
 
     notebook: () => [
       group("",
-        toggle(t("lineNumbers"), "lineNumbers"),
+        toggle(t("lineNumbers"), "lineNumbers", "", "listNumber"),
         toggle(t("hideSidebarButton"), "hideSidebarButton",
-          t("hideSidebarButtonCap").replace("{key}", shortcut("\\"))),
+          t("hideSidebarButtonCap").replace("{key}", shortcut("\\")), "sidebar"),
       ),
       group(t("floatingTotal"),
-        toggle(t("showTotalBar"), "showTotal"),
-        settings.showTotal && row(t("total"), pick(t("total"), "statistic", statisticNames())),
-        settings.showTotal && toggle(t("reserveTotal"), "reserveTotal", t("reserveTotalCap")),
-        settings.showTotal && toggle(t("totalLinked"), "totalLinked", t("totalLinkedCap")),
-        settings.showTotal && toggle(t("totalVariables"), "totalVariables", t("totalVariablesCap")),
+        toggle(t("showTotalBar"), "showTotal", "", "sum"),
+        settings.showTotal && row(t("total"), pick(t("total"), "statistic", statisticNames()), "", "chart"),
+        settings.showTotal && toggle(t("reserveTotal"), "reserveTotal", t("reserveTotalCap"), "totalBottom"),
+        settings.showTotal && toggle(t("totalLinked"), "totalLinked", t("totalLinkedCap"), "link"),
+        settings.showTotal && toggle(t("totalVariables"), "totalVariables", t("totalVariablesCap"), "abc"),
       ),
     ],
 
@@ -375,27 +370,25 @@ export function openSettings(
     dates: () => datesPage(),
 
     styling: () => [
-      previewSheet(),
-      group(t("typography"),
-        row(t("font"), fontPicker()),
-        facePicker(),
-        row(t("fontSize"), stepper(t("fontSize"), "fontSize")),
+      el("div", { class: "styling-preview-sticky" }, previewSheet()),
+      colorPresetsSection(),
+      group(t("colors"),
+        el("div", { class: "surface-row" },
+          el("span", { class: "color-cell-name" }, t("surface")),
+          surfaceSwatches(),
+        ),
+        el("div", { class: "color-grid" }, ...roles.map(colorCell)),
+        Object.keys(settings.colors).length > 0 && el("div", { class: "color-actions" },
+          el("button", { class: "button", onclick: () => set({ colors: {} }) }, icon("reset"), t("resetColors"))),
       ),
       group(t("answerColumn"),
         row(t("width"), stepper(t("width"), "answersWidth", 10)),
         row(t("alignment"), segments(t("alignment"), "alignment", { left: t("left"), right: t("right") })),
-        row(t("surface"), pick(t("surface"), "surface", {
-          neutral: t("surfaceNeutral"),
-          sand: t("surfaceSand"),
-          slate: t("surfaceSlate"),
-          sage: t("surfaceSage"),
-          blush: t("surfaceBlush"),
-        })),
       ),
-      group(t("colors"),
-        ...roles.map(colorRow),
-        Object.keys(settings.colors).length > 0 && el("div", { class: "row end" },
-          el("button", { class: "button", onclick: () => set({ colors: {} }) }, t("resetColors"))),
+      group(t("typography"),
+        row(t("font"), fontPicker()),
+        facePicker(),
+        row(t("fontSize"), stepper(t("fontSize"), "fontSize")),
       ),
     ],
 
@@ -404,6 +397,29 @@ export function openSettings(
         t("deleteConstant"), (preview) => preview.constants),
       table("units", t("units"), t("unitsIntro"), [t("definition"), "12 feet"], t("addUnit"),
         t("deleteUnit"), (preview) => preview.units),
+    ],
+
+    about: () => [
+      el("section", { class: "about-hero" },
+        el("img", {
+          class: "about-icon",
+          src: settings.appIcon === "light" ? lightIcon : darkIcon,
+          alt: "",
+        }),
+        el("h3", { class: "about-name" }, "Numlex Desktop"),
+        el("p", { class: "version" }, t("version").replace("{n}", version)),
+        el("div", { class: "about-links" },
+          el("button", {
+            class: "button",
+            onclick: () => void backend.openUrl("https://numlex.tech/docs/"),
+          }, icon("book"), t("documentation")),
+          el("button", {
+            class: "button",
+            onclick: () => void backend.openUrl("https://github.com/Qulierm/Numlex"),
+          }, icon("code"), "GitHub"),
+        ),
+      ),
+      updatesSection(),
     ],
   };
 
@@ -450,6 +466,80 @@ export function openSettings(
     return [...parts, key].join("+");
   }
 
+  function appearancePicker() {
+    const choices: [Settings["appearance"], string][] = [
+      ["auto", t("appearanceAuto")],
+      ["light", t("appearanceLight")],
+      ["dark", t("appearanceDark")],
+    ];
+    const swatch = (mode: "light" | "dark", extra = "") =>
+      el("span", { class: `theme-swatch ${mode}${extra}`, "aria-hidden": "true" },
+        el("span", { class: "swatch-lines" },
+          el("i", { class: "w1" }),
+          el("i", { class: "w2" }),
+          el("i", { class: "w3" }),
+        ),
+        el("span", { class: "swatch-panel" },
+          el("i", { class: "a1" }),
+          el("i", { class: "a2" }),
+        ),
+      );
+    return el("div", { class: "theme-picker", role: "radiogroup", "aria-label": t("appearance") },
+      ...choices.map(([value, title]) => {
+        const chosen = settings.appearance === value;
+        const radio = el("input", {
+          type: "radio",
+          name: "appearance",
+          value,
+          onchange: () => set({ appearance: value }),
+        });
+        radio.checked = chosen;
+        const preview = value === "auto"
+          ? el("span", { class: "theme-swatch-split", "aria-hidden": "true" },
+            swatch("light", " half-left"),
+            swatch("dark", " half-right"),
+          )
+          : swatch(value);
+        return el("label", { class: chosen ? "theme-option chosen" : "theme-option" },
+          radio,
+          el("span", { class: "theme-card" },
+            preview,
+            chosen && el("span", { class: "pick-badge", "aria-hidden": "true" }, icon("checkCircle")),
+          ),
+          el("span", { class: "theme-label" }, title),
+        );
+      }));
+  }
+
+  function appIconPicker() {
+    const choices: [Settings["appIcon"], string, string][] = [
+      ["dark", t("appIconDark"), darkIcon],
+      ["light", t("appIconLight"), lightIcon],
+    ];
+    const squircle = el("span", { class: "icon-ring", "aria-hidden": "true" });
+    squircle.innerHTML = '<svg viewBox="0 0 60 60"><path d="M58.80,30.00L58.77,38.34L58.69,41.41L58.55,43.70L58.35,45.58L58.09,47.19L57.78,48.61L57.41,49.88L56.98,51.02L56.48,52.05L55.92,52.98L55.30,53.83L54.60,54.60L53.83,55.30L52.98,55.92L52.05,56.48L51.02,56.98L49.88,57.41L48.61,57.78L47.19,58.09L45.58,58.35L43.70,58.55L41.41,58.69L38.34,58.77L30.00,58.80L21.66,58.77L18.59,58.69L16.30,58.55L14.42,58.35L12.81,58.09L11.39,57.78L10.12,57.41L8.98,56.98L7.95,56.48L7.02,55.92L6.17,55.30L5.40,54.60L4.70,53.83L4.08,52.98L3.52,52.05L3.02,51.02L2.59,49.88L2.22,48.61L1.91,47.19L1.65,45.58L1.45,43.70L1.31,41.41L1.23,38.34L1.20,30.00L1.23,21.66L1.31,18.59L1.45,16.30L1.65,14.42L1.91,12.81L2.22,11.39L2.59,10.12L3.02,8.98L3.52,7.95L4.08,7.02L4.70,6.17L5.40,5.40L6.17,4.70L7.02,4.08L7.95,3.52L8.98,3.02L10.12,2.59L11.39,2.22L12.81,1.91L14.42,1.65L16.30,1.45L18.59,1.31L21.66,1.23L30.00,1.20L38.34,1.23L41.41,1.31L43.70,1.45L45.58,1.65L47.19,1.91L48.61,2.22L49.88,2.59L51.02,3.02L52.05,3.52L52.98,4.08L53.83,4.70L54.60,5.40L55.30,6.17L55.92,7.02L56.48,7.95L56.98,8.98L57.41,10.12L57.78,11.39L58.09,12.81L58.35,14.42L58.55,16.30L58.69,18.59L58.77,21.66Z"/></svg>';
+    return el("div", { class: "icon-picker", role: "radiogroup", "aria-label": t("appIcon") },
+      ...choices.map(([value, title, src]) => {
+        const chosen = settings.appIcon === value;
+        const radio = el("input", {
+          type: "radio",
+          name: "appIcon",
+          value,
+          onchange: () => set({ appIcon: value }),
+        });
+        radio.checked = chosen;
+        return el("label", { class: chosen ? "icon-option chosen" : "icon-option" },
+          radio,
+          el("span", { class: "icon-card" },
+            el("img", { src, alt: "" }),
+            squircle.cloneNode(true),
+            chosen && el("span", { class: "pick-badge", "aria-hidden": "true" }, icon("checkCircle")),
+          ),
+          el("span", { class: "icon-label" }, title),
+        );
+      }));
+  }
+
   function updatesSection() {
     const button = el("button", {
       class: "button",
@@ -459,8 +549,8 @@ export function openSettings(
       },
     }, t("updatesCheckNow"));
     return group(t("updatesGroup"),
-      toggle(t("updatesAuto"), "updatesAuto", t("updatesAutoCap")),
-      row(t("updatesCheckNow"), button),
+      toggle(t("updatesAuto"), "updatesAuto", t("updatesAutoCap"), "history"),
+      row(t("updatesCheckNow"), button, "", "refresh"),
     );
   }
 
@@ -495,12 +585,12 @@ export function openSettings(
       onclick: record,
     }, recordingQuick ? t("quickShortcutRecording") : shortcutLabel(settings.quickShortcut));
     return group(t("quickGroup"),
-      toggle(t("quickMenuBarIcon"), "quickMenuBarIcon", t("quickMenuBarIconCap")),
-      toggle(t("quickKeepInput"), "quickKeepInput", t("quickKeepInputCap")),
+      toggle(t("quickMenuBarIcon"), "quickMenuBarIcon", t("quickMenuBarIconCap"), "menubar"),
+      toggle(t("quickKeepInput"), "quickKeepInput", t("quickKeepInputCap"), "history"),
       row(t("quickPlacement"), pick(t("quickPlacement"), "quickPlacement", {
         remembered: t("quickPlacementRemembered"), centered: t("quickPlacementCentered"),
-      }), t("quickPlacementCap")),
-      row(t("quickShortcut"), button, recordingQuick ? t("quickShortcutRecordHint") : t("quickShortcutCap")),
+      }), t("quickPlacementCap"), "placement"),
+      row(t("quickShortcut"), button, recordingQuick ? t("quickShortcutRecordHint") : t("quickShortcutCap"), "keyboard"),
     );
   }
 
@@ -538,11 +628,11 @@ export function openSettings(
       ]);
     };
     return group(t("taxGroup"),
-      row(t("taxPreset"), taxPreset(), t("taxPresetCap")),
-      row(t("taxName"), field(t("taxName"), settings.taxName, 40, (value) => change({ taxName: value })), t("taxNameCap")),
+      row(t("taxPreset"), taxPreset(), t("taxPresetCap"), "globe"),
+      row(t("taxName"), field(t("taxName"), settings.taxName, 40, (value) => change({ taxName: value })), t("taxNameCap"), "tag"),
       row(t("taxRate"), el("div", { class: "tax-rate" },
         field(t("taxRate"), settings.taxRate, 12, (value) => change({ taxRate: value }), "field short"), "%"),
-        t("taxRateCap")),
+        t("taxRateCap"), "percent"),
     );
   }
 
@@ -573,8 +663,12 @@ export function openSettings(
       };
       const status = el("small", { class: "zone-status", role: "status" });
       zoneStatusSetters.push((state) => {
-        status.textContent = zoneText[state] ?? "";
-        status.classList.toggle("problem", Boolean(state) && state !== "active" && state !== "empty");
+        const text = zoneText[state] ?? "";
+        const isProblem = Boolean(state) && state !== "active" && state !== "empty";
+        status.classList.toggle("problem", isProblem);
+        if (state === "active") status.replaceChildren(statusIcon("checkCircle", "ok"), text);
+        else if (isProblem) status.replaceChildren(statusIcon("warning", "bad"), text);
+        else status.textContent = text;
       });
       return el("div", { class: "zone-row" },
         input(t("timezonesName"), zone.name, 60, (value) => update({ name: value })),
@@ -585,7 +679,7 @@ export function openSettings(
           "aria-label": `${t("timezonesDelete")}: ${zone.name}`,
           title: t("timezonesDelete"),
           onclick: () => set({ customTimeZones: settings.customTimeZones.filter((_, i) => i !== index) }),
-        }, icon("close")),
+        }, icon("trash")),
       );
     });
     const addZone = () => {
@@ -622,13 +716,23 @@ export function openSettings(
       group(t("timezonesGroup"),
         el("p", { class: "intro" }, t("timezonesIntro")),
         settings.customTimeZones.length === 0
-          ? el("p", { class: "empty" }, `${t("timezonesEmptyTitle")}. ${t("timezonesEmptyCap")}`)
-          : el("div", { class: "zone-list" }, ...zoneRows),
-        el("button", {
-          class: "button",
-          disabled: settings.customTimeZones.length >= 100,
-          onclick: addZone,
-        }, icon("plus"), t("timezonesAdd")),
+          ? el("div", { class: "empty-card" },
+            icon("globe"),
+            el("strong", {}, t("timezonesEmptyTitle")),
+            el("p", {}, t("timezonesEmptyCap")),
+            el("button", {
+              class: "button primary",
+              onclick: addZone,
+            }, icon("plus"), t("timezonesAdd")),
+          )
+          : el("div", { class: "zone-list-wrap" },
+            el("div", { class: "zone-list" }, ...zoneRows),
+            el("button", {
+              class: "button",
+              disabled: settings.customTimeZones.length >= 100,
+              onclick: addZone,
+            }, icon("plus"), t("timezonesAdd")),
+          ),
       ),
     ];
   }
@@ -658,12 +762,168 @@ export function openSettings(
     const line = (answer: string, ...parts: (HTMLElement | string)[]) =>
       [el("div", { class: "text" }, ...parts), el("div", { class: "result" }, answer)];
     return el("div", { class: "sample-sheet", "aria-hidden": "true" },
-      ...line("", part("heading-marker", "# "), part("heading", "Numlex")),
-      ...line("950", part("variable", "rent"), " ", part("operator", "="), " ", part("number", "950")),
-      ...line("", part("label", "Hotel:")),
-      ...line("240", part("number", "3"), " ", part("operator", "×"), " ", part("number", "80")),
+      ...line("", part("heading-marker", "# "), part("heading", "Numlex"), "  ", part("comment", "// 2026")),
+      ...line("$950", part("variable", "rent"), " ", part("operator", "="), " ", part("money", "$950")),
+      ...line("240", part("label", "Hotel:"), " ", part("number", "3"), " ", part("operator", "×"), " ", part("number", "80")),
       ...line("120 min", part("number", "2"), " ", part("unit", "h"), " ", part("specifier", "in"), " ", part("unit", "min")),
-      ...line("", part("comment", "// 2026")),
+    );
+  }
+
+  function surfaceSwatches() {
+    const names: Record<Settings["surface"], string> = {
+      neutral: t("surfaceNeutral"),
+      sand: t("surfaceSand"),
+      slate: t("surfaceSlate"),
+      sage: t("surfaceSage"),
+      blush: t("surfaceBlush"),
+    };
+    return el("div", { class: "surface-swatches", role: "radiogroup", "aria-label": t("surface") },
+      ...options("surface").map((value) => {
+        const active = settings.surface === value;
+        return el("button", {
+          class: active ? "surface-chip active" : "surface-chip",
+          role: "radio",
+          "aria-checked": String(active),
+          title: names[value],
+          onclick: () => set({ surface: value }),
+        },
+          el("i", { style: `background: var(--surface-${value})` }),
+          el("span", {}, names[value]),
+        );
+      }));
+  }
+
+  function sameColors(a: Partial<Record<Role, string>>, b: Partial<Record<Role, string>>): boolean {
+    return roles.every((role) => (a[role] ?? defaultColors[role]) === (b[role] ?? defaultColors[role]));
+  }
+
+  function colorPresetsSection() {
+    const isDefault = settings.surface === "neutral" && sameColors(settings.colors, {});
+    const swatches = (surface: Settings["surface"], colors: Partial<Record<Role, string>>) =>
+      el("span", { class: "preset-dots", "aria-hidden": "true" },
+        el("i", { style: `background: var(--surface-${surface})` }),
+        el("i", { style: `background: ${colorOf(colors.numbers ?? defaultColors.numbers)}` }),
+        el("i", { style: `background: ${colorOf(colors.variables ?? defaultColors.variables)}` }),
+        el("i", { style: `background: ${colorOf(colors.units ?? defaultColors.units)}` }),
+      );
+    const applyPreset = (surface: Settings["surface"], colors: Partial<Record<Role, string>>) =>
+      set({ surface, colors: { ...colors } });
+    const removePreset = (id: string) =>
+      set({ colorPresets: settings.colorPresets.filter((preset) => preset.id !== id) });
+    const presetChip = (preset: ColorPreset) => {
+      const active = settings.surface === preset.surface && sameColors(settings.colors, preset.colors);
+      return el("div", { class: active ? "preset-chip active" : "preset-chip" },
+        el("button", {
+          class: "preset-apply",
+          "aria-pressed": String(active),
+          onclick: () => applyPreset(preset.surface, preset.colors),
+        }, swatches(preset.surface, preset.colors), el("span", {}, preset.name)),
+        el("button", {
+          class: "preset-remove",
+          "aria-label": `${t("deletePreset")}: ${preset.name}`,
+          title: t("deletePreset"),
+          onclick: () => removePreset(preset.id),
+        }, icon("close")),
+      );
+    };
+    const nameField = el("input", {
+      class: "field",
+      type: "text",
+      maxlength: 40,
+      placeholder: t("presetNamePlaceholder"),
+      "aria-label": t("presetNamePlaceholder"),
+    });
+    const saveButton = el("button", {
+      class: "button",
+      disabled: true,
+      onclick: () => {
+        const name = nameField.value.trim();
+        if (!name) return;
+        const existing = settings.colorPresets.find((preset) => preset.name.toLowerCase() === name.toLowerCase());
+        const next: ColorPreset = {
+          id: existing?.id ?? crypto.randomUUID(),
+          name,
+          surface: settings.surface,
+          colors: { ...settings.colors },
+        };
+        const colorPresets = existing
+          ? settings.colorPresets.map((preset) => (preset.id === existing.id ? next : preset))
+          : [...settings.colorPresets, next].slice(0, 30);
+        set({ colorPresets });
+      },
+    }, icon("plus"), t("savePreset"));
+    nameField.addEventListener("input", () => {
+      saveButton.disabled = nameField.value.trim() === "";
+    });
+    nameField.addEventListener("keydown", (event: KeyboardEvent) => {
+      if (event.key === "Enter" && !saveButton.disabled) saveButton.click();
+    });
+
+    return group(t("colorPresets"),
+      el("div", { class: "preset-list" },
+        el("div", { class: isDefault ? "preset-chip active" : "preset-chip" },
+          el("button", {
+            class: "preset-apply",
+            "aria-pressed": String(isDefault),
+            onclick: () => applyPreset("neutral", {}),
+          }, swatches("neutral", {}), el("span", {}, t("defaultPreset"))),
+        ),
+        ...settings.colorPresets.map(presetChip),
+      ),
+      settings.colorPresets.length < 30 && el("div", { class: "preset-save" }, nameField, saveButton),
+    );
+  }
+
+  function colorCell(role: Role) {
+    const title = t(`role${role[0]!.toUpperCase()}${role.slice(1)}` as Key);
+    const chosen = settings.colors[role] ?? defaultColors[role];
+    const isCustom = chosen.startsWith("#");
+    const put = (color: string) => {
+      const { [role]: _, ...others } = settings.colors;
+      return { colors: color === defaultColors[role] ? others : { ...others, [role]: color } };
+    };
+    const dotsEl = el("div", { class: "swatch-row", role: "group", "aria-label": title });
+    const dotButtons = presets.map((preset) => {
+      const label = t(`color${preset[0]!.toUpperCase()}${preset.slice(1)}` as Key);
+      const active = chosen === preset;
+      const btn = el("button", {
+        class: active ? "swatch-dot active" : "swatch-dot",
+        "aria-label": `${title}: ${label}`,
+        "aria-pressed": String(active),
+        title: label,
+        style: `--dot: ${colorOf(preset)}`,
+        onclick: () => set(put(preset)),
+      });
+      return btn;
+    });
+    const custom = el("input", {
+      type: "color",
+      class: "swatch-custom-input",
+      "aria-label": `${title}: ${t("customColor")}`,
+      // Drawing again would close the system's color picker.
+      oninput: () => {
+        change(put(custom.value));
+        customBtn.classList.add("active");
+        customBtn.style.setProperty("--dot", custom.value);
+        customBtn.title = custom.value;
+        customBtn.querySelector(".icon")?.remove();
+        for (const btn of dotButtons) {
+          btn.classList.remove("active");
+          btn.setAttribute("aria-pressed", "false");
+        }
+      },
+      onchange: () => set(put(custom.value)),
+    });
+    custom.value = isCustom ? chosen : "#888888";
+    const customBtn = el("label", {
+      class: isCustom ? "swatch-dot swatch-custom active" : "swatch-dot swatch-custom",
+      title: isCustom ? chosen : t("custom"),
+      style: isCustom ? `--dot: ${chosen}` : undefined,
+    }, custom, !isCustom && icon("plus"));
+    dotsEl.append(...dotButtons, customBtn);
+    return el("div", { class: "color-cell" },
+      el("span", { class: "color-cell-name" }, title),
+      dotsEl,
     );
   }
 
@@ -706,43 +966,6 @@ export function openSettings(
     }))));
   }
 
-  function colorRow(role: Role) {
-    const title = t(`role${role[0]!.toUpperCase()}${role.slice(1)}` as Key);
-    const chosen = settings.colors[role] ?? defaultColors[role];
-    const isCustom = chosen.startsWith("#");
-    const put = (color: string) => {
-      const { [role]: _, ...others } = settings.colors;
-      return { colors: color === defaultColors[role] ? others : { ...others, [role]: color } };
-    };
-    const custom = el("input", {
-      type: "color",
-      tabindex: -1,
-      "aria-label": `${title}: ${t("customColor")}`,
-      // Drawing again would close the system's color picker.
-      oninput: () => {
-        change(put(custom.value));
-        button.querySelector<HTMLElement>(".dot")!.style.setProperty("--color", custom.value);
-        button.querySelector(".name")!.textContent = custom.value;
-      },
-      onchange: () => set(put(custom.value)),
-    });
-    custom.value = isCustom ? chosen : "#888888";
-    const list: Option[] = presets.map((preset) => ({
-      title: t(`color${preset[0]!.toUpperCase()}${preset.slice(1)}` as Key),
-      color: colorOf(preset),
-      isChosen: chosen === preset,
-      choose: () => set(put(preset)),
-    }));
-    list.push({
-      title: t("custom"),
-      color: isCustom ? chosen : "transparent",
-      isChosen: isCustom,
-      choose: () => custom.click(),
-    });
-    const button = picker(title, list, isCustom ? chosen : undefined);
-    return row(title, el("div", { class: "color-picker" }, custom, button));
-  }
-
   function table(
     key: "constants" | "units",
     title: string,
@@ -761,8 +984,11 @@ export function openSettings(
         const output = outputs[i];
         if (!output) return;
         const problem = problemText(key, result.status);
-        output.textContent = problem || (result.text ? `= ${result.text}` : "");
         output.classList.toggle("problem", problem !== "");
+        if (problem) output.replaceChildren(statusIcon("warning", "bad"), problem);
+        else if (result.status === "active" && result.text) output.replaceChildren(statusIcon("checkCircle", "ok"), `= ${result.text}`);
+        else if (result.status === "active") output.replaceChildren(statusIcon("checkCircle", "ok"));
+        else output.textContent = result.text ? `= ${result.text}` : "";
       });
     });
     const list = rows.map((row, i) => {
@@ -790,20 +1016,29 @@ export function openSettings(
           "aria-label": `${remove}: ${row.name}`,
           title: remove,
           onclick: () => set({ [key]: settings[key].filter((_, other) => other !== i) }),
-        }, icon("close")),
+        }, icon("trash")),
         output);
     });
+    const addRow = () => {
+      set({ [key]: [...settings[key], { name: "", value: "" }] });
+      [...page.querySelectorAll<HTMLInputElement>(`[data-table=${key}] .entry`)].at(-1)?.querySelector("input")?.focus();
+    };
+    const isConstants = key === "constants";
     return el("section", { class: "table", "data-table": key },
-      el("h3", {}, title),
+      el("h3", { class: "section-heading" }, icon(isConstants ? "fn" : "ruler"), title),
       el("p", {}, intro),
-      ...list,
-      rows.length < MAX_ROWS && el("button", {
-        class: "button",
-        onclick: () => {
-          set({ [key]: [...settings[key], { name: "", value: "" }] });
-          [...page.querySelectorAll<HTMLInputElement>(`[data-table=${key}] .entry`)].at(-1)?.querySelector("input")?.focus();
-        },
-      }, icon("plus"), add));
+      rows.length === 0
+        ? el("div", { class: "empty-card" },
+          icon(isConstants ? "fn" : "ruler"),
+          el("strong", {}, t(isConstants ? "constantsEmptyTitle" : "unitsEmptyTitle")),
+          el("p", {}, t(isConstants ? "constantsEmptyCap" : "unitsEmptyCap")),
+          el("button", { class: "button primary", onclick: addRow }, icon("plus"), add),
+        )
+        : el("div", { class: "zone-list-wrap" },
+          ...list,
+          rows.length < MAX_ROWS && el("button", { class: "button", onclick: addRow }, icon("plus"), add),
+        ),
+    );
   }
 
   // Drawn again after a change, so the dialog speaks a new language at once.
@@ -813,17 +1048,17 @@ export function openSettings(
     dialog.setAttribute("aria-label", t("settings"));
     nav.replaceChildren(
       el("h2", {}, t("settings")),
-      ...sections.map(([id, title]) =>
+      ...sections.map(([id, title, symbol]) =>
         el("button", {
           "aria-current": id === section ? "page" : undefined,
-          onclick: () => {
+          onclick: (event: MouseEvent) => {
             section = id;
             draw();
             page.scrollTop = 0;
             fadeIn(page);
-            nav.querySelector<HTMLElement>("[aria-current]")?.focus();
+            if (event.detail === 0) nav.querySelector<HTMLElement>("[aria-current]")?.focus();
           },
-        }, t(title))),
+        }, icon(symbol), el("span", {}, t(title)))),
     );
     const scroll = page.scrollTop;
     const [, title] = sections.find(([id]) => id === section)!;
@@ -929,6 +1164,12 @@ const weights: Record<number, string> = {
 function faceName({ weight, italic }: Face): string {
   const name = weights[weight] ?? String(weight);
   return italic ? (weight === 400 ? "Italic" : `${name} Italic`) : name;
+}
+
+function statusIcon(name: IconName, state: "ok" | "bad"): HTMLElement {
+  const holder = icon(name);
+  holder.classList.add("status-icon", state);
+  return holder;
 }
 
 function problemText(key: "constants" | "units", status: string): string {

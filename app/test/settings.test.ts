@@ -27,8 +27,29 @@ test("missing and unusable settings get their defaults", () => {
 });
 
 test("settings come back as they were saved", () => {
-  const changed = { ...defaultSettings, surface: "sand", colors: { labels: "green" }, pattern: "0.0" };
+  const changed = {
+    ...defaultSettings,
+    surface: "sand",
+    colors: { labels: "green" },
+    colorPresets: [{ id: "p1", name: "Warm", surface: "sand" as const, colors: { numbers: "#ff8800" } }],
+    pattern: "0.0",
+  };
   assert.deepEqual(readSettings(JSON.parse(JSON.stringify(changed))), changed);
+});
+
+test("invalid color presets are cleaned or dropped", () => {
+  const settings = readSettings({
+    colorPresets: [
+      { id: "ok", name: "  Ocean  ", surface: "slate", colors: { numbers: "#00aaff", units: "nope" } },
+      { id: "bad-surface", name: "Fallback", surface: "mars", colors: { comments: "blue" } },
+      { id: "empty", name: "   ", surface: "neutral", colors: {} },
+      null,
+    ],
+  });
+  assert.deepEqual(settings.colorPresets, [
+    { id: "ok", name: "Ocean", surface: "slate", colors: { numbers: "#00aaff" } },
+    { id: "bad-surface", name: "Fallback", surface: "neutral", colors: { comments: "blue" } },
+  ]);
 });
 
 test("every language has every text", () => {

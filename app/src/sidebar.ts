@@ -2,7 +2,7 @@ import * as backend from "./backend.ts";
 import type { Folder, Library, Sheet } from "./backend.ts";
 import { startDrag } from "@crabnebula/tauri-plugin-drag";
 import { exportSheet, suggestedFilename } from "./sheetfile.ts";
-import { el, icon, shortcut } from "./dom.ts";
+import { el, folderIcons, icon, isFolderIcon, shortcut } from "./dom.ts";
 import { animate } from "./motion.ts";
 import { type Item, openMenu } from "./menu.ts";
 import type { Settings } from "./settings.ts";
@@ -17,6 +17,7 @@ export interface Actions {
   showFolder(folder: string | null): void;
   newFolder(): void;
   renameFolder(folder: Folder, title: string): void;
+  setFolderIcon(folder: Folder, icon: string | null): void;
   removeFolder(folder: Folder): void;
   toggleSidebar(): void;
   openSettings(): void;
@@ -35,6 +36,8 @@ export class Sidebar {
   #renaming: string | null = null;
   /** The sheet being dragged inside the window, in a browser. */
   #dragging: string | null = null;
+  /** Rows still animating out, kept across redraws so rapid refreshes do not cut them off. */
+  #leaving = new Set<HTMLElement>();
   #dropTargets = new WeakMap<HTMLElement, () => void>();
 
   constructor(root: HTMLElement, actions: Actions) {
@@ -75,7 +78,7 @@ export class Sidebar {
         tool("sidebar", t("hideSheets"), toggleSidebar, "\\"),
       ),
       el("button", { class: "button new-sheet", title: shortcut("N"), onclick: () => newSheet(this.#folder) },
-        icon("plus"), el("span", {}, t("newSheet"))),
+        icon("plusCapsule"), el("span", {}, t("newSheet"))),
       el("hr"),
       el("nav", { class: "sheets", "aria-label": t("showSheets") },
         ...sheets.map((sheet) => this.#sheet(sheet)),
@@ -89,8 +92,12 @@ export class Sidebar {
       ),
     );
     this.#root.querySelector(".sheets")!.scrollTop = scroll;
+    const list = this.#root.querySelector<HTMLElement>(".sheets")!;
+    for (const row of this.#leaving) list.append(row);
     if (before.size > 0) this.#move(before);
-    if (focused) this.#root.querySelector<HTMLElement>(`[data-id="${focused.dataset.id}"]`)?.focus();
+    if (focused && document.documentElement.classList.contains("using-keyboard")) {
+      this.#root.querySelector<HTMLElement>(`[data-id="${focused.dataset.id}"]`)?.focus();
+    }
   }
 
   #rows(): Rows {
@@ -115,11 +122,29 @@ export class Sidebar {
       row.removeAttribute("data-id");
       row.classList.add("leaving");
       row.style.top = `${box.top - top + list.scrollTop}px`;
+      row.style.height = `${box.height}px`;
       row.inert = true;
+      this.#leaving.add(row);
       list.append(row);
-      const leaving = animate(row, [{ opacity: 1 }, { opacity: 0, transform: "translateX(-12px)" }], 160);
-      if (leaving) leaving.onfinish = () => row.remove();
-      else row.remove();
+      const leaving = row.animate(
+        [
+          { opacity: 1, transform: "translateX(0)" },
+          { opacity: 0, transform: "translateX(-12px)" },
+        ],
+        { duration: 280, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)", fill: "forwards" },
+      );
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        leaving.cancel();
+        this.#leaving.delete(row);
+        row.remove();
+      } else {
+        const done = () => {
+          this.#leaving.delete(row);
+          row.remove();
+        };
+        leaving.onfinish = done;
+        leaving.oncancel = done;
+      }
     }
   }
 
@@ -175,9 +200,9 @@ export class Sidebar {
         title: folder?.title ?? t("folderGeneral"),
         run: () => move(sheet, folder?.id ?? null),
       }));
-    const menu: Item[] = [{ title: t("rename"), run: () => this.rename(sheet.id) }];
+    const menu: Item[] = [{ title: t("rename"), icon: "pencil", run: () => this.rename(sheet.id) }];
     if (places.length > 0) menu.push({ title: t("moveToFolder"), items: places });
-    menu.push({ title: t("deleteSheet"), isDestructive: true, run: () => remove(sheet) });
+    menu.push({ title: t("deleteSheet"), icon: "trash", isDestructive: true, run: () => remove(sheet) });
     if (this.#renaming === sheet.id) {
       return el("div", { class: "sheet" }, this.#field(sheet.title, (title) => this.#actions.rename(sheet, title)));
     }
@@ -216,15 +241,30 @@ export class Sidebar {
     const id = folder?.id ?? null;
     if (folder && this.#renaming === folder.id) {
       return el("div", { class: "folder" },
-        icon("folder"),
+        icon(isFolderIcon(folder.icon) ? folder.icon : "folder"),
         this.#field(folder.title, (title) => this.#actions.renameFolder(folder, title)),
       );
     }
-    const menu: Item[] = [{ title: t("newSheetInFolder"), run: () => newSheet(id) }];
+    const menu: Item[] = [{ title: t("newSheetInFolder"), icon: "plus", run: () => newSheet(id) }];
     if (folder) {
+      const currentIcon = isFolderIcon(folder.icon) ? folder.icon : "folder";
       menu.push(
-        { title: t("renameFolder"), run: () => this.rename(folder.id) },
-        { title: t("deleteFolder"), isDestructive: true, run: () => removeFolder(folder) },
+        {
+          title: t("folderIcon"),
+          icon: currentIcon,
+          items: [
+            {
+              iconGrid: folderIcons.map((name) => ({
+                name,
+                label: name,
+                isChosen: currentIcon === name,
+                run: () => this.#actions.setFolderIcon(folder, name === "folder" ? null : name),
+              })),
+            },
+          ],
+        },
+        { title: t("renameFolder"), icon: "pencil", run: () => this.rename(folder.id) },
+        { title: t("deleteFolder"), icon: "trash", isDestructive: true, run: () => removeFolder(folder) },
       );
     }
     const tab = el("button", {
@@ -252,7 +292,7 @@ export class Sidebar {
         if (sheet && sheet.folder !== id) this.#actions.move(sheet, id);
         this.#dragging = null;
       },
-    }, icon(folder ? "folder" : "list"), el("span", { class: "title" }, folder?.title ?? t("folderGeneral")));
+    }, icon(folder ? (isFolderIcon(folder.icon) ? folder.icon : "folder") : "listRect"), el("span", { class: "title" }, folder?.title ?? t("folderGeneral")));
     this.#dropTargets.set(tab, () => {});
     return tab;
   }

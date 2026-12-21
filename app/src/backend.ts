@@ -39,6 +39,7 @@ export interface Sheet {
 export interface Folder {
   id: string;
   title: string;
+  icon?: string | null;
 }
 
 export interface Library {

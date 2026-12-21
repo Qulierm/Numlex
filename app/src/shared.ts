@@ -59,7 +59,10 @@ export function changesSince(known: Library, own: Library): Changes | undefined 
       return keys.length > 0 ? [{ id: sheet.id, ...pick(sheet, keys) }] : [];
     }),
     removed: known.sheets.map(({ id }) => id).filter((id) => !kept.has(id)),
-    folders: own.folders.filter((folder) => !isSame(folders.get(folder.id)?.title, folder.title)),
+    folders: own.folders.filter((folder) => {
+      const before = folders.get(folder.id);
+      return !isSame(before?.title, folder.title) || !isSame(before?.icon ?? null, folder.icon ?? null);
+    }),
     removedFolders: known.folders.map(({ id }) => id).filter((id) => !kept.has(id)),
     settings: Object.fromEntries(
       Object.entries(asRecord(own.settings)).filter(([key, value]) => !isSame(settings[key], value)),
@@ -101,6 +104,7 @@ export function merge(known: Library, own: Library, fresh: Library) {
       const before = knownFolders.get(theirs.id);
       if (!mine) return before ? [] : [theirs];
       if (before?.title === mine.title) mine.title = theirs.title;
+      if ((before?.icon ?? null) === (mine.icon ?? null)) mine.icon = theirs.icon;
       return [mine];
     }),
     ...own.folders.filter(({ id }) => !freshFolders.has(id) && !knownFolders.has(id)),

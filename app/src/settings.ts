@@ -13,6 +13,13 @@ export interface CustomTimeZoneRow {
   identifier: string;
 }
 
+export interface ColorPreset {
+  id: string;
+  name: string;
+  surface: Settings["surface"];
+  colors: Partial<Record<Role, string>>;
+}
+
 export const roles = [
   "numbers", "operators", "variables", "units", "specifiers", "headings", "comments", "labels",
 ] as const;
@@ -102,6 +109,7 @@ const defaults = {
   surface: "neutral",
   /** A preset or `#rrggbb` for every role that is not the default. */
   colors: {} as Partial<Record<Role, string>>,
+  colorPresets: [] as ColorPreset[],
 
   constants: [] as NamedRow[],
   units: [] as NamedRow[],
@@ -169,9 +177,8 @@ export function readSettings(saved: unknown): Settings {
   }
   if (!denominators.includes(settings.maxDenominator as number)) settings.maxDenominator = defaults.maxDenominator;
   const colors = (settings.colors ?? {}) as Record<string, unknown>;
-  settings.colors = Object.fromEntries(
-    roles.filter((role) => isColor(colors[role])).map((role) => [role, colors[role]]),
-  );
+  settings.colors = cleanColors(colors);
+  settings.colorPresets = readColorPresets(stored.colorPresets);
   settings.constants = readRows(stored.constants);
   settings.units = readRows(stored.units);
   if (settings.quickPlacement !== "remembered" && settings.quickPlacement !== "centered") {
@@ -189,6 +196,33 @@ export function readSettings(saved: unknown): Settings {
     .filter((zone) => zone.name !== "" || zone.identifier !== "")
     .slice(0, 100);
   return settings as Settings;
+}
+
+const cleanColors = (raw: unknown): Partial<Record<Role, string>> => {
+  const colors = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  return Object.fromEntries(
+    roles.filter((role) => isColor(colors[role])).map((role) => [role, colors[role]]),
+  ) as Partial<Record<Role, string>>;
+};
+
+function readColorPresets(saved: unknown): ColorPreset[] {
+  if (!Array.isArray(saved)) return [];
+  return saved
+    .filter((entry): entry is Record<string, unknown> => Boolean(entry) && typeof entry === "object")
+    .map((entry) => {
+      const name = typeof entry.name === "string" ? entry.name.trim().slice(0, 40) : "";
+      const surface = (choices.surface as readonly unknown[]).includes(entry.surface)
+        ? (entry.surface as Settings["surface"])
+        : "neutral";
+      return {
+        id: typeof entry.id === "string" && entry.id ? entry.id : crypto.randomUUID(),
+        name,
+        surface,
+        colors: cleanColors(entry.colors),
+      };
+    })
+    .filter((preset) => preset.name !== "")
+    .slice(0, 30);
 }
 
 export function separator(type: "decimal" | "group"): string {

@@ -68,6 +68,8 @@ pub struct Sheet {
 pub struct Folder {
     pub id: String,
     pub title: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub icon: Option<String>,
 }
 
 /// `settings` belongs to the window; the engine only reads what it needs.
@@ -283,6 +285,7 @@ pub fn parse_macos_store(data: &[u8]) -> Option<MacImport> {
             Some(Folder {
                 id: folder.get("id")?.as_str()?.to_owned(),
                 title: folder.get("title")?.as_str()?.to_owned(),
+                icon: None,
             })
         })
         .collect();
@@ -467,6 +470,27 @@ mod tests {
         fs::write(old.0.join(FILE), "{}").unwrap();
         assert!(!welcome_pending(&old.0));
         assert!(old.0.join("welcome-v1").exists());
+    }
+
+    #[test]
+    fn older_store_without_folder_icon_opens() {
+        let mut library = Library {
+            version: VERSION,
+            sheets: Vec::new(),
+            folders: vec![serde_json::from_str::<Folder>(r#"{"id":"f1","title":"Work"}"#).unwrap()],
+            selected: None,
+            settings: Value::Null,
+        };
+        assert_eq!(library.folders[0].icon, None);
+        library.apply(Changes {
+            folders: vec![Folder {
+                id: "f1".into(),
+                title: "Work".into(),
+                icon: Some("briefcase".into()),
+            }],
+            ..Default::default()
+        });
+        assert_eq!(library.folders[0].icon.as_deref(), Some("briefcase"));
     }
 
     #[test]

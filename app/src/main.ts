@@ -26,6 +26,13 @@ import { setLanguage, t } from "./strings.ts";
 const root = document.documentElement;
 root.classList.toggle("in-app", backend.inApp);
 root.classList.toggle("mac", isMac);
+window.addEventListener("pointerdown", () => root.classList.remove("using-keyboard"), true);
+window.addEventListener("keydown", (event) => {
+  if (event.metaKey || event.ctrlKey || event.altKey) return;
+  if (["Tab", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) {
+    root.classList.add("using-keyboard");
+  }
+}, true);
 
 const { library, issue, ratesFetchedAt, welcome } = await backend.open();
 let settings = readSettings(library.settings);
@@ -455,6 +462,9 @@ function showTotal({ total, shortTotal }: backend.View) {
   if (isChanged) fadeIn(totalValue);
 }
 
+let totalTitled: boolean | null = null;
+let totalMorphTimer: ReturnType<typeof setTimeout> | undefined;
+
 /**
  * A long total loses decimals, then takes the place of its title, then gets
  * smaller. Without the title the bar is only as wide as the number.
@@ -464,9 +474,10 @@ function fitTotal() {
   const GAP = 8;
   const room = answersWidth - 2 * 8 - 2 * PADDING;
   const [total, short] = totals;
+  const titleWidth = totalTitle.scrollWidth;
   const fits = (text: string, isTitled: boolean) => {
     totalValue.textContent = text;
-    const title = isTitled ? totalTitle.offsetWidth + GAP : 0;
+    const title = isTitled ? titleWidth + GAP : 0;
     return title + totalValue.offsetWidth <= room;
   };
   totalValue.style.fontSize = "";
@@ -475,8 +486,16 @@ function fitTotal() {
     const size = Math.floor(settings.fontSize * room / totalValue.offsetWidth);
     totalValue.style.fontSize = `${Math.max(11, size)}px`;
   }
+  const valueWidth = totalValue.offsetWidth;
+  totalBar.style.setProperty("--total-label-max", `${Math.max(0, room - valueWidth - GAP)}px`);
+  if (totalTitled !== null && totalTitled !== isTitled) {
+    totalBar.classList.add("morphing");
+    clearTimeout(totalMorphTimer);
+    totalMorphTimer = setTimeout(() => totalBar.classList.remove("morphing"), 240);
+  }
+  totalTitled = isTitled;
   totalBar.classList.toggle("untitled", !isTitled);
-  totalBar.style.width = `${(isTitled ? room : Math.min(room, totalValue.offsetWidth)) + 2 * PADDING}px`;
+  totalBar.style.width = `${(isTitled ? room : Math.min(room, valueWidth)) + 2 * PADDING}px`;
 }
 
 // The answers stand outside the text, so a screen reader hears the current one.
@@ -499,58 +518,66 @@ const editor = new Editor(notebook, {
   answerMenu(line, event) {
     const row = rowAt(editor.view.state, line);
     const text = row?.copy ?? row?.text;
-    const remove = { title: t("deleteLine"), isDestructive: true, run: () => editor.deleteLine(line) };
-    const copy = { title: t("copyAnswer"), run: () => void navigator.clipboard.writeText(text ?? "") };
-    const items: Item[] = text ? [copy, remove] : [remove];
+    const items: Item[] = [];
     if (row?.literal && (row.isSubtotal || row.isGrandTotal)) {
-      items.unshift({ title: t("convertToNormalLine"), run: () => { editor.convertTotal(line); } });
+      items.push({ title: t("convertToNormalLine"), run: () => { editor.convertTotal(line); } });
+      items.push({ isSeparator: true });
     }
-    if (row && (row.allowsPrecision || row.allowsNotation)) {
-      if (row.allowsPrecision) {
-        const current = row.overrideDecimalPlaces ?? settings.decimalPlaces;
-        items.unshift({
-          title: t("rounding"),
-          items: Array.from({ length: 11 }, (_, places) => ({
-            title: `${places} dp`,
-            isChecked: current === places,
-            run: () => { void setRounding(line, places); },
-          })),
-        });
-      }
-      if (row.allowsNotation) {
-        const choices: [string | null, string][] = [[null, t("formatDefault")]];
-        choices.push(
-          ["automatic", t("formatAutomatic")],
-          ["decimal", t("formatDecimal")],
-          ["scientific", t("formatScientific")],
-          ["engineering", t("formatEngineering")],
-        );
-        if (row.allowsFraction) choices.push(["fraction", t("formatFraction")]);
-        choices.push(["timespan", t("formatTimespan")]);
-        if (row.allowsCustom) choices.push(["custom", t("formatCustom")]);
-        items.unshift({
-          title: t("numberFormat"),
-          items: choices.map(([notation, title]) => ({
-            title,
-            isChecked: (row.overrideNotation ?? null) === notation,
-            run: () => { void setNotation(line, notation); },
-          })),
-        });
-      }
+    if (text) {
+      items.push({ title: t("copyAnswer"), run: () => void navigator.clipboard.writeText(text) });
+    }
+    if (row && row.allowsPrecision) {
+      if (items.length > 0) items.push({ isSeparator: true });
+      const current = row.overrideDecimalPlaces ?? settings.decimalPlaces;
+      items.push({
+        slider: {
+          value: current,
+          min: 0,
+          max: 10,
+          caption: t("editAnswerFormatting"),
+          format: (places) => `${places} dp`,
+          onChange: (places) => { void setRounding(line, places); },
+        },
+      });
+    }
+    if (row && row.allowsNotation) {
+      if (items.length > 0) items.push({ isSeparator: true });
+      const choices: [string | null, string, boolean][] = [
+        [null, t("formatDefault"), true],
+        ["automatic", t("formatAutomatic"), true],
+        ["decimal", t("formatDecimal"), true],
+        ["scientific", t("formatScientific"), true],
+        ["engineering", t("formatEngineering"), true],
+      ];
+      if (row.allowsFraction) choices.push(["fraction", t("formatFraction"), true]);
+      choices.push(["timespan", t("formatTimespan"), true]);
+      choices.push(["custom", t("formatCustom"), Boolean(row.allowsCustom)]);
+      items.push({
+        title: t("numberFormat"),
+        items: choices.map(([notation, title, enabled]) => ({
+          title,
+          isChecked: (row.overrideNotation ?? null) === notation,
+          isDisabled: !enabled,
+          tooltip: enabled ? undefined : t("customPatternInvalid"),
+          run: () => { void setNotation(line, notation); },
+        })),
+      });
       if (row.overrideDecimalPlaces !== undefined || row.overrideNotation !== undefined) {
-        items.unshift({
+        items.push({
           title: t("resetFormatting"),
+          icon: "reset",
           run: () => { void resetFormatting(line); },
         });
       }
     }
     if (row) {
+      if (items.length > 0) items.push({ isSeparator: true });
       const highlight = (color: string | null) => () => { void setHighlight(line, color); };
       const palette: [string, string][] = [
         ["yellow", "Yellow"], ["orange", "Orange"], ["green", "Green"],
         ["blue", "Blue"], ["purple", "Purple"], ["pink", "Pink"],
       ];
-      items.unshift({
+      items.push({
         title: t("highlight"),
         items: [
           { title: t("highlightNone"), isChecked: !row.highlight, run: highlight(null) },
@@ -563,6 +590,8 @@ const editor = new Editor(notebook, {
         ],
       });
     }
+    if (items.length > 0) items.push({ isSeparator: true });
+    items.push({ title: t("deleteLine"), icon: "trash", isDestructive: true, run: () => editor.deleteLine(line) });
     openMenu(event, items);
   },
 });
@@ -716,6 +745,10 @@ const sidebar = new Sidebar(document.querySelector("#sidebar")!, {
   },
   renameFolder(renamed, title) {
     if (title) renamed.title = title;
+    changed();
+  },
+  setFolderIcon(updated, iconName) {
+    updated.icon = iconName;
     changed();
   },
   removeFolder(removed) {
@@ -894,7 +927,7 @@ function showWelcome() {
           editor.view.focus();
         }, 220);
       },
-    }, t("welcomeGetStarted")),
+    }, el("span", {}, t("welcomeGetStarted")), icon("arrowRight")),
   );
   document.body.append(overlay);
   overlay.querySelector<HTMLButtonElement>(".welcome-start")?.focus();

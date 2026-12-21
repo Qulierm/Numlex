@@ -91,3 +91,22 @@ test("deleted sheets stay deleted", () => {
   merge(start(), own, fresh);
   assert.deepEqual(own.sheets, []);
 });
+
+test("folder icons sync and keep unsaved local choices", () => {
+  const own = start();
+  own.folders[0]!.icon = "wallet";
+  const changes = changesSince(start(), own)!;
+  assert.equal(changes.folders.length, 1);
+  assert.equal(changes.folders[0]!.icon, "wallet");
+
+  const fresh = start();
+  fresh.folders[0]!.title = "Budget";
+  fresh.folders[0]!.icon = "chart";
+  merge(start(), own, fresh);
+  assert.equal(own.folders[0]!.title, "Budget");
+  assert.equal(own.folders[0]!.icon, "wallet");
+
+  const clean = start();
+  merge(start(), clean, fresh);
+  assert.equal(clean.folders[0]!.icon, "chart");
+});

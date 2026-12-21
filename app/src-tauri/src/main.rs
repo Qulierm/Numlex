@@ -43,7 +43,13 @@ fn open_url(url: String) -> Result<(), String> {
     status.map(|_| ()).map_err(|error| error.to_string())
 }
 
+#[cfg(target_os = "macos")]
+const DARK_ICON: &[u8] = include_bytes!("../icons/app-icon-dark-mac.png");
+#[cfg(target_os = "macos")]
+const LIGHT_ICON: &[u8] = include_bytes!("../icons/app-icon-light-mac.png");
+#[cfg(not(target_os = "macos"))]
 const DARK_ICON: &[u8] = include_bytes!("../icons/app-icon-dark.png");
+#[cfg(not(target_os = "macos"))]
 const LIGHT_ICON: &[u8] = include_bytes!("../icons/app-icon-light.png");
 
 #[tauri::command]
