@@ -21,6 +21,7 @@ export function el<K extends keyof HTMLElementTagNameMap>(
 const paths = {
   sidebar: '<rect x="2.5" y="3.5" width="13" height="11" rx="2.5"/><path d="M7 3.5v11"/>',
   plus: '<path d="M9 4v10M4 9h10"/>',
+  menu: '<path d="M3 5.5h12M3 9h12M3 12.5h12"/>',
   minus: '<path d="M4 9h10"/>',
   close: '<path d="M5 5l8 8M13 5l-8 8"/>',
   settings: '<path d="M2.5 5.5h6.5M13 5.5h2.5M2.5 12.5H5M9 12.5h6.5"/><circle cx="11" cy="5.5" r="2"/><circle cx="7" cy="12.5" r="2"/>',

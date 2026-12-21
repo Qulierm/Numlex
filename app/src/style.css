@@ -44,7 +44,8 @@
   --broken-text: #a8a8b0;
   --bar: 0px;
   color-scheme: light;
-  font: 13px/1.4 system-ui, "Segoe UI", sans-serif;
+  font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  text-rendering: optimizeLegibility;
   color: var(--text);
   background: var(--editor);
 }
@@ -201,10 +202,32 @@ button {
   flex: none;
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  height: 40px;
+  margin: 4px -6px 0 -4px;
+}
+
+.in-app.mac #sidebar header {
   justify-content: flex-end;
-  gap: 2px;
   height: max(var(--bar), 44px);
   margin: 0 -6px 0 0;
+}
+
+.header-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.tool.app-menu-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  padding: 0 8px;
+  font-weight: 500;
+  color: var(--secondary);
 }
 
 #sidebar hr {
@@ -261,7 +284,7 @@ button {
   min-height: 30px;
   margin-top: 2px;
   border-radius: 10px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .sheets {
@@ -427,9 +450,13 @@ button {
 }
 
 #notebook .cm-content {
-  padding: 11px 0 24px;
+  padding: 20px 0 24px;
   caret-color: var(--accent);
   cursor: text;
+}
+
+.in-app.mac #notebook .cm-content {
+  padding: 11px 0 24px;
 }
 
 .total-reserved #notebook .cm-content {
@@ -468,8 +495,11 @@ button {
 }
 
 #notebook .cm-activeLineGutter {
-  background: none;
   color: var(--text);
+}
+
+#notebook .cm-activeLineGutter:not([class*="highlight-"]) {
+  background: none;
 }
 
 #notebook .answers {

@@ -6,13 +6,14 @@ import {
   historyKeymap,
   standardKeymap,
 } from "@codemirror/commands";
-import { type ChangeSet, EditorState, type Extension, Prec, RangeSetBuilder, StateEffect, StateField } from "@codemirror/state";
+import { type ChangeSet, EditorState, type Extension, Prec, RangeSet, RangeSetBuilder, StateEffect, StateField } from "@codemirror/state";
 import {
   Decoration,
   type DecorationSet,
   drawSelection,
   EditorView,
   gutter,
+  gutterLineClass,
   GutterMarker,
   highlightActiveLineGutter,
   keymap,
@@ -28,7 +29,37 @@ interface Shown {
   /** Rows by line ID, so they stay with their lines until the next answer. */
   rows: ReadonlyMap<string, Row>;
   decorations: DecorationSet;
+  gutterHighlights: RangeSet<GutterMarker>;
   variableLinks: View["variableLinks"];
+}
+
+class HighlightGutterMarker extends GutterMarker {
+  readonly color: string;
+  constructor(color: string) {
+    super();
+    this.color = color;
+    this.elementClass = `highlight-${color}`;
+  }
+  override eq(other: HighlightGutterMarker) {
+    return this.color === other.color;
+  }
+}
+
+function buildGutterHighlights(state: EditorState, view: View): RangeSet<GutterMarker> {
+  const builder = new RangeSetBuilder<GutterMarker>();
+  const markers = new Map<string, HighlightGutterMarker>();
+  for (let n = 1; n <= state.doc.lines; n += 1) {
+    const color = view.rows[n - 1]?.highlight;
+    if (!color) continue;
+    let marker = markers.get(color);
+    if (!marker) {
+      marker = new HighlightGutterMarker(color);
+      markers.set(color, marker);
+    }
+    const line = state.doc.line(n);
+    builder.add(line.from, line.from, marker);
+  }
+  return builder.finish();
 }
 
 const FORMAT = "input.type.format";
@@ -116,7 +147,7 @@ function decorate(state: EditorState, view: View, before: DecorationSet): Decora
 }
 
 const shown = StateField.define<Shown>({
-  create: () => ({ rows: new Map(), decorations: Decoration.none, variableLinks: [] }),
+  create: () => ({ rows: new Map(), decorations: Decoration.none, gutterHighlights: RangeSet.empty, variableLinks: [] }),
   update(value, tr) {
     for (const effect of tr.effects) {
       if (!effect.is(setView)) continue;
@@ -126,13 +157,22 @@ const shown = StateField.define<Shown>({
       return {
         rows,
         decorations: decorate(tr.state, effect.value, value.decorations),
+        gutterHighlights: buildGutterHighlights(tr.state, effect.value),
         variableLinks: effect.value.variableLinks ?? [],
       };
     }
     if (!tr.docChanged) return value;
-    return { ...value, decorations: value.decorations.map(tr.changes), variableLinks: [] };
+    return {
+      ...value,
+      decorations: value.decorations.map(tr.changes),
+      gutterHighlights: value.gutterHighlights.map(tr.changes),
+      variableLinks: [],
+    };
   },
-  provide: (field) => EditorView.decorations.from(field, (value) => value.decorations),
+  provide: (field) => [
+    EditorView.decorations.from(field, (value) => value.decorations),
+    gutterLineClass.from(field, (value) => value.gutterHighlights),
+  ],
 });
 
 export function rowAt(state: EditorState, line: number): Row | undefined {
@@ -173,7 +213,6 @@ class AnswerMarker extends GutterMarker {
     const text = answerText(this.row);
     answer.className = this.row.note ? "answer note" : "answer";
     answer.dataset.line = String(this.line);
-    if (this.row.highlight) answer.classList.add(`highlight-${this.row.highlight}`);
     answer.textContent = text;
     if (changed.delete(this.row)) answer.classList.add("new");
     if (text) answer.title = this.row.copy ?? text;

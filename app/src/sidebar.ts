@@ -2,7 +2,7 @@ import * as backend from "./backend.ts";
 import type { Folder, Library, Sheet } from "./backend.ts";
 import { startDrag } from "@crabnebula/tauri-plugin-drag";
 import { exportSheet, suggestedFilename } from "./sheetfile.ts";
-import { el, folderIcons, icon, isFolderIcon, shortcut } from "./dom.ts";
+import { el, folderIcons, icon, isFolderIcon, isMac, shortcut } from "./dom.ts";
 import { animate } from "./motion.ts";
 import { type Item, openMenu } from "./menu.ts";
 import type { Settings } from "./settings.ts";
@@ -21,6 +21,7 @@ export interface Actions {
   removeFolder(folder: Folder): void;
   toggleSidebar(): void;
   openSettings(): void;
+  openAppMenu?(event: MouseEvent, anchor: HTMLElement): void;
 }
 
 /** The sheets in the list and where they stand, by ID. */
@@ -66,16 +67,33 @@ export class Sidebar {
     const scroll = this.#root.querySelector(".sheets")?.scrollTop ?? 0;
     const before = this.#rows();
     const focused = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>("#sidebar [data-id]");
-    const { newSheet, newFolder, openSettings, toggleSidebar } = this.#actions;
+    const { newSheet, newFolder, openSettings, toggleSidebar, openAppMenu } = this.#actions;
     const sheets = this.#library.sheets
       .filter((sheet) => sheet.folder === this.#folder)
       .sort(this.#order());
-    const tool = (name: "sidebar" | "settings" | "plus", title: string, run: () => void, key = "") =>
-      el("button", { class: "tool", title: key ? `${title} (${shortcut(key)})` : title, "aria-label": title, onclick: run }, icon(name));
+    const tool = (name: "sidebar" | "settings" | "plus" | "menu", title: string, run: (event: MouseEvent, anchor: HTMLElement) => void, key = "") =>
+      el("button", {
+        class: "tool",
+        title: key ? `${title} (${shortcut(key)})` : title,
+        "aria-label": title,
+        onclick: (event: MouseEvent) => run(event, event.currentTarget as HTMLElement),
+      }, icon(name));
+    const appMenuButton = !isMac && openAppMenu
+      ? el("button", {
+        class: "tool app-menu-trigger",
+        "aria-haspopup": "menu",
+        "aria-label": "Numlex",
+        title: "Numlex",
+        onclick: (event: MouseEvent) => openAppMenu(event, event.currentTarget as HTMLElement),
+      }, icon("menu"), el("span", {}, "Numlex"))
+      : false;
     this.#root.replaceChildren(
       el("header", { "data-tauri-drag-region": "" },
-        tool("settings", t("settings"), openSettings, ","),
-        tool("sidebar", t("hideSheets"), toggleSidebar, "\\"),
+        appMenuButton,
+        el("div", { class: "header-tools" },
+          tool("settings", t("settings"), () => openSettings(), ","),
+          tool("sidebar", t("hideSheets"), () => toggleSidebar(), "\\"),
+        ),
       ),
       el("button", { class: "button new-sheet", title: shortcut("N"), onclick: () => newSheet(this.#folder) },
         icon("plusCapsule"), el("span", {}, t("newSheet"))),

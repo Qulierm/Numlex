@@ -304,10 +304,10 @@ export function taxRateValue(text: string, region: string, decimal: string, grou
 }
 
 const designs: Record<Settings["fontDesign"], string> = {
-  system: 'system-ui, "Segoe UI", sans-serif',
-  rounded: 'ui-rounded, "SF Pro Rounded", system-ui, sans-serif',
+  system: '-apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif',
+  rounded: 'ui-rounded, "SF Pro Rounded", "Segoe UI Variable Display", system-ui, sans-serif',
   serif: 'ui-serif, Georgia, "Times New Roman", serif',
-  mono: 'ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace',
+  mono: 'ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace',
 };
 
 /** Everything that only changes how the window looks. */

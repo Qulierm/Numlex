@@ -1,6 +1,6 @@
 import * as backend from "./backend.ts";
 import type { QueryNeed, Sheet, View } from "./backend.ts";
-import { el, icon, isMac } from "./dom.ts";
+import { el, icon, isMac, shortcut } from "./dom.ts";
 import { answerText, Editor, rowAt } from "./editor.ts";
 import { newId } from "./identity.ts";
 import { fadeIn } from "./motion.ts";
@@ -716,6 +716,30 @@ const sidebar = new Sidebar(document.querySelector("#sidebar")!, {
   select,
   toggleSidebar,
   openSettings: showSettings,
+  openAppMenu(event, anchor) {
+    const sheet = library.sheets.find((candidate) => candidate.id === library.selected);
+    const items: Item[] = [
+      { title: t("newSheet"), detail: shortcut("N"), icon: "plusCapsule", run: () => newSheet(folder) },
+      { title: t("newWindow"), run: () => void openNewWindow() },
+      { isSeparator: true },
+      { title: t("importSheet"), detail: shortcut("I"), icon: "importFile", run: () => void importSheetFile() },
+      { title: t("exportSheetNLX"), detail: shortcut("E"), run: () => void exportSheetFile() },
+      { title: t("exportSheetPDF"), detail: shortcut("P"), run: () => void printSheet() },
+      { isSeparator: true },
+      { title: t("addSubtotal"), detail: shortcut("T"), run: () => editor.addSubtotal(false) },
+      { title: t("addGrandTotal"), detail: isMac ? "⌘⇧T" : "Ctrl+Shift+T", run: () => editor.addSubtotal(true) },
+      { title: t("recalculateDynamic"), detail: shortcut("R"), icon: "refresh", run: () => void recalcRandom() },
+      { isSeparator: true },
+      { title: t("minimalModeMenu"), detail: isMac ? "⌘⇧M" : "Ctrl+Shift+M", isChecked: minimalMode, run: toggleMinimal },
+      { isSeparator: true },
+      { title: t("settings"), detail: shortcut(","), icon: "gear", run: showSettings },
+      ...(sheet ? [
+        { isSeparator: true } as Item,
+        { title: t("deleteSheet"), detail: shortcut("D"), icon: "trash", isDestructive: true, run: () => removeSheet(sheet) } as Item,
+      ] : []),
+    ];
+    openMenu(event, items, anchor);
+  },
   rename(sheet, title) {
     sheet.isTitleCustom = title !== "";
     if (title) sheet.title = title;

@@ -6,7 +6,9 @@ use std::path::PathBuf;
 use std::process::Command;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
-use tauri::menu::{Menu, MenuBuilder, MenuItemBuilder, SubmenuBuilder};
+use tauri::menu::{MenuBuilder, MenuItemBuilder};
+#[cfg(target_os = "macos")]
+use tauri::menu::{Menu, SubmenuBuilder};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Manager, PhysicalPosition, RunEvent, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent};
 
@@ -456,6 +458,7 @@ fn label(labels: &HashMap<String, String>, key: &str, default: &str) -> String {
     labels.get(key).cloned().unwrap_or_else(|| default.to_owned())
 }
 
+#[cfg(target_os = "macos")]
 fn build_menu(app: &AppHandle, labels: &HashMap<String, String>) -> tauri::Result<Menu<tauri::Wry>> {
     let item = |id: &str, default: &str| {
         MenuItemBuilder::with_id(id, label(labels, id, default)).build(app)
@@ -535,8 +538,16 @@ fn set_menu_labels(
     labels: HashMap<String, String>,
     app: AppHandle,
 ) -> Result<(), String> {
-    let menu = build_menu(&app, &labels).map_err(|error| error.to_string())?;
-    app.set_menu(menu).map(|_| ()).map_err(|error| error.to_string())
+    #[cfg(target_os = "macos")]
+    {
+        let menu = build_menu(&app, &labels).map_err(|error| error.to_string())?;
+        app.set_menu(menu).map(|_| ()).map_err(|error| error.to_string())?;
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = (labels, app);
+    }
+    Ok(())
 }
 
 fn main() {
@@ -582,8 +593,11 @@ fn main() {
                 data_dir: directory,
                 placement: Mutex::new("remembered".into()),
             });
-            let menu = build_menu(&app.handle(), &HashMap::new())?;
-            app.set_menu(menu)?;
+            #[cfg(target_os = "macos")]
+            {
+                let menu = build_menu(&app.handle(), &HashMap::new())?;
+                app.set_menu(menu)?;
+            }
             let _ = WebviewWindowBuilder::new(
                 app,
                 "quick",
