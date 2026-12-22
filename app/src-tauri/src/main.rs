@@ -10,7 +10,7 @@ use tauri::menu::{MenuBuilder, MenuItemBuilder};
 #[cfg(target_os = "macos")]
 use tauri::menu::{Menu, SubmenuBuilder};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{AppHandle, Manager, PhysicalPosition, RunEvent, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent};
+use tauri::{AppHandle, Manager, PhysicalPosition, PhysicalSize, RunEvent, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent};
 
 #[tauri::command(async)]
 fn request(
@@ -117,6 +117,19 @@ fn save_quick_position(app: &AppHandle, state: &QuickState, position: PhysicalPo
     }
 }
 
+fn fits_a_screen(
+    at: PhysicalPosition<i32>,
+    size: PhysicalSize<u32>,
+    areas: &[(PhysicalPosition<i32>, PhysicalSize<u32>)],
+) -> bool {
+    let inside = |at: i32, length: u32, start: i32, room: u32| {
+        at >= start && i64::from(at) + i64::from(length) <= i64::from(start) + i64::from(room)
+    };
+    areas.iter().any(|(start, room)| {
+        inside(at.x, size.width, start.x, room.width) && inside(at.y, size.height, start.y, room.height)
+    })
+}
+
 fn place_quick(app: &AppHandle, state: &QuickState) -> Result<(), String> {
     let Some(window) = app.get_webview_window("quick") else {
         return Ok(());
@@ -127,7 +140,17 @@ fn place_quick(app: &AppHandle, state: &QuickState) -> Result<(), String> {
         .map(|value| value.as_str() == "centered")
         .unwrap_or(true);
     if !centered {
-        if let Some((x, y)) = read_quick_position(app, state) {
+        let size = window.outer_size().map_err(|error| error.to_string())?;
+        let areas: Vec<_> = app
+            .available_monitors()
+            .unwrap_or_default()
+            .iter()
+            .map(|monitor| (monitor.work_area().position, monitor.work_area().size))
+            .collect();
+        // The display it was left on may be gone.
+        if let Some((x, y)) = read_quick_position(app, state)
+            .filter(|&(x, y)| fits_a_screen(PhysicalPosition::new(x, y), size, &areas))
+        {
             window
                 .set_position(PhysicalPosition::new(x, y))
                 .map_err(|error| error.to_string())?;
@@ -256,12 +279,6 @@ fn configure_quick(
                 {
                     toggle_quick(tray.app_handle());
                 }
-            })
-            .on_menu_event(|app, event| match event.id().0.as_str() {
-                "quick-open" => show_quick(app),
-                "quick-show" => show_sheets(app),
-                "quick-quit" => app.exit(0),
-                _ => {}
             })
             .build(&app)
             .map_err(|error| error.to_string())?;
@@ -572,9 +589,13 @@ fn main() {
     builder
         .on_menu_event(|app, event| {
             let id = event.id().0.as_str();
-            if id == "quit" || id == "quick-quit" {
-                app.exit(0);
-                return;
+            // The tray menu is handled here too: a handler of the tray icon
+            // would stay registered every time the icon is made again.
+            match id {
+                "quit" | "quick-quit" => return app.exit(0),
+                "quick-open" => return show_quick(app),
+                "quick-show" => return show_sheets(app),
+                _ => {}
             }
             let script = format!("window.__numlexMenu?.({id:?})");
             match front_window(app) {
@@ -653,6 +674,20 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_quick_calculator_opens_only_on_a_screen() {
+        let screens = [
+            (PhysicalPosition::new(0, 25), PhysicalSize::new(1440, 875)),
+            (PhysicalPosition::new(-1920, 0), PhysicalSize::new(1920, 1080)),
+        ];
+        let fits = |x, y, screens: &[_]| fits_a_screen(PhysicalPosition::new(x, y), PhysicalSize::new(600, 60), screens);
+        assert!(fits(100, 100, &screens));
+        assert!(fits(-1500, 900, &screens));
+        assert!(!fits(-1500, 900, &screens[..1]));
+        assert!(!fits(1000, 100, &screens));
+        assert!(!fits(0, 0, &[]));
+    }
 
     #[test]
     fn file_names_fit_the_system() {
