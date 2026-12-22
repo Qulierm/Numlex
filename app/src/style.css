@@ -1952,7 +1952,7 @@ dialog:focus {
   appearance: none;
   border-radius: 10px;
   background: var(--fill-strong);
-  transition: background 120ms;
+  transition: background-color 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 [role="switch"]::before {
@@ -1960,9 +1960,16 @@ dialog:focus {
   position: absolute;
   inset: 3px auto 3px 3px;
   width: 14px;
-  border-radius: 50%;
+  border-radius: 999px;
   background: var(--tertiary);
-  transition: translate 120ms, background 120ms;
+  transition:
+    translate 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[role="switch"]:active::before {
+  width: 18px;
 }
 
 [role="switch"]:checked {
@@ -1972,6 +1979,10 @@ dialog:focus {
 [role="switch"]:checked::before {
   translate: 16px 0;
   background: var(--accent-ink);
+}
+
+[role="switch"]:checked:active::before {
+  translate: 12px 0;
 }
 
 [role="switch"]:focus-visible {

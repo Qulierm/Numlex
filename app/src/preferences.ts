@@ -134,7 +134,7 @@ export function openSettings(
       // Drawing again would cut the movement of the switch short.
       onchange: () => {
         change({ [key]: box.checked });
-        if (key === "showTotal") setTimeout(redraw, 140);
+        if (key === "showTotal") setTimeout(redraw, 260);
       },
     });
     box.checked = settings[key];
