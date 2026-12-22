@@ -19,6 +19,7 @@ import {
   type Settings,
   within,
 } from "./settings.ts";
+import { shortcutKey } from "./shortcuts.ts";
 import { changesSince, merge, textChanged } from "./shared.ts";
 import { Sidebar } from "./sidebar.ts";
 import { setLanguage, t } from "./strings.ts";
@@ -854,7 +855,7 @@ async function recalcRandom() {
 window.addEventListener("keydown", (event) => {
   if (!(isMac ? event.metaKey : event.ctrlKey) || event.altKey) return;
   if (document.querySelector("dialog[open]")) return;
-  const key = event.key.toLowerCase();
+  const key = shortcutKey(event);
   if (event.shiftKey) {
     if (key === "t") {
       event.preventDefault();
