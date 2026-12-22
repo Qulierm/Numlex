@@ -1,0 +1,50 @@
+name: Build macOS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build artifacts
+        uses: swatinem/rust-cache@v2
+
+      - name: Install frontend dependencies
+        working-directory: app
+        run: npm ci
+
+      - name: Run frontend checks
+        working-directory: app
+        run: |
+          npx tsc --noEmit
+          npm test
+
+      - name: Run Rust tests
+        run: cargo test --workspace
+
+      - name: Build macOS app and DMG
+        working-directory: app
+        run: npx tauri build --bundles dmg
+
+      - name: Upload macOS DMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: numlex-desktop-macos-arm64-dmg
+          path: target/release/bundle/dmg/*.dmg
+          if-no-files-found: error
