@@ -141,6 +141,17 @@ export const identityHistory = invertedEffects.of((tr) =>
   tr.docChanged ? [restore.of(tr.startState.field(identity))] : [],
 );
 
+/** What is copied: the selection or, without one, whole lines. */
+export function copiedRanges(state: EditorState): { from: number; to: number }[] {
+  const ranges = state.selection.ranges.filter((range) => !range.empty);
+  if (ranges.length > 0) return ranges.map(({ from, to }) => ({ from, to }));
+  const lines = new Map(state.selection.ranges.map(({ from }) => {
+    const line = state.doc.lineAt(from);
+    return [line.number, { from: line.from, to: line.to }];
+  }));
+  return [...lines.values()];
+}
+
 export function lineId(state: EditorState, line: number): string {
   return state.field(identity).lineIds[line - 1] ?? "";
 }

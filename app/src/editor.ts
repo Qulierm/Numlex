@@ -22,7 +22,7 @@ import {
 } from "@codemirror/view";
 import type { Row, Sheet, View } from "./backend.ts";
 import { conversionPlan, totalPlan } from "./commands.ts";
-import { addLinks, identity, identityHistory, lineId, MARKER, sound } from "./identity.ts";
+import { addLinks, copiedRanges, identity, identityHistory, lineId, MARKER, sound } from "./identity.ts";
 import { t } from "./strings.ts";
 
 interface Shown {
@@ -296,10 +296,12 @@ const clipboard = [
   EditorView.clipboardOutputFilter.of((text, state) => {
     if (!text.includes(MARKER)) return text;
     const texts: string[] = [];
-    const { from, to } = state.selection.main;
-    state.field(shown).decorations.between(from, to, (_from, _to, { spec }) => {
-      if (spec.widget instanceof LinkWidget) texts.push(spec.widget.text);
-    });
+    for (const { from, to } of copiedRanges(state)) {
+      state.field(shown).decorations.between(from, to, (start, end, { spec }) => {
+        // `between` also gives what only touches the range.
+        if (spec.widget instanceof LinkWidget && start >= from && end <= to) texts.push(spec.widget.text);
+      });
+    }
     return text.replaceAll(MARKER, () => texts.shift() ?? "");
   }),
 ];

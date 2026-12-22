@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { history, undo, redo } from "@codemirror/commands";
 import { EditorState, type TransactionSpec } from "@codemirror/state";
-import { addLinks, identity, identityHistory, MARKER } from "../src/identity.ts";
+import { addLinks, copiedRanges, identity, identityHistory, MARKER } from "../src/identity.ts";
 
 const start = (doc: string, location?: number) => {
   const lineIds = doc.split("\n").map((_, i) => `l${i + 1}`);
@@ -79,4 +79,11 @@ test("undo and redo bring links and IDs back", () => {
   run(redo);
   while (run(redo));
   assert.deepEqual(state.field(identity), emptied);
+});
+
+test("without a selection the whole line is copied, with its links", () => {
+  const doc = `5\n${MARKER} * 2\n7`;
+  const at = (anchor: number, head = anchor) => EditorState.create({ doc, selection: { anchor, head } });
+  assert.deepEqual(copiedRanges(at(5)), [{ from: 2, to: 7 }]);
+  assert.deepEqual(copiedRanges(at(3, 5)), [{ from: 3, to: 5 }]);
 });
