@@ -38,7 +38,8 @@ fn open_url(url: String) -> Result<(), String> {
     let status = if cfg!(target_os = "macos") {
         Command::new("open").arg(&url).status()
     } else if cfg!(target_os = "windows") {
-        Command::new("cmd").args(["/C", "start", "", &url]).status()
+        // Not `cmd /C start`, which would run what follows an `&` in the address.
+        Command::new("rundll32").args(["url.dll,FileProtocolHandler", &url]).status()
     } else {
         Command::new("xdg-open").arg(&url).status()
     };
@@ -383,14 +384,19 @@ fn check_updates() -> Result<UpdateInfo, String> {
     })
 }
 
+/// The name without the characters the system does not allow in files.
+fn safe_file_name(name: &str, is_windows: bool) -> String {
+    let is_allowed = |c: char| {
+        !(c.is_control() || "/\\:".contains(c) || (is_windows && "<>\"|?*".contains(c)))
+    };
+    // The window cuts titles to 120 characters and adds the extension.
+    name.chars().map(|c| if is_allowed(c) { c } else { '-' }).take(130).collect()
+}
+
 #[tauri::command(async)]
 fn prepare_drag_file(name: String, content: String) -> Result<String, String> {
     let base = std::env::temp_dir().join("numlex-drag");
-    let safe: String = name
-        .chars()
-        .map(|c| if c == '/' || c == '\\' || c == ':' || c.is_control() { '-' } else { c })
-        .take(120)
-        .collect();
+    let safe = safe_file_name(&name, cfg!(target_os = "windows"));
     let stamp = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|time| time.as_nanos())
@@ -436,7 +442,7 @@ fn pick_sheet_file() -> Result<Option<serde_json::Value>, String> {
 #[tauri::command(async)]
 fn save_sheet_file(name: String, content: String) -> Result<Option<String>, String> {
     let Some(mut path) = rfd::FileDialog::new()
-        .set_file_name(&name)
+        .set_file_name(safe_file_name(&name, cfg!(target_os = "windows")))
         .add_filter("Numlex sheet", &["nlx"])
         .save_file()
     else {
@@ -642,4 +648,16 @@ fn main() {
             }
             _ => {}
         });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn file_names_fit_the_system() {
+        assert_eq!(safe_file_name("rent? \"a/b\".nlx", true), "rent- -a-b-.nlx");
+        assert_eq!(safe_file_name("rent?.nlx", false), "rent?.nlx");
+        assert!(safe_file_name(&format!("{}.nlx", "a".repeat(120)), true).ends_with(".nlx"));
+    }
 }
