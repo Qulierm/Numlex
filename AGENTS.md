@@ -121,6 +121,9 @@ window reaches the shell only through `app/src/backend.ts`.
   sheet window; use `sheet_windows` to leave it out.
 - The app must stay usable with no window open: menu, tray and Dock open one.
 - A new window label or plugin command also needs `capabilities/default.json`.
+- Only one process may use the normal data directory; a second start shows the
+  first one's window. Runs with `--data-dir` or `NUMLEX_DATA_DIR` are not limited,
+  so give each its own directory.
 
 ### Resources and generated files
 

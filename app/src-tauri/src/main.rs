@@ -557,7 +557,13 @@ fn set_menu_labels(
 }
 
 fn main() {
-    tauri::Builder::default()
+    let mut builder = tauri::Builder::default();
+    // Two processes would replace each other's store.json. Test runs with
+    // their own data directory stay separate. This plugin has to come first.
+    if data_directory().is_none() {
+        builder = builder.plugin(tauri_plugin_single_instance::init(|app, _, _| show_sheets(app)));
+    }
+    builder
         .on_menu_event(|app, event| {
             let id = event.id().0.as_str();
             if id == "quit" || id == "quick-quit" {
