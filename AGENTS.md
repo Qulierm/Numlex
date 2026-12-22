@@ -271,8 +271,8 @@ git diff --check
   change: a recording from an older engine patch can differ already.
 - For changes in the window, look at the result in the app or the browser. For
   saving, try two windows. For windows, close them all and open one again.
-- Report what you did not check. Windows and Linux builds have never been run, so
-  do not claim that something works there.
+- Report what you did not check. Linux builds have never been run and Windows ones only
+  briefly, so do not claim that something works there.
 
 ## Commits and releases
 

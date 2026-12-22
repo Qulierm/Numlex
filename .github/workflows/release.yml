@@ -60,6 +60,9 @@ jobs:
           npx tsc --noEmit
           npm test
 
+      - name: Run Rust tests
+        run: cargo test --workspace
+
       - name: Build Windows executable and installer
         working-directory: app
         run: npx tauri build --bundles nsis

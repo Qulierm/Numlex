@@ -106,7 +106,7 @@ For the Rust &amp; Tauri desktop app on `main`:
 
 - **Windows**: portable `numlex-desktop.exe` and an NSIS installer are built by the [Build Windows](https://github.com/Qulierm/Numlex/actions/workflows/build-windows.yml) workflow.
 - **macOS**: builds locally as an unsigned app bundle and DMG.
-- **Linux**: packaging has not been started yet.
+- **Linux**: packages are built by the workflows in `.github/workflows`, but have not been tried yet.
 
 ## Build and test
 
