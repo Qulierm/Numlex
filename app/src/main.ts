@@ -342,10 +342,14 @@ async function answer() {
 const lookupTried = new Map<string, number>();
 let lookupBusy = false;
 
-async function fetchJson(url: string): Promise<unknown> {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  return response.json();
+let lookupTimer: ReturnType<typeof setTimeout> | undefined;
+
+/** Half-typed places are not looked up. Swift waits as long. */
+function lookUpSoon(view: View) {
+  clearTimeout(lookupTimer);
+  lookupTimer = setTimeout(() => {
+    refreshLookups(view).catch((error) => console.error("No lookup:", error));
+  }, 350);
 }
 
 async function refreshLookups(view: View) {
@@ -365,14 +369,14 @@ async function refreshLookups(view: View) {
     if (weatherNeeds.length > 0) {
       const updates = await Promise.all(weatherNeeds.map(async (need) => {
         try {
-          const geocode = await fetchJson(need.geocodeUrl) as {
+          const geocode = await backend.fetchJson(need.geocodeUrl) as {
             results?: { latitude?: unknown; longitude?: unknown }[];
           };
           const place = geocode.results?.[0];
           let forecast: unknown = null;
           if (place && typeof place.latitude === "number" && typeof place.longitude === "number") {
             const url = `https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,apparent_temperature&daily=temperature_2m_max,temperature_2m_min&forecast_days=1&temperature_unit=celsius&timezone=auto`;
-            forecast = await fetchJson(url);
+            forecast = await backend.fetchJson(url);
           }
           return { key: need.key, display: need.display, geocode, forecast };
         } catch {
@@ -384,7 +388,7 @@ async function refreshLookups(view: View) {
     if (geoNeeds.length > 0) {
       const updates = await Promise.all(geoNeeds.map(async (need) => {
         try {
-          return { key: need.key, display: need.display, geocode: await fetchJson(need.geocodeUrl) };
+          return { key: need.key, display: need.display, geocode: await backend.fetchJson(need.geocodeUrl) };
         } catch {
           return { key: need.key, display: need.display, geocode: null };
         }
@@ -407,7 +411,7 @@ async function request() {
   currentView = view;
   showTotal(view);
   editor.answer(view, typed);
-  void refreshLookups(view);
+  lookUpSoon(view);
   announce();
 }
 

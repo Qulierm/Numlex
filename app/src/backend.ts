@@ -324,6 +324,20 @@ export async function saveSheetFile(name: string, content: string): Promise<stri
   return name;
 }
 
+/** A request that never ends must not hold up the ones after it. */
+export async function fetchJson(url: string): Promise<unknown> {
+  // `AbortSignal.timeout` is missing in Safari 15.
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), 8000);
+  try {
+    const response = await fetch(url, { signal: stop.signal });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return await response.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 const HOUR = 3_600_000;
 const MINUTE = 60_000;
 
@@ -334,10 +348,8 @@ export function keepRatesFresh(fetchedAt: number, changed: () => void) {
     if (Date.now() < due) return;
     due = Date.now() + MINUTE;
     try {
-      const response = await fetch("https://open.er-api.com/v6/latest/USD", {
-        signal: AbortSignal.timeout(8000),
-      });
-      const isUsable = await send<boolean>({ request: "rates", document: await response.json() });
+      const document = await fetchJson("https://open.er-api.com/v6/latest/USD");
+      const isUsable = await send<boolean>({ request: "rates", document });
       if (!isUsable) return;
       due = Date.now() + HOUR;
       changed();
