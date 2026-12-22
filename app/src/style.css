@@ -47,8 +47,6 @@
   --win-surface: linear-gradient(180deg, #f8f9fa 0%, #f3f4f6 82%, #ededf0);
   --win-surface-hover: linear-gradient(180deg, #ffffff 0%, #f6f7f9 82%, #f0f1f4);
   --win-edge: inset 0 1px rgb(255 255 255 / 0.8), inset 0 0 0 1px rgb(0 0 0 / 0.08);
-  --win-toggle-bg: #f4f5f7;
-  --win-toggle-ring: 0 0 0 0.5px rgb(0 0 0 / 0.12);
   --glass-bg: var(--win-surface);
   --glass-bg-strong: var(--win-surface-hover);
   --glass-wash: transparent;
@@ -103,8 +101,6 @@
   --win-surface: linear-gradient(180deg, #303030 0%, #353535 82%, #383838);
   --win-surface-hover: linear-gradient(180deg, #383838 0%, #3c3c3c 82%, #404040);
   --win-edge: inset 0 1px rgb(255 255 255 / 0.15), inset 0 0 0 1px rgb(255 255 255 / 0.065);
-  --win-toggle-bg: #2f2f2f;
-  --win-toggle-ring: 0 0 0 1px #181818;
   --glass-bg: var(--win-surface);
   --glass-bg-strong: var(--win-surface-hover);
   --glass-wash: transparent;
@@ -473,22 +469,7 @@ button {
 .no-sidebar:not(.no-sidebar-button) .show-sidebar {
   visibility: visible;
   opacity: 1;
-  border-radius: 50%;
-  background: var(--win-toggle-bg);
-  box-shadow: var(--win-edge), var(--win-toggle-ring);
-  color: var(--text);
-  transition: opacity 160ms 120ms, background-color 120ms;
-}
-
-.in-app.mac #sidebar header .tool:last-child {
-  border-radius: 50%;
-  background: var(--win-toggle-bg);
-  box-shadow: var(--win-edge), var(--win-toggle-ring);
-  color: var(--text);
-}
-
-.in-app.mac #sidebar header .tool:last-child:hover {
-  background: var(--win-surface-hover);
+  transition: opacity 160ms 120ms;
 }
 
 .minimal-mode .show-sidebar {
