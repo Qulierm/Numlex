@@ -2,30 +2,10 @@
 import * as backend from "./backend.ts";
 import type { Row, Sheet, View } from "./backend.ts";
 import { el } from "./dom.ts";
+import { statisticNames } from "./preferences.ts";
+import { linkTexts, printedLine } from "./printed.ts";
 import type { Settings } from "./settings.ts";
 import { t } from "./strings.ts";
-
-function roleClass(role: string): string {
-  return role;
-}
-
-function lineSpans(text: string, spans: Row["spans"], syntax: boolean, hideHash: boolean): (Node | string)[] {
-  if (!syntax) return [text];
-  if (hideHash && /^#/.test(text)) {
-    return [el("span", { class: "heading" }, text.replace(/^#+\s?/, ""))];
-  }
-  const ordered = [...spans].sort((a, b) => a[1] - b[1]);
-  const parts: (Node | string)[] = [];
-  let at = 0;
-  for (const [role, start, end] of ordered) {
-    if (start < at || end < start || end > text.length) continue;
-    if (start > at) parts.push(text.slice(at, start));
-    parts.push(el("span", { class: roleClass(role) }, text.slice(start, end)));
-    at = end;
-  }
-  if (at < text.length) parts.push(text.slice(at));
-  return parts;
-}
 
 function rowText(row: Row | undefined): string {
   if (!row) return "";
@@ -36,6 +16,7 @@ function rowText(row: Row | undefined): string {
 /** Shows the print options; the caller closes the sheet afterward. */
 export async function openPrintDialog(sheet: Sheet, view: View, settings: Settings) {
   const lines = sheet.content.split("\n");
+  const links = linkTexts(lines, view.links, (line) => t("lineNumber").replace("{n}", String(line)));
   let families: string[] = [];
   try {
     families = (await backend.fonts()).map((family) => family.name);
@@ -116,7 +97,8 @@ export async function openPrintDialog(sheet: Sheet, view: View, settings: Settin
       const raw = line ?? "";
       if (hideComments.checked && raw.trimStart().startsWith("//")) continue;
       const lineNode = el("pre", { class: "print-input" },
-        ...lineSpans(raw, row?.spans ?? [], syntax.checked, hideHash.checked));
+        ...printedLine(raw, row?.spans ?? [], links[index] ?? [], syntax.checked, hideHash.checked)
+          .map(({ role, text }) => (role ? el("span", { class: role }, text) : text)));
       const answerNode = el("pre", { class: "print-answer" }, rowText(row));
       const rowNode = el("div", { class: "print-row" },
         numbers.checked && el("span", { class: "print-number" }, String(index + 1)),
@@ -129,7 +111,7 @@ export async function openPrintDialog(sheet: Sheet, view: View, settings: Settin
     page.append(body);
     if (total.checked && (view.total || view.shortTotal)) {
       page.append(el("div", { class: "print-total" },
-        el("span", {}, t("total")),
+        el("span", {}, statisticNames()[settings.statistic]),
         el("strong", {}, view.total ?? view.shortTotal ?? "")));
     }
     return page;
