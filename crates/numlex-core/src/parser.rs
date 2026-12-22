@@ -13,7 +13,6 @@ use crate::number::NumericKind;
 use crate::random::RandomContext;
 use crate::region::NumberFormat;
 use crate::tokenizer::{tokenize, Token, TokenizeError};
-use std::collections::HashMap;
 use std::fmt;
 
 /// Deeper nesting is refused rather than allowed to exhaust the stack. Swift
@@ -111,7 +110,7 @@ impl Scalar {
     }
 }
 
-pub type Variables = HashMap<String, Scalar>;
+pub use crate::names::Variables;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum BinaryOp {
@@ -183,7 +182,7 @@ impl Expr {
 
 struct Parser<'a> {
     tokens: &'a [Token],
-    vars: &'a Variables,
+    vars: &'a Variables<'a>,
     pos: usize,
     depth: usize,
 }
@@ -412,7 +411,7 @@ fn add(a: (f64, NumericKind), b: (f64, NumericKind), sign: f64) -> Result<Scalar
 }
 
 struct Evaluator<'a> {
-    vars: &'a Variables,
+    vars: &'a Variables<'a>,
     random: Option<&'a RandomContext>,
     /// Whether booleans are allowed at all.
     typed: bool,
@@ -431,7 +430,7 @@ impl Evaluator<'_> {
                     ParseError::BooleanExpression
                 }),
                 Some(Scalar::Bool(_)) if !self.typed => Err(ParseError::BooleanExpression),
-                Some(value) => Ok(*value),
+                Some(value) => Ok(value),
             },
             Expr::Call(name, args) => {
                 let values = args

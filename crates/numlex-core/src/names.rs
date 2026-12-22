@@ -2,11 +2,12 @@
 
 use crate::functions;
 use crate::number::{NumericKind, Rational};
-use crate::parser::{Scalar, Variables};
+use crate::parser::Scalar;
 use crate::text::{self, fold, has_arithmetic};
 use crate::units::Quantity;
 use std::collections::HashMap;
 use std::ops::Range;
+use std::sync::Arc;
 use unicode_segmentation::UnicodeSegmentation;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -48,13 +49,66 @@ pub struct Entry {
     pub value: Value,
     pub is_constant: bool,
     words: Vec<String>,
+    is_simple: bool,
 }
 
 /// Names in the order they were assigned; `Rent` and `rent` are one name.
+/// Every line copies them for a trial, so copies share their entries until
+/// one of them changes.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Names {
+    table: Arc<Table>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq)]
+struct Table {
     entries: Vec<Entry>,
     index: HashMap<String, usize>,
+    /// Entries by their first word, in the order they were assigned.
+    first_words: HashMap<String, Vec<usize>>,
+}
+
+/// What a name is worth to one evaluator, if anything.
+type Read = fn(&Value) -> Option<Scalar>;
+
+/// Values by exact spelling: some of the names, and what was added for one line.
+#[derive(Clone, Default)]
+pub struct Variables<'a> {
+    names: Option<(&'a Names, Read)>,
+    added: HashMap<String, Scalar>,
+}
+
+impl Variables<'_> {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn get(&self, word: &str) -> Option<Scalar> {
+        self.added.get(word).copied().or_else(|| {
+            let (names, read) = self.names?;
+            read(&names.get(word).filter(|e| e.name == word)?.value)
+        })
+    }
+
+    pub fn contains_key(&self, word: &str) -> bool {
+        self.get(word).is_some()
+    }
+
+    pub fn insert(&mut self, name: String, value: Scalar) {
+        self.added.insert(name, value);
+    }
+}
+
+impl Extend<(String, Scalar)> for Variables<'_> {
+    fn extend<T: IntoIterator<Item = (String, Scalar)>>(&mut self, values: T) {
+        self.added.extend(values);
+    }
+}
+
+impl FromIterator<(String, Scalar)> for Variables<'_> {
+    fn from_iter<T: IntoIterator<Item = (String, Scalar)>>(values: T) -> Self {
+        Variables { names: None, added: values.into_iter().collect() }
+    }
 }
 
 /// One form for every spacing and case of a name.
@@ -64,11 +118,11 @@ pub fn key(name: &str) -> String {
 
 impl Names {
     pub fn entries(&self) -> &[Entry] {
-        &self.entries
+        &self.table.entries
     }
 
     pub fn get(&self, name: &str) -> Option<&Entry> {
-        self.index.get(&key(name)).map(|&i| &self.entries[i])
+        self.table.index.get(&key(name)).map(|&i| &self.table.entries[i])
     }
 
     pub fn contains(&self, name: &str) -> bool {
@@ -88,20 +142,30 @@ impl Names {
     }
 
     fn store(&mut self, name: &str, value: Value, is_constant: bool) {
-        let words = name.split_whitespace().map(fold).collect();
-        let entry = Entry { name: name.to_owned(), value, is_constant, words };
-        let next = self.entries.len();
-        let i = *self.index.entry(key(name)).or_insert(next);
-        if i == next { self.entries.push(entry) } else { self.entries[i] = entry }
+        let words: Vec<String> = name.split_whitespace().map(fold).collect();
+        let first = words.first().cloned();
+        let entry = Entry { name: name.to_owned(), value, is_constant, words, is_simple: is_simple(name) };
+        let table = Arc::make_mut(&mut self.table);
+        let next = table.entries.len();
+        let i = *table.index.entry(key(name)).or_insert(next);
+        if i < next {
+            // The same key has the same words.
+            table.entries[i] = entry;
+            return;
+        }
+        table.entries.push(entry);
+        if let Some(first) = first {
+            table.first_words.entry(first).or_default().push(i);
+        }
     }
 
     /// Some names take more than the plain tokenizer reads.
     pub fn has_compound(&self) -> bool {
-        self.entries.iter().any(|e| !is_simple(&e.name))
+        self.table.entries.iter().any(|e| !e.is_simple)
     }
 
     /// Scalars with their kinds and booleans, by exact spelling.
-    pub fn variables(&self) -> Variables {
+    pub fn variables(&self) -> Variables<'_> {
         self.table(|value| match value {
             Value::Scalar { value, kind, .. } if value.is_finite() => Some(Scalar::Number(*value, *kind)),
             Value::Bool(b) => Some(Scalar::Bool(*b)),
@@ -109,22 +173,22 @@ impl Names {
         })
     }
 
-    pub fn scalars(&self) -> Variables {
+    pub fn scalars(&self) -> Variables<'_> {
         self.table(|value| match value {
             Value::Scalar { value, .. } if value.is_finite() => Some(Scalar::plain(*value)),
             _ => None,
         })
     }
 
-    pub fn table(&self, read: impl Fn(&Value) -> Option<Scalar>) -> Variables {
-        self.entries.iter().filter_map(|e| Some((e.name.clone(), read(&e.value)?))).collect()
+    pub fn table(&self, read: Read) -> Variables<'_> {
+        Variables { names: Some((self, read)), added: HashMap::new() }
     }
 
     /// The names used on a line, longest first at each position. A name that
     /// is also a function stays a function in front of a bracket.
     pub fn find(&self, line: &str) -> Vec<Match<'_>> {
         let mut found = Vec::new();
-        if self.entries.is_empty() {
+        if self.table.entries.is_empty() {
             return found;
         }
         let mut skip_to = 0;
@@ -134,7 +198,11 @@ impl Names {
             if start < skip_to || glued || !is_name_letter(c) {
                 continue;
             }
-            let ends = self.entries.iter().filter_map(|e| Some((e.match_at(line, start)?, e)));
+            let rest = &line[start..];
+            let first = &rest[..rest.find(|c| !is_word_char(c)).unwrap_or(rest.len())];
+            let known = self.table.first_words.get(&fold(first)).map_or(&[][..], Vec::as_slice);
+            let entries = known.iter().map(|&i| &self.table.entries[i]);
+            let ends = entries.filter_map(|e| Some((e.match_at(line, start)?, e)));
             // The first of equally long names wins.
             let Some((end, entry)) = ends.reduce(|a, b| if b.0 > a.0 { b } else { a }) else { continue };
             let is_call = line[end..].trim_start_matches([' ', '\t']).starts_with('(');
@@ -149,8 +217,8 @@ impl Names {
 
     /// Replaces every name by a placeholder the tokenizer reads as one word,
     /// and returns the values both spellings stand for.
-    pub fn bind(&self, line: &str, read: impl Fn(&Value) -> Option<Scalar>) -> (String, Variables) {
-        let mut variables = self.table(&read);
+    pub fn bind(&self, line: &str, read: Read) -> (String, Variables<'_>) {
+        let mut variables = self.table(read);
         let mut text = line.to_owned();
         for (i, m) in self.find(line).iter().enumerate().rev() {
             variables.extend(read(&m.entry.value).map(|v| (placeholder(i), v)));
@@ -160,14 +228,14 @@ impl Names {
     }
 
     pub fn uses_compound(&self, line: &str) -> bool {
-        self.has_compound() && self.find(line).iter().any(|m| !is_simple(&m.entry.name))
+        self.has_compound() && self.find(line).iter().any(|m| !m.entry.is_simple)
     }
 
     /// Whether the line needs the named lane rather than plain arithmetic.
     pub fn uses_typed(&self, line: &str) -> bool {
         self.find(line).iter().any(|m| {
             m.entry.is_constant
-                || !is_simple(&m.entry.name)
+                || !m.entry.is_simple
                 || match m.entry.value {
                     Value::Money { .. } => has_arithmetic(line),
                     Value::Bool(_) => crate::logic::has_boolean_shape(line, self),
@@ -246,4 +314,38 @@ pub fn is_identifier(name: &str) -> bool {
 
 pub fn is_latin_identifier(name: &str) -> bool {
     text::words(name).first() == Some(&(0..name.len())) && !name.is_empty()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn found(names: &Names, line: &str) -> Vec<String> {
+        names.find(line).iter().map(|m| m.entry.name.clone()).collect()
+    }
+
+    #[test]
+    fn the_longest_name_is_found_in_any_case() {
+        let mut names = Names::default();
+        for name in ["monthly", "monthly rent", "Monthly Rent Total", "rent"] {
+            names.set(name, Value::plain(1.0));
+        }
+        assert_eq!(found(&names, "MONTHLY  rent + Rent"), ["monthly rent", "rent"]);
+        assert_eq!(found(&names, "monthly rents"), ["monthly"]);
+        assert_eq!(found(&names, "monthly rent total"), ["Monthly Rent Total"]);
+    }
+
+    #[test]
+    fn a_copy_does_not_change_the_original() {
+        let mut names = Names::default();
+        names.set("rent", Value::plain(1.0));
+        let mut copy = names.clone();
+        copy.set("Rent", Value::plain(2.0));
+        copy.set("tax", Value::plain(3.0));
+        assert_eq!((names.entries().len(), copy.entries().len()), (1, 2));
+        // Arithmetic reads the exact spelling only.
+        assert_eq!(names.variables().get("rent"), Some(Scalar::plain(1.0)));
+        assert_eq!(copy.variables().get("rent"), None);
+        assert_eq!(copy.variables().get("Rent"), Some(Scalar::plain(2.0)));
+    }
 }

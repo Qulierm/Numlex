@@ -1139,7 +1139,7 @@ fn strict_expr_core(
 ) -> Option<f64> {
     let found = names.find(line);
     let mut expr = line.to_owned();
-    let mut vars: Variables = HashMap::new();
+    let mut vars = Variables::new();
     let mut codes: HashSet<String> = HashSet::new();
     for entry in names.entries() {
         match &entry.value {
@@ -1322,8 +1322,8 @@ fn dates_duration_word(word: &str) -> Option<()> {
 }
 
 /// The typed variable table used by the strict boolean token route.
-fn boolean_vars(names: &Names, token_names: &[String], quantities: &[Option<Qty>]) -> Variables {
-    let mut vars: Variables = HashMap::new();
+fn boolean_vars(names: &Names, token_names: &[String], quantities: &[Option<Qty>]) -> Variables<'static> {
+    let mut vars = Variables::new();
     for entry in names.entries() {
         match &entry.value {
             Value::Scalar { value, .. } if value.is_finite() => {
