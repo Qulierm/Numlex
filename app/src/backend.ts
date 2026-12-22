@@ -238,6 +238,12 @@ export const configureQuick = (menuBarIcon: boolean, shortcut: string, placement
   inApp ? invoke<boolean>("configure_quick", { menuBarIcon, shortcut, placement, labels }) : Promise.resolve(true);
 export const hideQuick = () =>
   inApp ? invoke<void>("hide_quick_command") : Promise.resolve();
+export const beginQuickDrag = () =>
+  inApp ? invoke<void>("begin_quick_drag") : Promise.resolve();
+export const moveQuickDrag = (dx: number, dy: number, color: string) =>
+  inApp ? invoke<void>("move_quick_drag", { dx, dy, color }) : Promise.resolve();
+export const endQuickDrag = () =>
+  inApp ? invoke<void>("end_quick_drag") : Promise.resolve();
 export interface UpdateInfo { available: boolean; version: string; url: string | null; current: string }
 export const checkUpdates = () => invoke<UpdateInfo>("check_updates");
 export const printPage = () =>

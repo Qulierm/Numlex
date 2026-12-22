@@ -12,7 +12,7 @@ export default defineConfig({
   build: {
     target: ["safari15", "chrome105"],
     rollupOptions: {
-      input: { main: "index.html", quick: "quick.html" },
+      input: { main: "index.html", quick: "quick.html", guides: "quick-guides.html" },
     },
   },
 });

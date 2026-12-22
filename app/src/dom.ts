@@ -109,4 +109,5 @@ export function icon(name: IconName): HTMLElement {
 export const dot = (color: string) => el("span", { class: "dot", style: `--color: ${color}`, "aria-hidden": "true" });
 
 export const isMac = navigator.userAgent.includes("Mac");
+export const isWindows = navigator.userAgent.includes("Windows");
 export const shortcut = (key: string) => (isMac ? `⌘${key}` : `Ctrl+${key}`);

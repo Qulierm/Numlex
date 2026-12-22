@@ -1,6 +1,7 @@
 import * as backend from "./backend.ts";
 import type { QueryNeed, Sheet, View } from "./backend.ts";
-import { el, icon, isMac, shortcut } from "./dom.ts";
+import { getCurrentWindow } from "@tauri-apps/api/window";
+import { el, icon, isMac, isWindows, shortcut } from "./dom.ts";
 import { answerText, Editor, rowAt } from "./editor.ts";
 import { newId } from "./identity.ts";
 import { fadeIn } from "./motion.ts";
@@ -27,6 +28,7 @@ import { setLanguage, t } from "./strings.ts";
 const root = document.documentElement;
 root.classList.toggle("in-app", backend.inApp);
 root.classList.toggle("mac", isMac);
+root.classList.toggle("windows", isWindows);
 window.addEventListener("pointerdown", () => root.classList.remove("using-keyboard"), true);
 window.addEventListener("keydown", (event) => {
   if (event.metaKey || event.ctrlKey || event.altKey) return;
@@ -106,8 +108,51 @@ const totalBar = el("button", {
   onclick: chooseStatistic,
   oncontextmenu: chooseStatistic,
 }, totalTitle, totalValue);
+function windowControls(): HTMLElement {
+  const win = getCurrentWindow();
+  const svg = (paths: string) => {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    node.setAttribute("viewBox", "0 0 10 10");
+    node.setAttribute("aria-hidden", "true");
+    node.innerHTML = paths;
+    return node;
+  };
+  const maxIcon = (maximized: boolean) =>
+    maximized
+      ? `<path d="M2.5 3.5h5v5h-5zM4 2h4.5v4.5" />`
+      : `<rect x="1.5" y="1.5" width="7" height="7" />`;
+  const minBtn = el("button", {
+    class: "win-btn",
+    "aria-label": "Minimize",
+    onclick: () => void win.minimize(),
+  }, svg(`<line x1="1" y1="5" x2="9" y2="5" />`));
+  const maxBtn = el("button", {
+    class: "win-btn",
+    "aria-label": "Maximize",
+    onclick: () => void win.toggleMaximize(),
+  }, svg(maxIcon(false)));
+  const closeBtn = el("button", {
+    class: "win-btn win-close",
+    "aria-label": "Close",
+    onclick: () => void win.close(),
+  }, svg(`<path d="M1.5 1.5l7 7M8.5 1.5l-7 7" />`));
+  const syncMax = async () => {
+    const maximized = await win.isMaximized().catch(() => false);
+    maxBtn.replaceChildren(svg(maxIcon(maximized)));
+    maxBtn.setAttribute("aria-label", maximized ? "Restore" : "Maximize");
+  };
+  void syncMax();
+  void win.onResized(() => void syncMax());
+  return el("div", { class: "window-controls", role: "group", "aria-label": "Window controls" }, minBtn, maxBtn, closeBtn);
+}
+
 const showSidebar = el("button", { class: "tool show-sidebar", onclick: () => toggleSidebar() }, icon("sidebar"));
-notebook.append(el("div", { class: "title-bar", "data-tauri-drag-region": "" }), showSidebar, totalBar);
+notebook.append(
+  el("div", { class: "title-bar", "data-tauri-drag-region": "" }),
+  showSidebar,
+  totalBar,
+);
+if (backend.inApp && isWindows) notebook.append(windowControls());
 
 // Dragging or arrow keys move the edges of the columns; a double click puts
 // them back.

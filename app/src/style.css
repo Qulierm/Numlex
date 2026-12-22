@@ -121,12 +121,17 @@
 [data-surface="blush"] { --panel: var(--surface-blush); }
 
 /* On macOS the buttons of the window stand in the first 52 px, over the
-   columns. Elsewhere the window has a title bar of its own. */
+   columns. On Windows the frameless caption buttons sit top-right over the
+   answers column. */
 .in-app.mac {
   --bar: 52px;
 }
 
-.no-sidebar:not(.in-app.mac, .no-sidebar-button) {
+.in-app.windows {
+  --bar: 36px;
+}
+
+.no-sidebar:not(.in-app.mac, .in-app.windows, .no-sidebar-button) {
   --bar: 44px;
 }
 
@@ -502,6 +507,60 @@ button {
 
 .in-app.mac #notebook .cm-content {
   padding: 11px 0 24px;
+}
+
+.in-app.windows #notebook .cm-content {
+  padding: 10px 0 24px;
+}
+
+.window-controls {
+  position: fixed;
+  inset: 0 0 auto auto;
+  z-index: 400;
+  display: flex;
+  align-items: stretch;
+  height: 32px;
+}
+
+.window-controls .win-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--secondary);
+  transition: background-color 110ms, color 110ms;
+}
+
+.window-controls .win-btn:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.window-controls .win-btn:active {
+  background: var(--fill-strong);
+}
+
+.window-controls .win-close:hover {
+  background: #c42b1c;
+  color: #fff;
+}
+
+.window-controls .win-close:active {
+  background: #a52417;
+  color: #fff;
+}
+
+.window-controls svg {
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
 }
 
 .total-reserved #notebook .cm-content {
@@ -2117,6 +2176,7 @@ dialog.closing::backdrop {
 
 /* Quick calculator */
 
+.quick-html,
 .quick-body {
   margin: 0;
   overflow: hidden;
@@ -2124,42 +2184,105 @@ dialog.closing::backdrop {
 }
 
 .quick-panel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   box-sizing: border-box;
+  width: 100%;
   height: 100vh;
-  padding: 12px 16px 14px;
-  border: 0.5px solid var(--glass-border);
+  padding: 0 18px;
+  border: 1px solid var(--line);
   border-radius: 14px;
-  background: var(--glass-dialog-bg);
+  background: var(--editor);
   color: var(--text);
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.30);
-  backdrop-filter: blur(28px) saturate(160%);
 }
 
-.quick-drag {
-  height: 12px;
-  margin: -8px -16px 4px;
+.quick-field {
+  position: relative;
+  flex: 1 1 62%;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.quick-highlight,
+.quick-input {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  font: var(--font-style) var(--font-weight) 22px / 58px var(--font-family);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  text-align: left;
+  white-space: pre;
+}
+
+.quick-highlight {
+  overflow: hidden;
+  color: var(--text);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .quick-input {
-  box-sizing: border-box;
-  width: 100%;
-  padding: 4px 0;
-  border: 0;
-  outline: 0;
   background: transparent;
-  color: var(--text);
-  font: inherit;
-  font-size: 22px;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  caret-color: var(--accent);
+}
+
+.quick-input::placeholder {
+  color: var(--tertiary);
+  -webkit-text-fill-color: var(--tertiary);
+  opacity: 1;
+}
+
+.quick-input::selection {
+  background: var(--selection);
+  color: transparent;
+  -webkit-text-fill-color: transparent;
 }
 
 .quick-answer {
-  min-height: 28px;
+  flex: 0 1 38%;
+  min-width: 0;
   overflow: hidden;
-  color: var(--secondary);
-  font-size: 17px;
+  color: var(--text);
+  font: var(--font-style) 600 22px / 58px var(--font-family);
+  font-variant-numeric: tabular-nums;
   text-align: right;
   text-overflow: ellipsis;
   white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.quick-answer.status {
+  color: var(--secondary);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.quick-guides-body {
+  margin: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: transparent;
+  pointer-events: none;
+}
+
+.quick-guides-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 /* Print and PDF export */

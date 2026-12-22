@@ -86,9 +86,60 @@ fn set_app_icon(light: bool, app: tauri::AppHandle) -> Result<(), String> {
     Ok(())
 }
 
+struct QuickDrag {
+    start_x: i32,
+    start_y: i32,
+    last_guides: Option<(i32, i32, u32, u32)>,
+    last_state: Option<(bool, bool, String)>,
+}
+
 struct QuickState {
     data_dir: PathBuf,
     placement: Mutex<String>,
+    drag: Mutex<Option<QuickDrag>>,
+}
+
+const QUICK_SNAP_THRESHOLD: f64 = 12.0;
+
+fn is_quick_window(label: &str) -> bool {
+    label == "quick" || label == "quick-guides"
+}
+
+fn hide_guides(app: &AppHandle) {
+    if let Some(guides) = app.get_webview_window("quick-guides") {
+        let _ = guides.hide();
+    }
+}
+
+#[cfg(target_os = "macos")]
+fn order_guides_below(app: &AppHandle) {
+    let handle = app.clone();
+    let _ = app.run_on_main_thread(move || {
+        let Some(guides) = handle.get_webview_window("quick-guides") else { return };
+        let Some(quick) = handle.get_webview_window("quick") else { return };
+        if let (Ok(g_ptr), Ok(q_ptr)) = (guides.ns_window(), quick.ns_window()) {
+            let g = g_ptr as *mut objc2::runtime::AnyObject;
+            let q = q_ptr as *mut objc2::runtime::AnyObject;
+            unsafe {
+                let num: isize = objc2::msg_send![q, windowNumber];
+                // NSWindowOrderingMode::Below = -1.
+                let _: () = objc2::msg_send![g, orderWindow: -1isize, relativeTo: num];
+            }
+        }
+    });
+}
+
+fn monitor_for_point(app: &AppHandle, quick: &WebviewWindow, cx: i32, cy: i32) -> Option<tauri::Monitor> {
+    if let Ok(monitors) = app.available_monitors() {
+        for monitor in monitors {
+            let p = monitor.position();
+            let s = monitor.size();
+            if cx >= p.x && cx < p.x + s.width as i32 && cy >= p.y && cy < p.y + s.height as i32 {
+                return Some(monitor);
+            }
+        }
+    }
+    quick.current_monitor().ok().flatten().or_else(|| app.primary_monitor().ok().flatten())
 }
 
 const QUICK_ICON: &[u8] = include_bytes!("../icons/quick-template.png");
@@ -163,8 +214,9 @@ fn place_quick(app: &AppHandle, state: &QuickState) -> Result<(), String> {
         .or_else(|| app.primary_monitor().ok().flatten());
     if let Some(monitor) = monitor {
         let size = window.outer_size().map_err(|error| error.to_string())?;
-        let x = monitor.position().x + (monitor.size().width as i32 - size.width as i32) / 2;
-        let y = monitor.position().y + (monitor.size().height as i32 - size.height as i32) / 2;
+        let work = monitor.work_area();
+        let x = work.position.x + (work.size.width as i32 - size.width as i32) / 2;
+        let y = work.position.y + (work.size.height as i32 - size.height as i32) / 2;
         window
             .set_position(PhysicalPosition::new(x, y))
             .map_err(|error| error.to_string())?;
@@ -184,6 +236,10 @@ fn show_quick(app: &AppHandle) {
 }
 
 fn hide_quick_window(app: &AppHandle, state: &QuickState) {
+    if let Ok(mut drag) = state.drag.lock() {
+        *drag = None;
+    }
+    hide_guides(app);
     if let Some(window) = app.get_webview_window("quick") {
         if window.is_visible().unwrap_or(false) {
             if let Ok(position) = window.outer_position() {
@@ -291,11 +347,91 @@ fn hide_quick_command(app: AppHandle) {
     hide_quick(&app);
 }
 
+#[tauri::command]
+fn begin_quick_drag(app: AppHandle, state: State<QuickState>) {
+    let Some(quick) = app.get_webview_window("quick") else { return };
+    let Ok(pos) = quick.outer_position() else { return };
+    if let Ok(mut drag) = state.drag.lock() {
+        *drag = Some(QuickDrag {
+            start_x: pos.x,
+            start_y: pos.y,
+            last_guides: None,
+            last_state: None,
+        });
+    }
+}
+
+#[tauri::command]
+fn move_quick_drag(app: AppHandle, state: State<QuickState>, dx: f64, dy: f64, color: String) {
+    let Some(quick) = app.get_webview_window("quick") else { return };
+    let (start_x, start_y, prev_guides, prev_state) = {
+        let Ok(guard) = state.drag.lock() else { return };
+        let Some(drag) = guard.as_ref() else { return };
+        (drag.start_x, drag.start_y, drag.last_guides, drag.last_state.clone())
+    };
+    let scale = quick.scale_factor().unwrap_or(1.0);
+    let size = quick.outer_size().unwrap_or(PhysicalSize::new(600, 60));
+    let proposed_x = start_x + (dx * scale).round() as i32;
+    let proposed_y = start_y + (dy * scale).round() as i32;
+    let center_pt_x = proposed_x + size.width as i32 / 2;
+    let center_pt_y = proposed_y + size.height as i32 / 2;
+
+    let Some(monitor) = monitor_for_point(&app, &quick, center_pt_x, center_pt_y) else {
+        let _ = quick.set_position(PhysicalPosition::new(proposed_x, proposed_y));
+        return;
+    };
+    let work = monitor.work_area();
+    let centered_x = work.position.x + (work.size.width as i32 - size.width as i32) / 2;
+    let centered_y = work.position.y + (work.size.height as i32 - size.height as i32) / 2;
+    let threshold = (QUICK_SNAP_THRESHOLD * scale).round() as i32;
+    let snap_x = (proposed_x - centered_x).abs() <= threshold;
+    let snap_y = (proposed_y - centered_y).abs() <= threshold;
+    let final_x = if snap_x { centered_x } else { proposed_x };
+    let final_y = if snap_y { centered_y } else { proposed_y };
+    let _ = quick.set_position(PhysicalPosition::new(final_x, final_y));
+
+    if let Some(guides) = app.get_webview_window("quick-guides") {
+        let rect = (work.position.x, work.position.y, work.size.width, work.size.height);
+        if prev_guides != Some(rect) {
+            let _ = guides.set_position(work.position);
+            let _ = guides.set_size(work.size);
+        }
+        let next_state = (snap_x, snap_y, color.clone());
+        if prev_state.as_ref() != Some(&next_state) {
+            let encoded = serde_json::to_string(&color).unwrap_or_else(|_| "\"#99ceff\"".into());
+            let _ = guides.eval(format!("window.__setGuides?.({snap_x}, {snap_y}, {encoded})"));
+        }
+        let was_visible = guides.is_visible().unwrap_or(false);
+        if !was_visible {
+            let _ = guides.show();
+            #[cfg(target_os = "macos")]
+            order_guides_below(&app);
+        }
+        if let Ok(mut guard) = state.drag.lock() {
+            if let Some(drag) = guard.as_mut() {
+                drag.last_guides = Some(rect);
+                drag.last_state = Some(next_state);
+            }
+        }
+    }
+}
+
+#[tauri::command]
+fn end_quick_drag(app: AppHandle, state: State<QuickState>) {
+    if let Ok(mut drag) = state.drag.lock() {
+        *drag = None;
+    }
+    hide_guides(&app);
+}
+
 static NEXT_WINDOW: AtomicUsize = AtomicUsize::new(1);
 
-/// Every window with sheets, so all but the quick calculator.
+/// Every window with sheets, so all but the quick calculator and its guides.
 fn sheet_windows(app: &AppHandle) -> Vec<WebviewWindow> {
-    app.webview_windows().into_values().filter(|window| window.label() != "quick").collect()
+    app.webview_windows()
+        .into_values()
+        .filter(|window| !is_quick_window(window.label()))
+        .collect()
 }
 
 fn front_window(app: &AppHandle) -> Option<WebviewWindow> {
@@ -607,7 +743,7 @@ fn main() {
         .plugin(tauri_plugin_drag::init())
         .plugin(
             tauri_plugin_window_state::Builder::default()
-                .with_filter(|label| label != "quick")
+                .with_filter(|label| !is_quick_window(label))
                 .build(),
         )
         .invoke_handler(tauri::generate_handler![
@@ -618,6 +754,9 @@ fn main() {
             set_menu_labels,
             configure_quick,
             hide_quick_command,
+            begin_quick_drag,
+            move_quick_drag,
+            end_quick_drag,
             print_main,
             check_updates,
             prepare_drag_file,
@@ -631,6 +770,7 @@ fn main() {
             app.manage(QuickState {
                 data_dir: directory,
                 placement: Mutex::new("remembered".into()),
+                drag: Mutex::new(None),
             });
             #[cfg(target_os = "macos")]
             {
@@ -643,13 +783,33 @@ fn main() {
                 WebviewUrl::App("quick.html".into()),
             )
             .title("Quick Calculator")
-            .inner_size(560.0, 148.0)
+            .inner_size(600.0, 60.0)
             .resizable(false)
             .decorations(false)
+            .transparent(true)
+            .shadow(true)
             .always_on_top(true)
             .skip_taskbar(true)
             .visible(false)
             .build()?;
+            let guides = WebviewWindowBuilder::new(
+                app,
+                "quick-guides",
+                WebviewUrl::App("quick-guides.html".into()),
+            )
+            .title("Quick Guides")
+            .inner_size(600.0, 400.0)
+            .resizable(false)
+            .decorations(false)
+            .transparent(true)
+            .shadow(false)
+            .always_on_top(true)
+            .skip_taskbar(true)
+            .focusable(false)
+            .focused(false)
+            .visible(false)
+            .build()?;
+            let _ = guides.set_ignore_cursor_events(true);
             Ok(())
         })
         .build(tauri::generate_context!())
