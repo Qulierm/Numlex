@@ -32,6 +32,8 @@ pub enum Request {
     /// What one window changed: new, renamed, moved and deleted sheets,
     /// folders and settings. Other windows may have changed the rest.
     Save { changes: Changes },
+    /// Writes typed text that is not on disk yet; fails when it cannot.
+    Written,
     /// Answers the text of one sheet, and keeps it if it has a time.
     Edit {
         sheet: String,
@@ -229,20 +231,23 @@ impl Worker {
                     let _ = reply.send(self.answer(*request));
                 }
                 Ok(Message::Flush(done)) => {
-                    self.save();
+                    let _ = self.save();
                     let _ = done.send(());
                 }
-                Err(RecvTimeoutError::Timeout) => self.save(),
-                Err(RecvTimeoutError::Disconnected) => return self.save(),
+                Err(RecvTimeoutError::Timeout) => drop(self.save()),
+                Err(RecvTimeoutError::Disconnected) => return drop(self.save()),
             }
         }
     }
 
-    fn save(&mut self) {
-        // A failed write stays pending and is tried again.
+    /// A failed write stays pending and is tried again.
+    fn save(&mut self) -> std::io::Result<()> {
         if self.changed.is_some() {
-            self.changed = self.store.save().is_err().then(Instant::now);
+            let result = self.store.save();
+            self.changed = result.is_err().then(Instant::now);
+            return result;
         }
+        Ok(())
     }
 
     /// Current weather/geo contexts and the lookups the window should
@@ -345,6 +350,10 @@ impl Worker {
                     error.to_string()
                 })?;
                 self.changed = None;
+                Ok(json!(null))
+            }
+            Request::Written => {
+                self.save().map_err(|error| error.to_string())?;
                 Ok(json!(null))
             }
             Request::Rates { document } => {
@@ -600,6 +609,24 @@ mod tests {
         let library = &worker.store.library;
         assert_eq!((library.sheets.len(), library.folders.len()), (1, 0));
         assert_eq!(library.sheets[0].folder, None);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_failed_write_is_reported_and_tried_again() {
+        let dir = temp_dir("written");
+        // A file where the directory has to be.
+        let blocked = dir.join("data");
+        std::fs::write(&blocked, "").unwrap();
+        let mut worker = Worker::new(blocked.clone());
+        worker.store.issue = None;
+        let sheet = json!({ "id": "s", "title": "Sheet", "content": "" });
+        worker.store.library.sheets.push(serde_json::from_value(sheet).unwrap());
+        edit(&mut worker, "1 + 1", json!([]));
+        assert!(worker.answer(Request::Written).is_err());
+        std::fs::remove_file(&blocked).unwrap();
+        assert!(worker.answer(Request::Written).is_ok());
+        assert_eq!(Store::open(&blocked).library.sheets[0].content, "1 + 1");
         let _ = std::fs::remove_dir_all(&dir);
     }
 

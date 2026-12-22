@@ -252,6 +252,8 @@ export const save = async (changes: Changes) => {
   await send<null>({ request: "save", changes });
   tabs?.postMessage("");
 };
+/** Fails when typed text cannot be written to disk. */
+export const written = () => send<null>({ request: "written" });
 /** Starts a new epoch for random values. */
 export const recalc = () => send<null>({ request: "recalc" });
 export const edit = async (edit: Edit) => {

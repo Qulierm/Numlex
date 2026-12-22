@@ -432,6 +432,7 @@ async function ask() {
     environment: environment(settings),
   });
   if (before && modifiedAt !== null) {
+    checkWritten();
     Object.assign(before, { content, lineIds, links, modifiedAt });
     if (!before.isTitleCustom && view.title) before.title = view.title;
   }
@@ -608,9 +609,27 @@ const save = () => inOrder(async () => {
   const saved = structuredClone(library);
   await backend.save(changes);
   Object.assign(known, saved);
-}).catch((error) => {
+  isUnsaved = false;
+}).catch(notSaved);
+
+/** The user was told that the disk refuses the sheets. */
+let isUnsaved = false;
+let writing: ReturnType<typeof setTimeout> | undefined;
+
+function notSaved(error: unknown) {
   console.error("The sheets were not saved:", error);
-});
+  // Once until it works again: every change is tried again anyway.
+  if (!isUnsaved) showMessage(t("saveFailedTitle"), t("saveFailedMessage"));
+  isUnsaved = true;
+}
+
+/** Typed text reaches the disk a moment later, so its errors are asked for. */
+function checkWritten() {
+  clearTimeout(writing);
+  writing = setTimeout(() => {
+    inOrder(backend.written).then(() => { isUnsaved = false; }, notSaved);
+  }, 1000);
+}
 
 /** Takes over what other windows changed. */
 async function sync() {
