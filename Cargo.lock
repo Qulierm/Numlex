@@ -2096,7 +2096,7 @@ dependencies = [
 
 [[package]]
 name = "numlex-core"
-version = "0.1.0"
+version = "6.0.0"
 dependencies = [
  "chrono",
  "chrono-tz",
@@ -2111,7 +2111,7 @@ dependencies = [
 
 [[package]]
 name = "numlex-desktop"
-version = "0.1.0"
+version = "6.0.0"
 dependencies = [
  "numlex-shell",
  "objc2",
@@ -2130,7 +2130,7 @@ dependencies = [
 
 [[package]]
 name = "numlex-shell"
-version = "0.1.0"
+version = "6.0.0"
 dependencies = [
  "fontdb",
  "numlex-core",
