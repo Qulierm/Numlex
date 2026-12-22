@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Qulierm/Numlex/swift-5/Assets/AppIconPreview.png" alt="Numlex app icon" width="96" height="96"/>
+  <img src="app/src-tauri/icons/app-icon-dark-mac.png" alt="Numlex app icon" width="96" height="96"/>
 </p>
 
 <h1 align="center">Numlex</h1>
@@ -7,7 +7,6 @@
 <p align="center">
   <a href="https://www.rust-lang.org"><img src="https://img.shields.io/badge/Rust-workspace-orange?style=flat-square&amp;logo=rust&amp;logoColor=white" alt="Rust"/></a>
   <a href="https://v2.tauri.app"><img src="https://img.shields.io/badge/Tauri-2.x-24C8DB?style=flat-square&amp;logo=tauri&amp;logoColor=white" alt="Tauri 2"/></a>
-  <a href="https://github.com/Qulierm/Numlex/actions/workflows/build-windows.yml"><img src="https://img.shields.io/github/actions/workflow/status/Qulierm/Numlex/build-windows.yml?style=flat-square&amp;logo=githubactions&amp;logoColor=white&amp;label=Windows%20build" alt="Build Windows"/></a>
   <a href="https://github.com/Qulierm/Numlex/releases/latest"><img src="https://img.shields.io/github/v/release/Qulierm/Numlex?style=flat-square&amp;logo=github&amp;label=Release" alt="Latest release"/></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT License"/></a>
   <a href="https://github.com/Qulierm/homebrew-tap"><img src="https://img.shields.io/badge/Homebrew-Numlex-FFCC00?style=flat-square&amp;logo=homebrew&amp;logoColor=black" alt="Install Numlex with Homebrew"/></a>
