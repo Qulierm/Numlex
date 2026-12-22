@@ -3,7 +3,7 @@
   <h1>Numlex Desktop</h1>
   <p>A multifunctional notepad-based calculator for Windows, Linux and macOS — written in Rust &amp; Tauri.</p>
   <p>
-    <a href="https://github.com/Qulierm/NumlexDesktop/actions/workflows/build-windows.yml"><img src="https://github.com/Qulierm/NumlexDesktop/actions/workflows/build-windows.yml/badge.svg" alt="Build Windows" /></a>
+    <a href="https://github.com/Qulierm/Numlex/actions/workflows/build-windows.yml"><img src="https://github.com/Qulierm/Numlex/actions/workflows/build-windows.yml/badge.svg" alt="Build Windows" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License" /></a>
     <img src="https://img.shields.io/badge/rust-workspace-orange.svg" alt="Rust" />
     <img src="https://img.shields.io/badge/tauri-2.x-24C8DB.svg" alt="Tauri 2" />
@@ -12,14 +12,14 @@
   <p>
     <a href="https://numlex.tech">Website</a> ·
     <a href="https://numlex.tech/docs/">Docs</a> ·
-    <a href="https://github.com/Qulierm/Numlex">Numlex for macOS (Swift)</a> ·
-    <a href="https://github.com/Qulierm/NumlexDesktop/actions">Windows Builds</a>
+    <a href="https://github.com/Qulierm/Numlex/tree/swift-5">Swift 5.0.1 archive</a> ·
+    <a href="https://github.com/Qulierm/Numlex/actions">Windows Builds</a>
   </p>
 </div>
 
 ---
 
-Numlex Desktop is the cross-platform Rust port of [Numlex](https://github.com/Qulierm/Numlex) (Swift **5.0.1** remains the separate native macOS product and the behavioral reference for answers).
+Numlex is now built in Rust &amp; Tauri for Windows, Linux and macOS. The previous native macOS Swift **5.0.1** codebase is preserved on the [`swift-5`](https://github.com/Qulierm/Numlex/tree/swift-5) branch (and tag [`5.0.1`](https://github.com/Qulierm/Numlex/releases/tag/5.0.1)) and remains the behavioral reference for answers.
 
 ## Highlights
 
