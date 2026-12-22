@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Qulierm/Numlex/swift-5/Assets/AppIconPreview.png" alt="Numlex app icon" width="132" height="132"/>
+  <img src="https://raw.githubusercontent.com/Qulierm/Numlex/swift-5/Assets/AppIconPreview.png" alt="Numlex app icon" width="96" height="96"/>
 </p>
 
 <h1 align="center">Numlex</h1>
