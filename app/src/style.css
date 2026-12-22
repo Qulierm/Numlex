@@ -726,8 +726,9 @@ button {
   border-radius: 11px;
   background: var(--glass-menu-bg);
   box-shadow: 0 12px 32px rgb(0 0 0 / 0.18), 0 1px 4px rgb(0 0 0 / 0.08);
+  /* The build adds `-webkit-`. Written here, it would drop the standard one,
+     the only one Windows knows. */
   backdrop-filter: blur(28px) saturate(160%);
-  -webkit-backdrop-filter: blur(28px) saturate(160%);
   outline: 0;
 }
 
@@ -941,13 +942,11 @@ dialog {
   background: var(--glass-dialog-bg);
   box-shadow: 0 20px 56px rgb(0 0 0 / 0.26);
   backdrop-filter: blur(28px) saturate(160%);
-  -webkit-backdrop-filter: blur(28px) saturate(160%);
 }
 
 dialog::backdrop {
   background: rgb(0 0 0 / 0.34);
   backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
 }
 
 dialog h2 {
@@ -1058,7 +1057,6 @@ dialog:focus {
   padding: 13px 0 9px;
   background: var(--glass-header-bg);
   backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
 }
 
 .page h2 {
@@ -1552,7 +1550,6 @@ dialog:focus {
   padding: 2px 2px 12px;
   background: var(--glass-header-bg);
   backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
   border-bottom: 1px solid var(--line);
 }
 
@@ -2136,7 +2133,6 @@ dialog.closing::backdrop {
   color: var(--text);
   box-shadow: 0 18px 48px rgba(0, 0, 0, 0.30);
   backdrop-filter: blur(28px) saturate(160%);
-  -webkit-backdrop-filter: blur(28px) saturate(160%);
 }
 
 .quick-drag {

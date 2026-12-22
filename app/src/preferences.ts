@@ -257,6 +257,13 @@ export function openSettings(
     warning.showModal();
   };
 
+  // Texts taken from the macOS app name its keys.
+  const commandN = t("commandN").replace("⌘N", shortcut("N"));
+  const recordHint = isMac
+    ? t("quickShortcutRecordHint")
+    : t("quickShortcutRecordHint").replace("⌘", "Ctrl").replace("⌥", "Alt").replace("⌃", "Win");
+  const quickIcon = t(isMac ? "quickMenuBarIcon" : "quickTrayIcon");
+
   // Pages
 
   const pages: Record<Section, () => (HTMLElement | false)[]> = {
@@ -277,13 +284,14 @@ export function openSettings(
           { line: t("startLine"), heading: t("startHeading") }), t("newSheetStartCap"), "alignLeft"),
         row(t("sort"), pick(t("sort"), "sort",
           { edited: t("sortEdited"), created: t("sortCreated"), name: t("sortName") }), "", "sort"),
-        row(t("commandN"), pick(t("commandN"), "commandN", {
+        row(commandN, pick(commandN, "commandN", {
           sheet: t("commandNNewSheet"), window: t("commandNNewWindow"),
-        }), t("commandNCap"), "command"),
+        }), t("commandNCap"), isMac ? "command" : "keyboard"),
       ),
       quickSection(),
       taxSection(),
-      migrate ? group(t("importMacTitle"),
+      // The macOS app only leaves its sheets on a Mac.
+      migrate && isMac ? group(t("importMacTitle"),
         row(t("importMac"), el("button", {
           class: "button",
           onclick: () => {
@@ -430,7 +438,7 @@ export function openSettings(
       }[part] ?? part;
     }
     return {
-      CommandOrControl: "Ctrl", Command: "Win", Control: "Ctrl", Alt: "Alt", Shift: "Shift",
+      CommandOrControl: "Ctrl", Command: "Win", Super: "Win", Control: "Ctrl", Alt: "Alt", Shift: "Shift",
     }[part] ?? part;
   }
   function shortcutLabel(accelerator: string): string {
@@ -583,12 +591,12 @@ export function openSettings(
       onclick: record,
     }, recordingQuick ? t("quickShortcutRecording") : shortcutLabel(settings.quickShortcut));
     return group(t("quickGroup"),
-      toggle(t("quickMenuBarIcon"), "quickMenuBarIcon", t("quickMenuBarIconCap"), "menubar"),
+      toggle(quickIcon, "quickMenuBarIcon", t("quickMenuBarIconCap"), "menubar"),
       toggle(t("quickKeepInput"), "quickKeepInput", t("quickKeepInputCap"), "history"),
       row(t("quickPlacement"), pick(t("quickPlacement"), "quickPlacement", {
         remembered: t("quickPlacementRemembered"), centered: t("quickPlacementCentered"),
       }), t("quickPlacementCap"), "placement"),
-      row(t("quickShortcut"), button, recordingQuick ? t("quickShortcutRecordHint") : t("quickShortcutCap"), "keyboard"),
+      row(t("quickShortcut"), button, recordingQuick ? recordHint : t("quickShortcutCap"), "keyboard"),
     );
   }
 

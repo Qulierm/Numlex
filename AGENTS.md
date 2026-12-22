@@ -160,6 +160,9 @@ window reaches the shell only through `app/src/backend.ts`.
 - Secondary text stays readable; do not make it paler or smaller.
 - Movement is short and goes through `motion.ts` or CSS that respects
   `prefers-reduced-motion`.
+- Write `backdrop-filter` without its `-webkit-` form. The build adds that one, and
+  drops the standard one when both are there, which leaves Windows without blur.
+- Texts must not name macOS, its keys or its menu bar on other systems (`isMac`).
 - Everything works from the keyboard and has a name for screen readers.
 - Check both themes, a narrow window (720 px) and long texts such as German.
 
