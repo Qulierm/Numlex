@@ -109,7 +109,7 @@
   --glass-highlight: var(--win-edge);
   --glass-shadow: none;
   --glass-menu-bg: rgb(32 32 34 / 0.80);
-  --glass-dialog-bg: rgb(28 28 30 / 0.90);
+  --glass-dialog-bg: rgb(28 28 30 / 0.97);
   --glass-header-bg: rgb(28 28 30 / 0.78);
   --glass-total-bg: var(--win-surface);
   color-scheme: dark;
@@ -999,8 +999,8 @@ dialog {
   border-radius: 14px;
   color: var(--text);
   background: var(--glass-dialog-bg);
+  /* No `backdrop-filter`: menus inside would be placed from the dialog's corner. */
   box-shadow: 0 20px 56px rgb(0 0 0 / 0.26);
-  backdrop-filter: blur(28px) saturate(160%);
 }
 
 dialog::backdrop {
