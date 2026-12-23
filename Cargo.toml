@@ -3,7 +3,7 @@ resolver = "2"
 members = ["crates/numlex-core", "crates/numlex-shell", "crates/numlex-wasm", "app/src-tauri"]
 
 [workspace.package]
-version = "6.0.2"
+version = "6.0.3"
 edition = "2021"
 license = "MIT"
 publish = false
