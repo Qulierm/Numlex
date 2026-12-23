@@ -4,16 +4,16 @@
 
 :root {
   --text: #1c1c1e;
-  --secondary: rgb(9 9 11 / 0.66);
-  --tertiary: rgb(9 9 11 / 0.52);
-  --editor: #f0f1f3;
-  --surface-neutral: #e4e6ea;
-  --surface-sand: #eeeae3;
-  --surface-slate: #e2e6eb;
-  --surface-sage: #e2e8e4;
-  --surface-blush: #ece4e5;
+  --secondary: rgb(9 9 11 / 0.68);
+  --tertiary: rgb(9 9 11 / 0.56);
+  --editor: #ffffff;
+  --surface-neutral: #ececee;
+  --surface-sand: #f2eee7;
+  --surface-slate: #eaedf0;
+  --surface-sage: #e9eeea;
+  --surface-blush: #f1ebeb;
   --panel: var(--surface-neutral);
-  --raised: #f4f5f7;
+  --raised: #ffffff;
   --line: rgb(9 9 11 / 0.09);
   --fill: rgb(9 9 11 / 0.05);
   --fill-strong: rgb(9 9 11 / 0.09);
@@ -44,9 +44,9 @@
   --broken: #424248;
   --broken-text: #a8a8b0;
   --bar: 0px;
-  --win-surface: linear-gradient(180deg, #f8f9fa 0%, #f3f4f6 82%, #ededf0);
-  --win-surface-hover: linear-gradient(180deg, #ffffff 0%, #f6f7f9 82%, #f0f1f4);
-  --win-edge: inset 0 1px rgb(255 255 255 / 0.8), inset 0 0 0 1px rgb(0 0 0 / 0.08);
+  --win-surface: linear-gradient(180deg, #fcfcfd 0%, #f8f8f9 82%, #f4f4f5);
+  --win-surface-hover: linear-gradient(180deg, #f7f7f8 0%, #f3f3f4 82%, #efeff0);
+  --win-edge: inset 0 0 0 1px rgb(0 0 0 / 0.12);
   --glass-bg: var(--win-surface);
   --glass-bg-strong: var(--win-surface-hover);
   --glass-wash: transparent;
@@ -54,9 +54,9 @@
   --glass-border: rgb(0 0 0 / 0.10);
   --glass-highlight: var(--win-edge);
   --glass-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
-  --glass-menu-bg: rgb(244 245 247 / 0.84);
-  --glass-dialog-bg: rgb(242 243 245 / 0.92);
-  --glass-header-bg: rgb(240 241 243 / 0.82);
+  --glass-menu-bg: rgb(250 250 251 / 0.86);
+  --glass-dialog-bg: rgb(247 247 248 / 0.97);
+  --glass-header-bg: rgb(247 247 248 / 0.82);
   --glass-total-bg: var(--win-surface);
   color-scheme: light;
   font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
@@ -1348,8 +1348,8 @@ dialog:focus {
 }
 
 .theme-swatch.light {
-  background: #f0f1f3;
-  --sw-panel: #e4e6ea;
+  background: #ffffff;
+  --sw-panel: #ececee;
   --sw-line: rgb(28 28 30 / 0.22);
   --sw-line-strong: rgb(28 28 30 / 0.55);
   --sw-accent: #0070f3;
