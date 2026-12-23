@@ -84,9 +84,13 @@ and tests define the behavior of the current branch.
 
 ## Download and install
 
-The current published [latest release](https://github.com/Qulierm/Numlex/releases/latest)
-is the native macOS Swift **5.0.1** build (macOS 26 or later on Apple silicon).
-Open the disk image and drag **Numlex.app** into Applications.
+The [latest release](https://github.com/Qulierm/Numlex/releases/latest) has packages for every system:
+
+- **macOS** (Apple silicon): open the disk image and drag **Numlex Desktop.app** into Applications.
+- **Windows** (x64): run the installer, or use the portable program without installing.
+- **Linux** (x86_64): a `.deb` package or an AppImage.
+
+From 6.1.0 on, Numlex installs new versions itself.
 
 Numlex is ad-hoc signed and not notarized, so macOS may show a first-launch
 warning. If you downloaded it from the official release, use Finder's normal
@@ -101,12 +105,6 @@ brew install --cask Qulierm/tap/numlex
 
 This is the [Numlex tap](https://github.com/Qulierm/homebrew-tap), not the
 Homebrew core cask. The same signing and first-launch guidance applies.
-
-For the Rust &amp; Tauri desktop app on `main`:
-
-- **Windows**: portable `numlex-desktop.exe` and an NSIS installer are built by the [Build Windows](https://github.com/Qulierm/Numlex/actions/workflows/build-windows.yml) workflow.
-- **macOS**: builds locally as an unsigned app bundle and DMG.
-- **Linux**: packages are built by the workflows in `.github/workflows`, but have not been tried yet.
 
 ## Build and test
 
