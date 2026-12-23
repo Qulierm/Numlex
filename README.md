@@ -131,7 +131,10 @@ cargo run -p numlex-shell --example serve /tmp/numlex-sheets
 npm --prefix app run dev
 ```
 
-Update checks read a JSON manifest (`version`, `url`) from `https://numlex.tech/desktop/latest.json` (override with `NUMLEX_UPDATE_URL`).
+Update checks read a JSON manifest from `https://numlex.tech/desktop/latest.json`
+(override with `NUMLEX_UPDATE_URL`). After a click the app downloads the package
+from the GitHub release, checks its signature, replaces itself and restarts. The
+portable Windows program cannot do that and opens the release page instead.
 
 See [AGENTS.md](AGENTS.md) for architecture and contributor conventions.
 

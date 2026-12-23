@@ -187,7 +187,6 @@ jobs:
     needs: [meta, publish]
     runs-on: macos-latest
     timeout-minutes: 25
-    continue-on-error: true
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -211,11 +210,11 @@ jobs:
         working-directory: app
         run: npm ci
 
-      - name: Build macOS DMG
+      - name: Build macOS app and DMG
         working-directory: app
-        run: npx tauri build --bundles dmg
+        run: npx tauri build --bundles app,dmg
 
-      - name: Upload macOS DMG to release
+      - name: Upload the macOS files to the release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.meta.outputs.version }}
@@ -223,4 +222,17 @@ jobs:
           DMG=$(ls target/release/bundle/dmg/*.dmg | head -n 1)
           cp "$DMG" "Numlex-${TAG}-macOS-arm64.dmg"
           cp "$DMG" "Numlex.dmg"
-          gh release upload "$TAG" "Numlex-${TAG}-macOS-arm64.dmg" "Numlex.dmg" --clobber -R "${{ github.repository }}"
+          # In-app updates replace the app with the one in this archive.
+          COPYFILE_DISABLE=1 tar -czf "Numlex-${TAG}-macOS-arm64.app.tar.gz" \
+            -C target/release/bundle/macos "Numlex Desktop.app"
+          gh release upload "$TAG" "Numlex-${TAG}-macOS-arm64.dmg" "Numlex.dmg" \
+            "Numlex-${TAG}-macOS-arm64.app.tar.gz" --clobber -R "${{ github.repository }}"
+
+  sign:
+    needs: [meta, macos]
+    uses: ./.github/workflows/sign-release.yml
+    with:
+      tag: ${{ needs.meta.outputs.version }}
+    secrets:
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}

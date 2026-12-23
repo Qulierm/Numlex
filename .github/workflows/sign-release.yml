@@ -1,0 +1,77 @@
+name: Sign release
+
+# Signs the packages of a published release and adds the update manifest. It
+# can also run alone, when a package was built elsewhere and uploaded by hand.
+# Only this job sees the signing key, and it does not build anything.
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+    secrets:
+      TAURI_SIGNING_PRIVATE_KEY:
+        required: true
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD:
+        required: false
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. 6.1.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Install the Tauri CLI
+        working-directory: app
+        run: npm ci --ignore-scripts
+
+      - name: Download the release
+        run: |
+          gh release download "$TAG" --dir release-assets
+          rm -f release-assets/*.sig release-assets/latest.json release-assets/SHA256SUMS
+
+      - name: Sign the packages
+        working-directory: app
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          for package in ../release-assets/*-setup.exe ../release-assets/*.app.tar.gz \
+                         ../release-assets/*.AppImage ../release-assets/*.deb; do
+            npx --no-install tauri signer sign --app-version "$TAG" "$package" > /dev/null
+          done
+
+      - name: Write the manifest and the checksums
+        run: |
+          python3 tools/update_manifest.py "$TAG" release-assets
+          rm release-assets/*.sig
+          cd release-assets
+          sha256sum $(ls | grep -vx latest.json) > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Upload them
+        run: gh release upload "$TAG" release-assets/latest.json release-assets/SHA256SUMS --clobber

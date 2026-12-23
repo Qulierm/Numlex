@@ -1,6 +1,6 @@
 // The requests of `numlex-shell`.
 
-import { invoke, isTauri } from "@tauri-apps/api/core";
+import { Channel, invoke, isTauri } from "@tauri-apps/api/core";
 import type { Changes } from "./shared.ts";
 
 export interface Link {
@@ -244,8 +244,21 @@ export const moveQuickDrag = (dx: number, dy: number, color: string) =>
   inApp ? invoke<void>("move_quick_drag", { dx, dy, color }) : Promise.resolve();
 export const endQuickDrag = () =>
   inApp ? invoke<void>("end_quick_drag") : Promise.resolve();
-export interface UpdateInfo { available: boolean; version: string; url: string | null; current: string }
+export interface UpdateInfo {
+  available: boolean;
+  /** This copy can replace itself. The others get the link. */
+  installable: boolean;
+  version: string;
+  url: string | null;
+  current: string;
+}
+export type UpdateStep = { event: "loaded"; percent: number } | { event: "ready" } | { event: "failed"; error: string };
 export const checkUpdates = () => invoke<UpdateInfo>("check_updates");
+export const downloadUpdate = (onStep: (step: UpdateStep) => void) =>
+  invoke<void>("download_update", { progress: new Channel<UpdateStep>(onStep) });
+export const cancelUpdate = () => invoke<void>("cancel_update");
+/** Ends the app when it works. */
+export const installUpdate = () => invoke<void>("install_update");
 export const printPage = () =>
   inApp ? invoke<void>("print_main") : Promise.resolve(window.print());
 export const prepareDragFile = (name: string, content: string) =>

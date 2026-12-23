@@ -7,6 +7,7 @@ import * as backend from "./backend.ts";
 import type { Face, Family, Preview, RowPreview, TaxPreset } from "./backend.ts";
 import { dot, el, icon, type IconName, isMac, shortcut } from "./dom.ts";
 import { type Item, openMenu } from "./menu.ts";
+import { showMessage } from "./message.ts";
 import { fadeIn, fadeOut } from "./motion.ts";
 import {
   type Amount,
@@ -28,6 +29,7 @@ import {
   within,
 } from "./settings.ts";
 import { type Key, languages, t } from "./strings.ts";
+import { checkForUpdates } from "./updates.ts";
 
 type Section = "general" | "notebook" | "editing" | "numbers" | "dates" | "styling" | "constants" | "about";
 const sections: [Section, Key, IconName][] = [
@@ -1117,44 +1119,6 @@ export function openSettings(
   }).catch((error) => console.error("No temporal options:", error));
 }
 
-let notifiedUpdate = "";
-
-/** Checks the update feed; a silent background check only speaks when an update exists. */
-export async function checkForUpdates(silent = false) {
-  if (!backend.inApp) {
-    if (!silent) showMessage(t("updatesCheckTitle"), t("updatesUnavailable"));
-    return;
-  }
-  try {
-    const info = await backend.checkUpdates();
-    if (!info.available) {
-      if (!silent) showMessage(t("updatesCheckTitle"), t("updatesUpToDate"));
-      return;
-    }
-    if (silent && notifiedUpdate === info.version) return;
-    notifiedUpdate = info.version;
-    const dialog = el("dialog", { class: "message", "aria-label": t("updatesAvailableTitle") },
-      el("h2", {}, t("updatesAvailableTitle")),
-      el("p", {}, t("updatesAvailable").replace("{n}", info.version)),
-      el("footer", {},
-        el("button", { class: "button", onclick: () => dialog.close() }, t("updatesLater")),
-        info.url && el("button", {
-          class: "button primary",
-          onclick: () => {
-            dialog.close();
-            void backend.openUrl(info.url!);
-          },
-        }, t("updatesDownload")),
-      ),
-    );
-    dialog.addEventListener("close", () => dialog.remove());
-    document.body.append(dialog);
-    dialog.showModal();
-  } catch {
-    if (!silent) showMessage(t("updatesCheckTitle"), t("updatesCheckFailed"));
-  }
-}
-
 export const statisticNames = (): Record<Settings["statistic"], string> => ({
   sum: t("sum"),
   average: t("average"),
@@ -1182,15 +1146,4 @@ function problemText(key: "constants" | "units", status: string): string {
   if (status === "active" || status === "empty") return "";
   const prefix = key === "constants" ? "constant" : "unit";
   return t(`${prefix}${status[0]!.toUpperCase()}${status.slice(1)}` as Key);
-}
-
-export function showMessage(title: string, text: string) {
-  const dialog = el("dialog", { class: "message", "aria-label": title },
-    el("h2", {}, title),
-    el("p", {}, text),
-    el("footer", {}, el("button", { class: "button primary", onclick: () => fadeOut(dialog) }, t("ok"))),
-  );
-  dialog.addEventListener("close", () => dialog.remove());
-  document.body.append(dialog);
-  dialog.showModal();
 }

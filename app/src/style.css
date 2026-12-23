@@ -1035,7 +1035,28 @@ dialog pre {
 dialog footer {
   display: flex;
   justify-content: flex-end;
+  gap: 8px;
   margin: 18px 0 2px;
+}
+
+.progress {
+  height: 4px;
+  margin-top: 14px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--fill-strong);
+}
+
+.progress i {
+  display: block;
+  width: var(--done, 0);
+  height: 100%;
+  background: var(--text);
+  transition: width 120ms linear;
+}
+
+dialog footer[hidden] {
+  display: none;
 }
 
 dialog:focus {

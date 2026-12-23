@@ -6,7 +6,8 @@ import { answerText, Editor, rowAt } from "./editor.ts";
 import { newId } from "./identity.ts";
 import { fadeIn } from "./motion.ts";
 import { openMenu, type Item } from "./menu.ts";
-import { checkForUpdates, openSettings, showMessage, statisticNames } from "./preferences.ts";
+import { showMessage } from "./message.ts";
+import { openSettings, statisticNames } from "./preferences.ts";
 import { openPrintDialog } from "./printing.ts";
 import { exportSheet, parseSheetFile, suggestedFilename } from "./sheetfile.ts";
 import {
@@ -23,6 +24,7 @@ import { shortcutKey } from "./shortcuts.ts";
 import { changesSince, merge, textChanged } from "./shared.ts";
 import { Sidebar } from "./sidebar.ts";
 import { setLanguage, t } from "./strings.ts";
+import { checkForUpdates } from "./updates.ts";
 import { showWelcome } from "./welcome.ts";
 
 const root = document.documentElement;

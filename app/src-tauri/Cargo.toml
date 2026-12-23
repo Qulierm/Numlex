@@ -20,6 +20,7 @@ tauri-plugin-single-instance = "2"
 rfd = "0.18"
 ureq = { version = "2", default-features = false, features = ["tls"] }
 tauri-plugin-drag = "2.2.0"
+tauri-plugin-updater = "2"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = "0.6"

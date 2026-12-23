@@ -70,6 +70,7 @@ window reaches the shell only through `app/src/backend.ts`.
 - `sidebar.ts`, `menu.ts`, `preferences.ts`, `printing.ts`, `quick.ts`: the parts
   their names say.
 - `shortcuts.ts`: the key of a shortcut on any layout; `printed.ts`: a line on paper.
+- `updates.ts`: the dialog that offers, downloads and installs a new version.
 - `welcome.ts`: the animation of the first launch, all of it driven by one clock.
 - `settings.ts`: every setting with its default and check.
 - `dom.ts` (`el`, `icon`), `motion.ts`, `strings.ts`, `style.css`: shared tools.
@@ -143,9 +144,10 @@ window reaches the shell only through `app/src/backend.ts`.
 ### Network, privacy and safety
 
 - The app contacts only exchange rates (`open.er-api.com`), weather and places
-  (`*.open-meteo.com`) and the update manifest (`numlex.tech`). The first three
-  are fetched by the window and listed in the CSP of `tauri.conf.json`; the last
-  by Rust. A new address needs a good reason and the user's agreement.
+  (`*.open-meteo.com`), the update manifest (`numlex.tech`) and, after a click on
+  "Update", the package from the GitHub release. The first three are fetched by the
+  window and listed in the CSP of `tauri.conf.json`; the others by Rust. A new
+  address needs a good reason and the user's agreement.
 - Send nothing but the query itself. No telemetry or analytics.
 - Without a connection everything else keeps working, with cached data.
 - `open_url` opens only `https://`. Do not add commands that let the page read,
@@ -241,7 +243,7 @@ open -n "../target/debug/bundle/macos/Numlex Desktop.app" --args --data-dir /tmp
 | --- | --- |
 | `NUMLEX_DATA_DIR` | Data directory, like `--data-dir` |
 | `NUMLEX_MACOS_STORE` | A `store.json` to import instead of the macOS app's own |
-| `NUMLEX_UPDATE_URL` | Another HTTPS update manifest |
+| `NUMLEX_UPDATE_URL` | Another HTTPS update manifest; debug builds also take `http://127.0.0.1:…` |
 | `NUMLEX_GOLDEN` | Directory with full recordings for `cargo test` |
 | `NUMLEX_SHOW` | How many golden differences to print |
 
@@ -288,4 +290,11 @@ git diff --check
   manifest and anything on the website.
 - The version is in `Cargo.toml` (`workspace.package`) and `app/package.json`;
   change both. The update check compares the one from `Cargo.toml`.
+- Updates install only packages signed for exactly their version. The public key is
+  in `tauri.conf.json`; the private one is a secret of the GitHub repository and
+  only `sign-release.yml` uses it. Without it installed copies never update again.
+- A release ends with `latest.json` among its files. It goes to the website last,
+  unchanged, as `public/desktop/latest.json`. When GitHub had no Mac, upload
+  `Numlex-<version>-macOS-arm64.dmg`, `Numlex.dmg` and
+  `Numlex-<version>-macOS-arm64.app.tar.gz` by hand and run "Sign release".
 - Never read, print or commit private keys or certificates.
