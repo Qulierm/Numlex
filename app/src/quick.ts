@@ -29,8 +29,7 @@ const { library } = await backend.open();
 let settings = readSettings(library.settings);
 const root = document.documentElement;
 const dark = matchMedia("(prefers-color-scheme: dark)");
-const applyTheme = () =>
-  applyLook(root, settings, settings.appearance === "auto" ? dark.matches : settings.appearance === "dark");
+const applyTheme = () => applyLook(root, settings, dark.matches);
 dark.addEventListener("change", applyTheme);
 setLanguage(settings.language);
 applyTheme();

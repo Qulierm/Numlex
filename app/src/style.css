@@ -65,7 +65,8 @@
   background: var(--editor);
 }
 
-[data-theme="dark"] {
+[data-theme="dark"],
+[data-theme="black"] {
   --text: #ffffff;
   --secondary: rgb(255 255 255 / 0.7);
   --tertiary: rgb(255 255 255 / 0.54);
@@ -113,6 +114,25 @@
   --glass-header-bg: rgb(28 28 30 / 0.78);
   --glass-total-bg: var(--win-surface);
   color-scheme: dark;
+}
+
+/* Dark with the background really black, which Swift does not have. Shadows do not
+   show on it, so lines and borders are a little stronger. */
+[data-theme="black"] {
+  --editor: #000000;
+  --surface-neutral: #0c0c0d;
+  --surface-sand: #13110d;
+  --surface-slate: #0c0f13;
+  --surface-sage: #0c120e;
+  --surface-blush: #130d0e;
+  --raised: #121213;
+  --line: rgb(255 255 255 / 0.14);
+  --win-surface: linear-gradient(180deg, #161617 0%, #1a1a1b 82%, #1c1c1d);
+  --win-surface-hover: linear-gradient(180deg, #1e1e1f 0%, #222223 82%, #252526);
+  --glass-border: rgb(255 255 255 / 0.17);
+  --glass-menu-bg: rgb(16 16 17 / 0.86);
+  --glass-dialog-bg: rgb(8 8 9 / 0.97);
+  --glass-header-bg: rgb(8 8 9 / 0.82);
 }
 
 [data-surface="sand"] { --panel: var(--surface-sand); }
@@ -791,7 +811,8 @@ button {
   outline: 0;
 }
 
-[data-theme="dark"] .menu {
+[data-theme="dark"] .menu,
+[data-theme="black"] .menu {
   border-color: var(--glass-border);
   box-shadow: 0 16px 40px rgb(0 0 0 / 0.45), 0 1px 4px rgb(0 0 0 / 0.25);
 }
@@ -1314,6 +1335,18 @@ dialog:focus {
   transition: border-color 120ms ease;
 }
 
+/* Room for long names of the setting beside the four cards. */
+@media (max-width: 800px) {
+  .theme-picker {
+    gap: 8px;
+  }
+
+  .theme-card {
+    width: 66px;
+    height: 44px;
+  }
+}
+
 .theme-option:hover .theme-card {
   border-color: var(--tertiary);
 }
@@ -1373,6 +1406,14 @@ dialog:focus {
 .theme-swatch.dark {
   background: #1e1e1e;
   --sw-panel: #262628;
+  --sw-line: rgb(255 255 255 / 0.22);
+  --sw-line-strong: rgb(255 255 255 / 0.72);
+  --sw-accent: #99ceff;
+}
+
+.theme-swatch.black {
+  background: #000000;
+  --sw-panel: #0c0c0d;
   --sw-line: rgb(255 255 255 / 0.22);
   --sw-line-strong: rgb(255 255 255 / 0.72);
   --sw-accent: #99ceff;

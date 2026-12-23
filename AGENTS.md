@@ -161,7 +161,8 @@ window reaches the shell only through `app/src/backend.ts`.
 - Keep the layout of the macOS app: sheet list, editor, answer column. Ask before
   changing the layout, the way of working or the colors.
 - Colors are those of `Design.swift` in 5.0.1 and live as variables at the top of
-  `style.css`, for light and dark. Use the variables, not new color values.
+  `style.css`, for light and dark. The black theme is our own and changes only some of
+  the dark ones. Use the variables, not new color values.
 - Controls are strict and flat, after headlessui.com: translucent fills, thin
   lines, system font. No raised or 3D buttons, gradients on controls, glows or
   decorative icons. Raised buttons were rejected as cartoonish.
@@ -172,7 +173,7 @@ window reaches the shell only through `app/src/backend.ts`.
   drops the standard one when both are there, which leaves Windows without blur.
 - Texts must not name macOS, its keys or its menu bar on other systems (`isMac`).
 - Everything works from the keyboard and has a name for screen readers.
-- Check both themes, a narrow window (720 px) and long texts such as German.
+- Check all three themes, a narrow window (720 px) and long texts such as German.
 
 ## Code style
 

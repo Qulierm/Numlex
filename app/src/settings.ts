@@ -29,7 +29,7 @@ export type Role = (typeof roles)[number];
 export const presets = ["standardText", "cyan", "green", "pinkPurple", "blue", "moneyPurple"] as const;
 
 const choices = {
-  appearance: ["auto", "light", "dark"],
+  appearance: ["auto", "light", "dark", "black"],
   appIcon: ["dark", "light"],
   launch: ["last", "new"],
   newSheetStart: ["line", "heading"],
@@ -310,8 +310,12 @@ const designs: Record<Settings["fontDesign"], string> = {
   mono: 'ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace',
 };
 
+/** The theme to draw with. Only "auto" follows the system. */
+export const themeOf = (appearance: Settings["appearance"], prefersDark: boolean) =>
+  appearance === "auto" ? (prefersDark ? "dark" : "light") : appearance;
+
 /** Everything that only changes how the window looks. */
-export function applyLook(root: HTMLElement, settings: Settings, isDark: boolean) {
+export function applyLook(root: HTMLElement, settings: Settings, prefersDark: boolean) {
   const { fontDesign, fontFamily, fontWeight, fontItalic, fontSize } = settings;
   const family = fontFamily ? `${JSON.stringify(fontFamily)}, ${designs[fontDesign]}` : designs[fontDesign];
   const style: Record<string, string> = {
@@ -326,7 +330,7 @@ export function applyLook(root: HTMLElement, settings: Settings, isDark: boolean
   style["--money"] = settings.colors.units ? style["--units"]! : colorOf("moneyPurple");
   style["--tag"] = style["--units"]!;
   for (const [name, value] of Object.entries(style)) root.style.setProperty(name, value);
-  root.dataset.theme = isDark ? "dark" : "light";
+  root.dataset.theme = themeOf(settings.appearance, prefersDark);
   root.dataset.surface = settings.surface;
   root.classList.toggle("no-sidebar", !settings.sidebar);
   root.classList.toggle("no-sidebar-button", settings.hideSidebarButton);

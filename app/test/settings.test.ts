@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { defaultSettings, readSettings } from "../src/settings.ts";
+import { defaultSettings, readSettings, themeOf } from "../src/settings.ts";
 import tables from "../src/strings.json" with { type: "json" };
 
 test("missing and unusable settings get their defaults", () => {
@@ -24,6 +24,13 @@ test("missing and unusable settings get their defaults", () => {
     colors: { numbers: "#ff0000" },
     constants: [{ name: "rent", value: "900" }],
   });
+});
+
+test("only the automatic theme follows the system", () => {
+  assert.deepEqual([themeOf("auto", false), themeOf("auto", true)], ["light", "dark"]);
+  assert.deepEqual([themeOf("light", true), themeOf("dark", false)], ["light", "dark"]);
+  assert.equal(themeOf("black", false), "black");
+  assert.equal(readSettings({ appearance: "black" }).appearance, "black");
 });
 
 test("settings come back as they were saved", () => {

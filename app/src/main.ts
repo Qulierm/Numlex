@@ -867,14 +867,14 @@ const sidebar = new Sidebar(document.querySelector("#sidebar")!, {
 const prefersDark = matchMedia("(prefers-color-scheme: dark)");
 
 function draw() {
-  const { appearance, statistic } = settings;
+  const { statistic } = settings;
   const shown = {
     ...settings,
     sidebar: settings.sidebar && !minimalMode,
     showTotal: settings.showTotal && !minimalMode,
   };
   root.classList.toggle("minimal-mode", minimalMode);
-  applyLook(root, shown, appearance === "auto" ? prefersDark.matches : appearance === "dark");
+  applyLook(root, shown, prefersDark.matches);
   answersEdge.setAttribute("aria-label", t("resizeAnswers"));
   sidebarEdge.setAttribute("aria-label", t("resizeSidebar"));
   showSidebar.title = t("showSheets");

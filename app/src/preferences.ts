@@ -483,8 +483,9 @@ export function openSettings(
       ["auto", t("appearanceAuto")],
       ["light", t("appearanceLight")],
       ["dark", t("appearanceDark")],
+      ["black", t("appearanceBlack")],
     ];
-    const swatch = (mode: "light" | "dark", extra = "") =>
+    const swatch = (mode: "light" | "dark" | "black", extra = "") =>
       el("span", { class: `theme-swatch ${mode}${extra}`, "aria-hidden": "true" },
         el("span", { class: "swatch-lines" },
           el("i", { class: "w1" }),
