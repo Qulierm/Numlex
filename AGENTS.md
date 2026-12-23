@@ -70,6 +70,7 @@ window reaches the shell only through `app/src/backend.ts`.
 - `sidebar.ts`, `menu.ts`, `preferences.ts`, `printing.ts`, `quick.ts`: the parts
   their names say.
 - `shortcuts.ts`: the key of a shortcut on any layout; `printed.ts`: a line on paper.
+- `welcome.ts`: the animation of the first launch, all of it driven by one clock.
 - `settings.ts`: every setting with its default and check.
 - `dom.ts` (`el`, `icon`), `motion.ts`, `strings.ts`, `style.css`: shared tools.
 

@@ -9,7 +9,6 @@ import { openMenu, type Item } from "./menu.ts";
 import { checkForUpdates, openSettings, showMessage, statisticNames } from "./preferences.ts";
 import { openPrintDialog } from "./printing.ts";
 import { exportSheet, parseSheetFile, suggestedFilename } from "./sheetfile.ts";
-import welcomeIcon from "./welcome.png";
 import {
   applyLook,
   defaultSettings,
@@ -24,6 +23,7 @@ import { shortcutKey } from "./shortcuts.ts";
 import { changesSince, merge, textChanged } from "./shared.ts";
 import { Sidebar } from "./sidebar.ts";
 import { setLanguage, t } from "./strings.ts";
+import { showWelcome } from "./welcome.ts";
 
 const root = document.documentElement;
 root.classList.toggle("in-app", backend.inApp);
@@ -1013,30 +1013,7 @@ if (library.sheets.length === 0) {
   if (settings.launch === "new" && last.content.trim() !== "") newSheet(null);
   else select(last.id);
 }
-function showWelcome() {
-  const overlay = el("div", { class: "welcome", role: "dialog", "aria-modal": "true", "aria-label": "Numlex" },
-    el("img", { class: "welcome-icon", src: welcomeIcon, alt: "" }),
-    el("p", { class: "welcome-slogan" },
-      el("strong", {}, "Think "), "freely.",
-      el("br"),
-      "We’ll do the ", el("strong", {}, "math.")),
-    el("button", {
-      class: "button primary welcome-start",
-      onclick: () => {
-        void backend.welcomeDone();
-        overlay.classList.add("closing");
-        setTimeout(() => {
-          overlay.remove();
-          editor.view.focus();
-        }, 220);
-      },
-    }, el("span", {}, t("welcomeGetStarted")), icon("arrowRight")),
-  );
-  document.body.append(overlay);
-  overlay.querySelector<HTMLButtonElement>(".welcome-start")?.focus();
-}
-
-if (welcome) showWelcome();
+if (welcome) showWelcome(() => void backend.welcomeDone(), () => editor.view.focus());
 
 if (issue?.kind === "recovered") {
   showMessage(t("recoveredTitle"), t("recoveredMessage").replace("{file}", issue.backup));

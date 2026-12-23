@@ -1,10 +1,10 @@
 // Short animations. CSS turns its own off in the same way.
 
-const isReduced = matchMedia("(prefers-reduced-motion: reduce)");
+export const isReduced = matchMedia("(prefers-reduced-motion: reduce)");
 
-export function animate(element: Element, frames: Keyframe[], duration: number): Animation | undefined {
+export function animate(element: Element, frames: Keyframe[], duration: number, easing = "cubic-bezier(0.2, 0.8, 0.2, 1)"): Animation | undefined {
   if (isReduced.matches) return undefined;
-  return element.animate(frames, { duration, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
+  return element.animate(frames, { duration, easing });
 }
 
 export const fadeIn = (element: Element, duration = 120) =>
