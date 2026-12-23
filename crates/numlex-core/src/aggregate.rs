@@ -62,8 +62,9 @@ fn positive_line_count(text: &str) -> Option<usize> {
     if text.is_empty() || !text.bytes().all(|b| b.is_ascii_digit()) {
         return None;
     }
-    let value: usize = text.parse().ok()?;
-    (value >= 1).then_some(value)
+    let value: u64 = text.parse().ok()?;
+    // Where `usize` has 32 bits, more lines than it can count are all of them.
+    (value >= 1).then_some(usize::try_from(value).unwrap_or(usize::MAX))
 }
 
 /// `subtotal` / `subtotal ± P%` / `<name> = subtotal[ ± P%]` and the grand
