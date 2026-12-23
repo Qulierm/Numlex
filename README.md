@@ -25,8 +25,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Qulierm/Numlex/blob/swift-5/Assets/NumlexScreenshot.png">
-    <img src="https://raw.githubusercontent.com/Qulierm/Numlex/swift-5/Assets/NumlexScreenshot.png" alt="Numlex notebook with variables, conversions, totals, dates and linked answers" width="900"/>
+  <a href="Assets/NumlexScreenshot.webp">
+    <img src="Assets/NumlexScreenshot.webp" alt="Numlex Desktop: a sheet with variables, conversions, percentages, currencies and dates, its answers and their sum, and the list of sheets and folders" width="900"/>
   </a>
 </p>
 
