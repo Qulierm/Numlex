@@ -2,7 +2,7 @@
 
 For coding agents and for anyone who changes this code. [README.md](README.md)
 describes the product, the golden recordings and the intended differences from
-Swift. [NOT_IMPLEMENTED.md](NOT_IMPLEMENTED.md) lists what is missing.
+Swift.
 
 Numlex Desktop is the Rust version of the Numlex notepad calculator for
 Windows, Linux and macOS. The native macOS app (`../numlex`, Swift) stays a
@@ -174,8 +174,7 @@ window reaches the shell only through `app/src/backend.ts`.
 - Short names in plain English, small functions, few comments. A comment says why
   something is so, or what a type is for, not what the next line does. Doc
   comments are full sentences.
-- Code, comments, README and commits are in English. `NOT_IMPLEMENTED.md` is in
-  Russian.
+- Code, comments, README and commits are in English.
 - Match the file you are in. **Do not run `cargo fmt` over the project**: the code
   is not formatted with it, and the diff would bury your change.
 - Fix new Clippy warnings in code you touch. Older ones are still there; leave
@@ -212,8 +211,7 @@ lane that owns the line. Check that lanes after it still get their lines, and
 that links (`reference.rs`), coloring (`highlight.rs`) and typing (`typing.rs`)
 agree.
 
-**A finished feature.** Remove it from `NOT_IMPLEMENTED.md` and update the table in
-README. Add gaps you find.
+**A finished feature.** Update the table in README.
 
 ## Run
 

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="app/src-tauri/icons/app-icon-dark-mac.png" alt="Numlex app icon" width="96" height="96"/>
+  <img src="app/src-tauri/icons/app-icon-dark-mac.png" alt="Numlex app icon" width="128" height="128"/>
 </p>
 
 <h1 align="center">Numlex</h1>
@@ -133,7 +133,7 @@ npm --prefix app run dev
 
 Update checks read a JSON manifest (`version`, `url`) from `https://numlex.tech/desktop/latest.json` (override with `NUMLEX_UPDATE_URL`).
 
-See [AGENTS.md](AGENTS.md) for architecture and contributor conventions, and [NOT_IMPLEMENTED.md](NOT_IMPLEMENTED.md) (in Russian) for remaining gaps.
+See [AGENTS.md](AGENTS.md) for architecture and contributor conventions.
 
 <details>
 <summary>Architecture, golden recordings &amp; intentional differences from Swift 5.0.1</summary>
