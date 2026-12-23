@@ -787,7 +787,9 @@ fn main() {
             .resizable(false)
             .decorations(false)
             .transparent(true)
-            .shadow(true)
+            // On Windows the shadow comes with a native frame, which shows as a
+            // white backing around the rounded panel.
+            .shadow(cfg!(target_os = "macos"))
             .always_on_top(true)
             .skip_taskbar(true)
             .visible(false)

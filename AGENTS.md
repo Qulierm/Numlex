@@ -119,7 +119,8 @@ window reaches the shell only through `app/src/backend.ts`.
 
 - Every sheet window is built from the entry in `tauri.conf.json`, so they all
   look alike. `quick` is a hidden window that exists all the time and is not a
-  sheet window; use `sheet_windows` to leave it out.
+  sheet window; use `sheet_windows` to leave it out. It is transparent, so it has
+  no native shadow on Windows: that one brings a white frame.
 - The app must stay usable with no window open: menu, tray and Dock open one.
 - A new window label or plugin command also needs `capabilities/default.json`.
 - Only one process may use the normal data directory; a second start shows the
