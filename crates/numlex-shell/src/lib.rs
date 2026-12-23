@@ -581,6 +581,20 @@ mod tests {
     }
 
     #[test]
+    fn every_line_that_starts_with_a_hash_looks_like_a_heading() {
+        let mut worker = worker();
+        let view = edit(&mut worker, "#Conversions\n#Shopping list\n# Trip\n5 #food\n #food\n#", json!([]));
+        let spans = |i: usize| view["rows"][i]["spans"].clone();
+        assert_eq!(spans(0), json!([["heading-marker", 0, 1], ["heading", 1, 12]]));
+        assert_eq!(spans(1), json!([["heading-marker", 0, 1], ["heading", 1, 14]]));
+        assert_eq!(spans(2), json!([["heading-marker", 0, 2], ["heading", 2, 6]]));
+        assert_eq!(spans(3)[1], json!(["tag-marker", 2, 3]));
+        assert_eq!(spans(4), json!([["tag-marker", 1, 2], ["tag", 2, 6]]));
+        // It only looks like one: tags and sums work as before.
+        assert_eq!(edit(&mut worker, "5 #food\n#food\n3 #food\ncount of #food", json!([]))["rows"][3]["text"], "2");
+    }
+
+    #[test]
     fn windows_do_not_undo_each_other() {
         let dir = temp_dir("windows");
         let mut worker = worker_in(&dir);

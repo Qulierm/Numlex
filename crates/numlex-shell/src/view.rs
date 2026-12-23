@@ -240,7 +240,11 @@ pub fn view(
         &mut names.clone(),
         &context,
     );
-    let spans = highlight::spans(&sheet.content, &mut names.clone(), &context);
+    let spans: Vec<Vec<highlight::Span>> = highlight::spans(&sheet.content, &mut names.clone(), &context)
+        .into_iter()
+        .zip(sheet.content.split('\n'))
+        .map(|(spans, line)| if line.starts_with('#') { highlight::heading(line) } else { spans })
+        .collect();
     let variable_links = variable_links(&sheet.content, &spans);
 
     let rows: Vec<Row> = resolved

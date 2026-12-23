@@ -97,14 +97,17 @@ fn line_spans(source: &str, names: &mut Names, context: &Context) -> Vec<Span> {
     without_overlaps(found, length)
 }
 
-fn heading(source: &str) -> Vec<Span> {
+/// The colors of a line that starts with `#`. Swift's editor draws all of them
+/// as headings, also `#food` alone, which the engine reads as a tag.
+pub fn heading(source: &str) -> Vec<Span> {
     let body = trim(&source[1..]);
     let start = source.len() - source[1..].trim_start_matches(is_space).len();
     let start = byte_to_utf16(source, start);
-    vec![
+    let found = vec![
         Span { role: Role::HeadingMarker, range: 0..start },
         Span { role: Role::Heading, range: start..start + utf16_len(body) },
-    ]
+    ];
+    without_overlaps(found, utf16_len(source))
 }
 
 fn tags(analysis: &SheetLineAnalysis) -> Vec<Span> {
