@@ -205,8 +205,10 @@ impl Worker {
         let welcome = store::welcome_pending(&directory);
         let weather = WeatherRefresher::new(WeatherStore::new(&directory));
         let geo = GeoRefresher::new(GeoStore::new(&directory));
+        let mut store = Store::open(&directory);
+        view::name_sheets(&mut store.library.sheets);
         Worker {
-            store: Store::open(&directory),
+            store,
             rates: cached.as_ref().map(Snapshot::table).unwrap_or_default(),
             rates_fetched_at: cached.map_or(0, |cached| cached.fetched_at),
             samples: Rc::default(),
@@ -409,7 +411,8 @@ impl Worker {
                 Ok(json!(null))
             }
             Request::ImportMacOs => {
-                let imported = store::macos_store().unwrap_or_default();
+                let mut imported = store::macos_store().unwrap_or_default();
+                view::name_sheets(&mut imported.sheets);
                 serde_json::to_value(imported).map_err(|error| error.to_string())
             }
             Request::Quick { input, environment } => {
@@ -574,10 +577,45 @@ mod tests {
         let text = |i: usize| view["rows"][i]["text"].clone();
         assert_eq!([text(0), text(1), text(2)], [json!(null), json!("1,200"), json!("$3,740.00")]);
         assert_eq!(view["rows"][4]["isTotal"], true);
-        assert_eq!(view["title"], "flight = 1200");
+        assert_eq!(view["title"], "Trip");
         let sheet = &worker.store.library.sheets[0];
-        assert_eq!((sheet.title.as_str(), sheet.modified_at), ("flight = 1200", 5.0));
+        assert_eq!((sheet.title.as_str(), sheet.modified_at), ("Trip", 5.0));
         assert!(worker.changed.is_some());
+    }
+
+    #[test]
+    fn a_sheet_is_named_after_its_first_line() {
+        let mut worker = worker();
+        let mut name = |content: &str| edit(&mut worker, content, json!([]))["title"].clone();
+        assert_eq!(name("#Shopping list\nmilk\n$4 + $3"), "Shopping list");
+        assert_eq!(name("\n---\n# \n// Notes for  May\n1 + 1"), "Notes for May");
+        assert_eq!(name("just some text\n1 + 1"), "just some text");
+        assert_eq!(name("1 + 1"), "1 + 1");
+        assert_eq!(name("Все расходы за прошлый месяц и год"), "Все расходы за прошлый меся…");
+        assert_eq!(name("#\n\n---"), json!(null));
+        assert_eq!(worker.store.library.sheets[0].title, "Все расходы за прошлый меся…");
+    }
+
+    #[test]
+    fn a_link_in_the_name_of_a_sheet_is_written_out() {
+        let mut worker = worker();
+        let view = edit(&mut worker, "\u{fffc} days", json!([{ "source": "l9", "labelLine": 1, "location": 0 }]));
+        assert_eq!(view["title"], "… days");
+    }
+
+    #[test]
+    fn stored_sheets_are_named_when_they_are_read() {
+        let sheet = |title: &str, content: &str, custom: bool| -> store::Sheet {
+            serde_json::from_value(json!({ "id": title, "title": title, "content": content, "isTitleCustom": custom })).unwrap()
+        };
+        let mut sheets = [
+            sheet("Sheet 5", "#Conversions\n5 km in m", false),
+            sheet("Mine", "# Other", true),
+            sheet("Sheet 6", "", false),
+            sheet("Sheet 7", "\u{fffc} + 1", false),
+        ];
+        view::name_sheets(&mut sheets);
+        assert_eq!(sheets.each_ref().map(|s| s.title.as_str()), ["Conversions", "Mine", "Sheet 6", "Sheet 7"]);
     }
 
     #[test]

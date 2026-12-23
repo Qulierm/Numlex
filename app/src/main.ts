@@ -446,11 +446,21 @@ async function refreshLookups(view: View) {
   void answer();
 }
 
+/** The name of a sheet without text, which must not keep that of a deleted line. */
+function plainTitle(sheet: Sheet): string {
+  const base = t("sheet");
+  const isPlain = sheet.title.startsWith(`${base} `) && /^\d+$/.test(sheet.title.slice(base.length + 1));
+  return isPlain ? sheet.title : `${base} ${library.sheets.indexOf(sheet) + 1}`;
+}
+
 async function request() {
   const { sheet, typed, view } = await inOrder(ask);
-  if (!sheet.isTitleCustom && view.title && view.title !== sheet.title) {
-    sheet.title = view.title;
+  const title = view.title ?? plainTitle(sheet);
+  if (!sheet.isTitleCustom && title !== sheet.title) {
+    sheet.title = title;
     sidebar.show(library, folder, settings.sort);
+    // The store names a sheet after its text, but not one without any.
+    if (!view.title) save();
   }
   if (isStale) return;
   currentView = view;

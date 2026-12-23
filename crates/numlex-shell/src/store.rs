@@ -270,6 +270,17 @@ fn apple_time(value: Option<&Value>) -> f64 {
         .unwrap_or(0.0)
 }
 
+/// Titles the macOS app gives itself. Its old files do not say who named a
+/// sheet, so any other title counts as the user's.
+fn is_generic_title(title: &str) -> bool {
+    let title = title.trim();
+    let base = match title.rsplit_once(' ') {
+        Some((base, number)) if number.chars().all(char::is_numeric) => base,
+        _ => title,
+    };
+    ["Sheet", "Лист", "Blatt", "Feuille", "Foglio", "工作表"].contains(&base)
+}
+
 /// Reads the macOS app's store JSON (seconds since 2001, `lineIDs`,
 /// `references`) and converts the parts that survive into this app's model.
 pub fn parse_macos_store(data: &[u8]) -> Option<MacImport> {
@@ -359,7 +370,7 @@ pub fn parse_macos_store(data: &[u8]) -> Option<MacImport> {
         sheets.push(Sheet {
             id: id.to_owned(),
             title: title.to_owned(),
-            is_title_custom: sheet.get("isTitleCustom").and_then(Value::as_bool).unwrap_or(false),
+            is_title_custom: sheet.get("isTitleCustom").and_then(Value::as_bool).unwrap_or_else(|| !is_generic_title(title)),
             content: content.to_owned(),
             line_ids,
             links,
@@ -458,6 +469,15 @@ mod tests {
         assert_eq!(sheet.highlights[0].color, "green");
         assert_eq!(sheet.created_at, 978_307_200_000.0);
         assert_eq!(sheet.modified_at, 978_307_260_000.0);
+    }
+
+    #[test]
+    fn an_old_macos_file_keeps_the_names_of_its_sheets() {
+        let sheet = |title: &str| format!(r#"{{"id":"{title}","title":"{title}","content":"1 + 1"}}"#);
+        let swift = format!(r#"{{"sheets":[{},{},{}]}}"#, sheet("Rent"), sheet("Sheet 2"), sheet("Лист"));
+        let imported = parse_macos_store(swift.as_bytes()).unwrap();
+        let custom: Vec<bool> = imported.sheets.iter().map(|sheet| sheet.is_title_custom).collect();
+        assert_eq!(custom, [true, false, false]);
     }
 
     #[test]

@@ -12,7 +12,7 @@ use numlex_core::reference::{self, AnswerReference, TokenState};
 use numlex_core::sheet::{LineResult, SheetLine, SheetLineMetadata};
 use numlex_core::statistics;
 use numlex_core::typing::{self, Edit};
-use numlex_core::weather::{WeatherContext, WeatherQuery};
+use numlex_core::weather::WeatherContext;
 use numlex_core::REFERENCE;
 use serde::Serialize;
 use std::collections::HashMap;
@@ -367,18 +367,6 @@ pub fn view(
         })
         .collect();
 
-    let calculation = resolved.lines.iter().enumerate().position(|(index, line)| {
-        // Swift's auto-title recognizes a valid weather query before any
-        // network completes, so a quiet loading weather row still names
-        // the sheet.
-        let source = sheet.content.split('\n').nth(index).unwrap_or_default();
-        matches!(
-            line.result,
-            LineResult::Answer(
-                Answer::Number { .. } | Answer::Variable { .. } | Answer::Money { .. } | Answer::Date { .. }
-            )
-        ) || WeatherQuery::parse(source).is_some()
-    });
     let total = statistic(sheet, &resolved.lines, environment);
     let total = |places: usize| match total {
         Some(Value::Count(count)) => Some(count.to_string()),
@@ -404,7 +392,7 @@ pub fn view(
         .into_iter()
         .map(|Edit { from, to, insert }| Change { from, to, insert })
         .collect(),
-        title: calculation.map(|index| title(&sheet.content, index, &links)),
+        title: title(&sheet.content, &links),
         links,
         variable_links,
         weather_queries,
@@ -604,13 +592,23 @@ fn is_linkable(result: &LineResult) -> bool {
     is_amount(result) || matches!(result, LineResult::Answer(Answer::Boolean(_)))
 }
 
-/// The line on one row of the sidebar, with its links written out.
-fn title(content: &str, index: usize, links: &[Shown]) -> String {
+/// The first line with text, without the marks of a heading or a comment.
+fn title_line(content: &str) -> Option<(usize, &str)> {
+    content.split('\n').enumerate().find_map(|(index, line)| {
+        let line = line.trim();
+        let text = line.strip_prefix("//").unwrap_or_else(|| line.trim_start_matches('#')).trim();
+        (!text.is_empty() && line != "---").then_some((index, text))
+    })
+}
+
+/// The name of a sheet in the sidebar: its first line, with links written out.
+fn title(content: &str, links: &[Shown]) -> Option<String> {
     const LONGEST: usize = 28;
+    let (index, line) = title_line(content)?;
     let before = content.split('\n').take(index).flat_map(str::chars).filter(|c| *c == REFERENCE).count();
     let mut links = links.iter().skip(before);
     let mut text = String::new();
-    for c in content.split('\n').nth(index).unwrap_or_default().chars() {
+    for c in line.chars() {
         match c {
             REFERENCE => text += links.next().and_then(|link| link.text.as_deref()).unwrap_or("…"),
             c => text.push(c),
@@ -618,9 +616,19 @@ fn title(content: &str, index: usize, links: &[Shown]) -> String {
     }
     let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
     if text.chars().count() <= LONGEST {
-        return text;
+        return Some(text);
     }
-    text.chars().take(LONGEST - 1).chain(['…']).collect()
+    Some(text.chars().take(LONGEST - 1).chain(['…']).collect())
+}
+
+/// Names the sheets that nobody named, without opening them one by one. A
+/// first line with a link has to wait until its answer is known.
+pub fn name_sheets(sheets: &mut [Sheet]) {
+    for sheet in sheets.iter_mut().filter(|sheet| !sheet.is_title_custom) {
+        if title_line(&sheet.content).is_some_and(|(_, line)| !line.contains(REFERENCE)) {
+            sheet.title = title(&sheet.content, &[]).unwrap_or_default();
+        }
+    }
 }
 
 fn role(role: Role) -> &'static str {

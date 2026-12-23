@@ -213,6 +213,7 @@ swift run TemporalGolden tools/golden/temporal_corpus.tsv > golden/temporal.tsv
 - With regional separators, Swift does not color numbers.
 - Swift copies negative money as `$-5.00`. Here it is `-$5.00`.
 - Light theme uses a calm cool-neutral off-white (`#f0f1f3` / `#e4e6ea`) instead of pure `#ffffff`.
+- A sheet without a name of its own is named after its first line with text. Swift takes the first line it can calculate, so sheets that start with a heading or a note stay `Sheet 5`.
 - Extra desktop-only features: custom folder icons, saved color presets, and an in-app sidebar menu button on Windows/Linux instead of a legacy Win32 menu bar.
 
 One platform limitation: `chrono-tz` stops its DST tables after 2099, while Foundation keeps applying the last rule. Timezone results through 2099 match; far-future summer timestamps can differ by an hour.
