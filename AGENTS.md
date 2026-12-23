@@ -27,6 +27,8 @@ behavior and colors.
 | --- | --- | --- |
 | `crates/numlex-core` | The engine: text in, typed answers out | files of the user (except the two lookup caches), settings, windows |
 | `crates/numlex-shell` | Saved sheets, rates, lookups, the JSON requests of the window | Tauri |
+| `crates/numlex-wasm` | The engine as WebAssembly, for the plugin | the network, files |
+| `obsidian` | The Obsidian plugin: `blocks.ts` finds blocks, `engine.ts` runs the engine, `rates.ts` keeps exchange rates fresh, `editing.ts` and `draw.ts` show answers | how answers are calculated |
 | `app/src` | The window: TypeScript, CodeMirror 6, no framework | how answers are calculated |
 | `app/src-tauri` | Windows, menu, tray, shortcuts, file dialogs, updates | sheets and answers |
 | `resources` | Offline catalogs, unchanged from Swift 5.0.1 | |

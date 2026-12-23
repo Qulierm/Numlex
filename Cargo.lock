@@ -2324,6 +2324,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "numlex-wasm"
+version = "6.0.1"
+dependencies = [
+ "numlex-core",
+ "numlex-shell",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "objc2"
 version = "0.6.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"

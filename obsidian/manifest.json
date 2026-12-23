@@ -1,0 +1,9 @@
+{
+  "id": "numlex",
+  "name": "Numlex",
+  "version": "0.1.0",
+  "minAppVersion": "1.8.7",
+  "description": "A notepad calculator in your notes: units, currencies, dates, percentages, taxes and variables, with the answers beside the lines.",
+  "author": "Numlex",
+  "isDesktopOnly": false
+}

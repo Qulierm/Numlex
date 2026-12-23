@@ -1,0 +1,85 @@
+/* The colors follow the theme of the vault. */
+.numlex-sheet,
+.cm-line.numlex-line {
+  --numlex-answers: min(40%, 16em);
+}
+
+.numlex-sheet {
+  padding: var(--size-4-3) var(--size-4-4);
+  border-radius: var(--code-radius);
+  background: var(--code-background);
+  font-family: var(--font-text);
+  font-size: var(--font-text-size);
+  line-height: var(--line-height-normal);
+}
+
+.numlex-row {
+  position: relative;
+  display: flex;
+  gap: var(--size-4-4);
+  min-height: calc(var(--line-height-normal) * 1em);
+}
+
+.numlex-source {
+  flex: 1;
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.numlex-answer {
+  color: var(--text-normal);
+  font-family: var(--font-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.numlex-answer[role="button"] {
+  cursor: pointer;
+}
+
+.numlex-answer[role="button"]:hover {
+  color: var(--text-accent);
+}
+
+.numlex-row .numlex-answer {
+  flex: none;
+  max-width: var(--numlex-answers);
+}
+
+.cm-line.numlex-line {
+  position: relative;
+  padding-inline-end: calc(var(--numlex-answers) + var(--size-4-4)) !important;
+}
+
+.numlex-line .numlex-answer {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: var(--size-4-4);
+  max-width: var(--numlex-answers);
+}
+
+.numlex-answer.numlex-note {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+
+.numlex-total .numlex-answer {
+  font-weight: var(--font-semibold);
+}
+
+.numlex-row.numlex-total {
+  border-top: 1px solid var(--background-modifier-border);
+}
+
+.numlex-number { color: var(--color-blue); }
+.numlex-variable { color: var(--color-green); }
+.numlex-unit,
+.numlex-money,
+.numlex-tag { color: var(--color-purple); }
+.numlex-heading { color: var(--text-normal); font-weight: var(--font-bold); }
+.numlex-heading-marker,
+.numlex-tag-marker,
+.numlex-divider .numlex-source { color: var(--text-faint); }

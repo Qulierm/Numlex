@@ -1,0 +1,18 @@
+{
+  "name": "numlex-obsidian",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "engine": "sh engine.sh",
+    "build": "tsc --noEmit && node build.mjs",
+    "test": "node --test test/*.test.ts",
+    "compare": "node compare.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "esbuild": "0.28.2",
+    "obsidian": "1.16.0",
+    "typescript": "7.1.2"
+  }
+}

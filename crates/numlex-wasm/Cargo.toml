@@ -1,0 +1,16 @@
+[package]
+name = "numlex-wasm"
+description = "The Numlex engine as WebAssembly, for the Obsidian plugin"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+numlex-core = { path = "../numlex-core" }
+numlex-shell = { path = "../numlex-shell" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

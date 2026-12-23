@@ -144,10 +144,33 @@ Dependencies flow one way: `numlex-core` ← `numlex-shell` ← `app/src-tauri`.
 
 - `crates/numlex-core` — pure calculation engine (text in, typed answers out).
 - `crates/numlex-shell` — saved sheets, exchange rates, lookup caches and JSON request worker.
+- `crates/numlex-wasm` — the engine as WebAssembly, for the Obsidian plugin in `obsidian`.
 - `app` — TypeScript + CodeMirror 6 UI (no framework). `app/src-tauri` is the thin Tauri 2 shell.
 - `resources` — offline catalogs copied unchanged from Numlex 5.0.1 and verified by SHA-256 checksums.
 - `tools/golden` — Swift and Python tools for recording golden answers from Numlex 5.0.1.
 - `tools/units.py` — generates the unit tables from the Swift catalog.
+
+### Obsidian plugin (prototype)
+
+`obsidian` holds a plugin that answers ` ```numlex ` blocks in notes, both
+rendered and while they are typed. It runs the same engine, built from
+`crates/numlex-wasm` as WebAssembly, and takes its settings from `app/src`.
+Once a note shows such a block, it downloads exchange rates from
+`open.er-api.com` every hour and keeps the last ones on the device for use offline.
+
+```sh
+brew install rustup
+"$(brew --prefix rustup)/bin/rustup" toolchain install 1.95.0 --profile minimal --target wasm32-wasip1
+npm --prefix obsidian install
+npm --prefix obsidian run engine
+npm --prefix obsidian run build
+npm --prefix obsidian test
+npm --prefix obsidian run compare
+```
+
+`compare` checks that both builds of the engine give the same answers to the
+golden recordings. To try the plugin, copy `main.js`, `manifest.json` and
+`styles.css` from `obsidian/dist` to `.obsidian/plugins/numlex` of a vault.
 
 ### Golden recordings
 
