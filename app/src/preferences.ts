@@ -4,7 +4,7 @@ import { version } from "../package.json";
 import darkIcon from "../src-tauri/icons/app-icon-dark.png";
 import lightIcon from "../src-tauri/icons/app-icon-light.png";
 import * as backend from "./backend.ts";
-import type { Face, Family, Preview, RowPreview, TaxPreset } from "./backend.ts";
+import type { Face, Family, Preview, RowPreview, TaxPreset, Vault } from "./backend.ts";
 import { dot, el, icon, type IconName, isMac, shortcut } from "./dom.ts";
 import { type Item, openMenu } from "./menu.ts";
 import { showMessage } from "./message.ts";
@@ -31,7 +31,7 @@ import {
 import { type Key, languages, t } from "./strings.ts";
 import { checkForUpdates } from "./updates.ts";
 
-type Section = "general" | "notebook" | "editing" | "numbers" | "dates" | "styling" | "constants" | "about";
+type Section = "general" | "notebook" | "editing" | "numbers" | "dates" | "styling" | "constants" | "obsidian" | "about";
 const sections: [Section, Key, IconName][] = [
   ["general", "settingsGeneral", "gear"],
   ["notebook", "settingsNotebook", "book"],
@@ -40,6 +40,7 @@ const sections: [Section, Key, IconName][] = [
   ["dates", "settingsDatesTimes", "calendar"],
   ["styling", "settingsStyling", "paintbrush"],
   ["constants", "settingsConstants", "fn"],
+  ["obsidian", "settingsObsidian", "gem"],
   ["about", "settingsAbout", "info"],
 ];
 /** The dialog opens where it was left. */
@@ -58,6 +59,8 @@ export function openSettings(
   let families: Family[] = [];
   let taxPresets: TaxPreset[] = [];
   let holidayRegions: string[] = [];
+  /** Not read yet, or `null` when this build has no plugin. */
+  let vaults: Vault[] | null | undefined;
   let zoneStatusSetters: ((state: string) => void)[] = [];
   let zoneRequest = 0;
   let recordingQuick = false;
@@ -407,6 +410,7 @@ export function openSettings(
         t("deleteUnit"), (preview) => preview.units),
     ],
 
+    obsidian: () => [obsidianSection()],
     about: () => [
       el("section", { class: "about-hero" },
         el("img", {
@@ -546,6 +550,52 @@ export function openSettings(
           el("span", { class: "icon-label" }, title),
         );
       }));
+  }
+
+  /** Only when the section opens: reading the vaults can make macOS ask the user. */
+  async function loadVaults() {
+    if (section !== "obsidian") return;
+    try {
+      vaults = await backend.obsidianVaults();
+    } catch (error) {
+      console.error("No vaults:", error);
+      vaults = [];
+    }
+    if (section === "obsidian" && dialog.open) redraw();
+  }
+
+  function obsidianSection() {
+    const install = (vault: Vault) => {
+      const title = t(vault.state === "missing" ? "obsidianInstall" : "obsidianUpdate");
+      const button = el("button", {
+        class: "button",
+        "aria-label": `${title}: ${vault.name}`,
+        onclick: () => {
+          button.disabled = true;
+          void backend.installObsidianPlugin(vault.id)
+            .catch((error) => {
+              console.error("Plugin not installed:", error);
+              showMessage(t("obsidianFailed"), String(error));
+            })
+            .finally(loadVaults);
+        },
+      }, title);
+      return button;
+    };
+    const vaultRow = (vault: Vault) => row(
+      vault.name,
+      vault.state === "current" ? el("output", {}, t("obsidianInstalled")) : install(vault),
+      vault.state === "missing" || vault.enabled ? vault.path : t("obsidianTurnOn"),
+      "folder",
+    );
+    const note = (key: Key) => el("p", { class: "note" }, t(key));
+    return el("section", { class: "vaults" },
+      note("obsidianCap"),
+      vaults === null && note("obsidianUnavailable"),
+      vaults?.length === 0 && note("obsidianNoVaults"),
+      ...(vaults ?? []).map(vaultRow),
+      !!vaults?.length && note("obsidianRestart"),
+    );
   }
 
   function updatesSection() {
@@ -1056,7 +1106,7 @@ export function openSettings(
     dialog.setAttribute("aria-label", t("settings"));
     nav.replaceChildren(
       el("h2", {}, t("settings")),
-      ...sections.map(([id, title, symbol]) =>
+      ...sections.filter(([id]) => id !== "obsidian" || backend.inApp).map(([id, title, symbol]) =>
         el("button", {
           "aria-current": id === section ? "page" : undefined,
           onclick: (event: MouseEvent) => {
@@ -1064,6 +1114,7 @@ export function openSettings(
             draw();
             page.scrollTop = 0;
             fadeIn(page);
+            void loadVaults();
             if (event.detail === 0) nav.querySelector<HTMLElement>("[aria-current]")?.focus();
           },
         }, icon(symbol), el("span", {}, t(title)))),
@@ -1105,6 +1156,7 @@ export function openSettings(
   document.body.append(dialog);
   dialog.showModal();
   dialog.focus();
+  void loadVaults();
   backend.fonts().then((found) => {
     families = found;
     if (section === "styling" && dialog.open) draw();

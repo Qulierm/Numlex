@@ -30,6 +30,7 @@ const paths = {
   check: '<path d="M4.5 9.5l3 3 6-7"/>',
   list: '<path d="M6.5 5h8M6.5 9h8M6.5 13h8M3.5 5h.01M3.5 9h.01M3.5 13h.01"/>',
   listRect: '<rect x="2.5" y="3.5" width="13" height="11" rx="2.5"/><path d="M5.5 6.5h.01M8 6.5h4.5M5.5 9h.01M8 9h4.5M5.5 11.5h.01M8 11.5h4.5"/>',
+  gem: '<path d="M6 3.2h6l3.2 3.9L9 15 2.8 7.1zM2.8 7.1h12.4M6.6 7.1L9 15l2.4-7.9"/>',
   folder: '<path d="M2.5 5.5A1.5 1.5 0 0 1 4 4h2.6l1.8 1.8H14a1.5 1.5 0 0 1 1.5 1.5v5.2A1.5 1.5 0 0 1 14 14H4a1.5 1.5 0 0 1-1.5-1.5z"/>',
   plusCapsule: '<rect x="1" y="2.5" width="16" height="13" rx="6.5"/><path d="M9 6v6M6 9h6"/>',
   arrowRight: '<path d="M3.5 9h11M10.5 5l4 4-4 4"/>',

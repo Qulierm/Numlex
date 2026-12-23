@@ -259,6 +259,20 @@ export const downloadUpdate = (onStep: (step: UpdateStep) => void) =>
 export const cancelUpdate = () => invoke<void>("cancel_update");
 /** Ends the app when it works. */
 export const installUpdate = () => invoke<void>("install_update");
+
+export interface Vault {
+  id: string;
+  name: string;
+  path: string;
+  state: "missing" | "outdated" | "current";
+  /** Obsidian runs the plugin there. */
+  enabled: boolean;
+}
+
+/** `null` when this build has no plugin inside. */
+export const obsidianVaults = () => invoke<Vault[] | null>("obsidian_vaults");
+export const installObsidianPlugin = (id: string) => invoke<void>("install_obsidian_plugin", { id });
+
 export const printPage = () =>
   inApp ? invoke<void>("print_main") : Promise.resolve(window.print());
 export const prepareDragFile = (name: string, content: string) =>

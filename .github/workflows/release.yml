@@ -14,6 +14,10 @@ on:
 permissions:
   contents: write
 
+env:
+  # A release never goes out without the Obsidian plugin.
+  NUMLEX_REQUIRE_PLUGIN: "1"
+
 jobs:
   meta:
     runs-on: ubuntu-latest
@@ -25,8 +29,51 @@ jobs:
           TAG="${{ github.event.inputs.tag || github.ref_name }}"
           echo "version=$TAG" >> "$GITHUB_OUTPUT"
 
-  windows:
+  # The Obsidian plugin is the same on every system, and the app carries it inside.
+  plugin:
     needs: meta
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.meta.outputs.version }}
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: |
+            app/package-lock.json
+            obsidian/package-lock.json
+
+      - name: Install Rust with its WebAssembly target
+        run: rustup toolchain install 1.95.0 --profile minimal --target wasm32-wasip1
+
+      - name: Install dependencies
+        run: |
+          npm --prefix app ci
+          npm --prefix obsidian ci
+
+      - name: Build and test the plugin
+        run: |
+          npm --prefix obsidian run engine
+          npm --prefix obsidian run build
+          npm --prefix obsidian test
+
+      - name: Keep the plugin for the apps
+        uses: actions/upload-artifact@v4
+        with:
+          name: obsidian-plugin
+          path: |
+            obsidian/dist/main.js
+            obsidian/dist/styles.css
+            obsidian/dist/manifest.json
+          if-no-files-found: error
+
+  windows:
+    needs: [meta, plugin]
     runs-on: windows-latest
     steps:
       - name: Preserve LF line endings for embedded resource checksums
@@ -49,6 +96,12 @@ jobs:
 
       - name: Cache Rust build artifacts
         uses: swatinem/rust-cache@v2
+
+      - name: Get the Obsidian plugin
+        uses: actions/download-artifact@v4
+        with:
+          name: obsidian-plugin
+          path: obsidian/dist
 
       - name: Install frontend dependencies
         working-directory: app
@@ -84,7 +137,7 @@ jobs:
           if-no-files-found: error
 
   linux:
-    needs: meta
+    needs: [meta, plugin]
     runs-on: ubuntu-22.04
     steps:
       - name: Checkout repository
@@ -121,6 +174,12 @@ jobs:
 
       - name: Cache Rust build artifacts
         uses: swatinem/rust-cache@v2
+
+      - name: Get the Obsidian plugin
+        uses: actions/download-artifact@v4
+        with:
+          name: obsidian-plugin
+          path: obsidian/dist
 
       - name: Install frontend dependencies
         working-directory: app
@@ -162,6 +221,7 @@ jobs:
       - name: Download Windows and Linux assets
         uses: actions/download-artifact@v4
         with:
+          pattern: release-*
           path: release-assets
           merge-multiple: true
 
@@ -205,6 +265,12 @@ jobs:
 
       - name: Cache Rust build artifacts
         uses: swatinem/rust-cache@v2
+
+      - name: Get the Obsidian plugin
+        uses: actions/download-artifact@v4
+        with:
+          name: obsidian-plugin
+          path: obsidian/dist
 
       - name: Install frontend dependencies
         working-directory: app

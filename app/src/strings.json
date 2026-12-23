@@ -347,7 +347,17 @@
     "updatesInstalling": "Installing the update…",
     "updatesInstallFailed": "The update could not be installed. Your version stays as it is.",
     "weatherUnavailable": "Weather unavailable",
-    "locationUnavailable": "Location unavailable"
+    "locationUnavailable": "Location unavailable",
+    "settingsObsidian": "Obsidian",
+    "obsidianCap": "Calculates ```numlex blocks right in your Obsidian notes. Choose the vaults to add the plugin to.",
+    "obsidianInstall": "Install",
+    "obsidianUpdate": "Update",
+    "obsidianInstalled": "Installed",
+    "obsidianTurnOn": "Turn on Numlex in Obsidian: Settings → Community plugins.",
+    "obsidianRestart": "Restart Obsidian after installing or updating the plugin.",
+    "obsidianNoVaults": "No Obsidian vaults were found on this computer.",
+    "obsidianUnavailable": "This build does not include the plugin.",
+    "obsidianFailed": "The plugin could not be installed."
   },
   "ru": {
     "newSheet": "Новый лист",
@@ -698,7 +708,17 @@
     "updatesInstalling": "Обновление устанавливается…",
     "updatesInstallFailed": "Не удалось установить обновление. Осталась прежняя версия.",
     "weatherUnavailable": "Погода недоступна",
-    "locationUnavailable": "Местоположение недоступно"
+    "locationUnavailable": "Местоположение недоступно",
+    "settingsObsidian": "Obsidian",
+    "obsidianCap": "Считает блоки ```numlex прямо в заметках Obsidian. Выберите хранилища, в которые нужно добавить плагин.",
+    "obsidianInstall": "Установить",
+    "obsidianUpdate": "Обновить",
+    "obsidianInstalled": "Установлен",
+    "obsidianTurnOn": "Включите Numlex в Obsidian: «Настройки» → «Сторонние плагины».",
+    "obsidianRestart": "После установки или обновления плагина перезапустите Obsidian.",
+    "obsidianNoVaults": "На этом компьютере нет хранилищ Obsidian.",
+    "obsidianUnavailable": "В этой сборке нет плагина.",
+    "obsidianFailed": "Не удалось установить плагин."
   },
   "de": {
     "newSheet": "Neues Blatt",
@@ -1048,7 +1068,17 @@
     "updatesInstalling": "Das Update wird installiert…",
     "updatesInstallFailed": "Das Update konnte nicht installiert werden. Die bisherige Version bleibt erhalten.",
     "weatherUnavailable": "Wetter nicht verfügbar",
-    "locationUnavailable": "Standort nicht verfügbar"
+    "locationUnavailable": "Standort nicht verfügbar",
+    "settingsObsidian": "Obsidian",
+    "obsidianCap": "Berechnet ```numlex-Blöcke direkt in Ihren Obsidian-Notizen. Wählen Sie die Vaults, die das Plugin erhalten sollen.",
+    "obsidianInstall": "Installieren",
+    "obsidianUpdate": "Aktualisieren",
+    "obsidianInstalled": "Installiert",
+    "obsidianTurnOn": "Aktivieren Sie Numlex in Obsidian: Einstellungen → Externe Erweiterungen.",
+    "obsidianRestart": "Starten Sie Obsidian nach dem Installieren oder Aktualisieren des Plugins neu.",
+    "obsidianNoVaults": "Auf diesem Computer wurden keine Obsidian-Vaults gefunden.",
+    "obsidianUnavailable": "Dieser Build enthält das Plugin nicht.",
+    "obsidianFailed": "Das Plugin konnte nicht installiert werden."
   },
   "fr": {
     "newSheet": "Nouvelle feuille",
@@ -1398,7 +1428,17 @@
     "updatesInstalling": "Installation de la mise à jour…",
     "updatesInstallFailed": "La mise à jour n’a pas pu être installée. Votre version reste en place.",
     "weatherUnavailable": "Météo indisponible",
-    "locationUnavailable": "Emplacement indisponible"
+    "locationUnavailable": "Emplacement indisponible",
+    "settingsObsidian": "Obsidian",
+    "obsidianCap": "Calcule les blocs ```numlex directement dans vos notes Obsidian. Choisissez les coffres où ajouter le plugin.",
+    "obsidianInstall": "Installer",
+    "obsidianUpdate": "Mettre à jour",
+    "obsidianInstalled": "Installé",
+    "obsidianTurnOn": "Activez Numlex dans Obsidian : Paramètres → Modules complémentaires.",
+    "obsidianRestart": "Redémarrez Obsidian après avoir installé ou mis à jour le plugin.",
+    "obsidianNoVaults": "Aucun coffre Obsidian n’a été trouvé sur cet ordinateur.",
+    "obsidianUnavailable": "Cette version ne contient pas le plugin.",
+    "obsidianFailed": "Impossible d’installer le plugin."
   },
   "it": {
     "newSheet": "Nuovo foglio",
@@ -1748,7 +1788,17 @@
     "updatesInstalling": "Installazione dell’aggiornamento…",
     "updatesInstallFailed": "Impossibile installare l’aggiornamento. Resta la versione attuale.",
     "weatherUnavailable": "Meteo non disponibile",
-    "locationUnavailable": "Posizione non disponibile"
+    "locationUnavailable": "Posizione non disponibile",
+    "settingsObsidian": "Obsidian",
+    "obsidianCap": "Calcola i blocchi ```numlex direttamente nelle note di Obsidian. Scegli i vault in cui aggiungere il plugin.",
+    "obsidianInstall": "Installa",
+    "obsidianUpdate": "Aggiorna",
+    "obsidianInstalled": "Installato",
+    "obsidianTurnOn": "Attiva Numlex in Obsidian: Impostazioni → Plugin della comunità.",
+    "obsidianRestart": "Riavvia Obsidian dopo aver installato o aggiornato il plugin.",
+    "obsidianNoVaults": "Nessun vault di Obsidian trovato su questo computer.",
+    "obsidianUnavailable": "Questa build non include il plugin.",
+    "obsidianFailed": "Impossibile installare il plugin."
   },
   "zh": {
     "newSheet": "新建工作表",
@@ -2097,6 +2147,16 @@
     "updatesInstalling": "正在安装更新…",
     "updatesInstallFailed": "无法安装更新。当前版本保持不变。",
     "weatherUnavailable": "天气不可用",
-    "locationUnavailable": "位置不可用"
+    "locationUnavailable": "位置不可用",
+    "settingsObsidian": "Obsidian",
+    "obsidianCap": "直接在 Obsidian 笔记中计算 ```numlex 代码块。请选择要添加插件的仓库。",
+    "obsidianInstall": "安装",
+    "obsidianUpdate": "更新",
+    "obsidianInstalled": "已安装",
+    "obsidianTurnOn": "在 Obsidian 中启用 Numlex：设置 → 第三方插件。",
+    "obsidianRestart": "安装或更新插件后，请重新启动 Obsidian。",
+    "obsidianNoVaults": "未在此电脑上找到 Obsidian 仓库。",
+    "obsidianUnavailable": "此版本不包含该插件。",
+    "obsidianFailed": "无法安装插件。"
   }
 }

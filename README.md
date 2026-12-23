@@ -172,8 +172,13 @@ npm --prefix obsidian run compare
 ```
 
 `compare` checks that both builds of the engine give the same answers to the
-golden recordings. To try the plugin, copy `main.js`, `manifest.json` and
-`styles.css` from `obsidian/dist` to `.obsidian/plugins/numlex` of a vault.
+golden recordings.
+
+The app carries the built plugin inside and puts it into a vault from
+Settings → Obsidian; turning it on stays with the user, in Obsidian. An app built
+before the plugin has none, and the section says so. By hand, copy `main.js`,
+`manifest.json` and `styles.css` from `obsidian/dist` to
+`.obsidian/plugins/numlex` of a vault.
 
 ### Golden recordings
 
@@ -216,7 +221,7 @@ swift run TemporalGolden tools/golden/temporal_corpus.tsv > golden/temporal.tsv
 - With regional separators, Swift does not color numbers.
 - Swift copies negative money as `$-5.00`. Here it is `-$5.00`.
 - A sheet without a name of its own is named after its first line with text. Swift takes the first line it can calculate, so sheets that start with a heading or a note stay `Sheet 5`.
-- Extra desktop-only features: custom folder icons, saved color presets, and an in-app sidebar menu button on Windows/Linux instead of a legacy Win32 menu bar.
+- Extra desktop-only features: custom folder icons, saved color presets, installing the Obsidian plugin from the settings, and an in-app sidebar menu button on Windows/Linux instead of a legacy Win32 menu bar.
 
 One platform limitation: `chrono-tz` stops its DST tables after 2099, while Foundation keeps applying the last rule. Timezone results through 2099 match; far-future summer timestamps can differ by an hour.
 

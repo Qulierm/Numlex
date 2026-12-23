@@ -150,6 +150,8 @@ window reaches the shell only through `app/src/backend.ts`.
   address needs a good reason and the user's agreement.
 - Send nothing but the query itself. No telemetry or analytics.
 - Without a connection everything else keeps working, with cached data.
+- The Obsidian plugin goes only into vaults that Obsidian itself lists; the page names
+  one by its ID. Never turn the plugin on for the user or touch its `data.json`.
 - `open_url` opens only `https://`. Do not add commands that let the page read,
   write or run anything it names itself; files go through the system dialogs.
 - Put user text into the page with `textContent` or `el(...)`, not `innerHTML`.
@@ -244,6 +246,8 @@ open -n "../target/debug/bundle/macos/Numlex Desktop.app" --args --data-dir /tmp
 | `NUMLEX_DATA_DIR` | Data directory, like `--data-dir` |
 | `NUMLEX_MACOS_STORE` | A `store.json` to import instead of the macOS app's own |
 | `NUMLEX_UPDATE_URL` | Another HTTPS update manifest; debug builds also take `http://127.0.0.1:…` |
+| `NUMLEX_OBSIDIAN_LIST` | An `obsidian.json` with test vaults instead of the user's own |
+| `NUMLEX_REQUIRE_PLUGIN` | Fails the build of the app when the Obsidian plugin was not built before it |
 | `NUMLEX_GOLDEN` | Directory with full recordings for `cargo test` |
 | `NUMLEX_SHOW` | How many golden differences to print |
 
@@ -293,6 +297,8 @@ git diff --check
 - Updates install only packages signed for exactly their version. The public key is
   in `tauri.conf.json`; the private one is a secret of the GitHub repository and
   only `sign-release.yml` uses it. Without it installed copies never update again.
+- The app embeds `obsidian/dist`. Before a release build on your own Mac, build the
+  engine and the plugin again and set `NUMLEX_REQUIRE_PLUGIN=1`; GitHub does both.
 - A release ends with `latest.json` among its files. It goes to the website last,
   unchanged, as `public/desktop/latest.json`. When GitHub had no Mac, upload
   `Numlex-<version>-macOS-arm64.dmg`, `Numlex.dmg` and

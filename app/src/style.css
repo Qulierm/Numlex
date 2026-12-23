@@ -1199,6 +1199,21 @@ dialog:focus {
   flex: none;
 }
 
+.vaults .note {
+  margin: 0 0 12px;
+  color: var(--secondary);
+}
+
+.vaults .row + .note {
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.vaults small {
+  overflow-wrap: anywhere;
+}
+
 .row > output {
   max-width: 70%;
   color: var(--secondary);

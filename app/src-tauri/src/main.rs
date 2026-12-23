@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod obsidian;
 mod updates;
 
 use numlex_shell::{Request, Shell};
@@ -716,6 +717,8 @@ fn main() {
             updates::download_update,
             updates::cancel_update,
             updates::install_update,
+            obsidian::obsidian_vaults,
+            obsidian::install_obsidian_plugin,
             prepare_drag_file,
             remove_drag_file,
             pick_sheet_file,
