@@ -247,6 +247,18 @@ jobs:
     needs: [meta, publish]
     runs-on: macos-latest
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            target: aarch64-apple-darwin
+            upload_alias: true
+          - arch: x64
+            target: x86_64-apple-darwin
+            upload_alias: false
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "12.3"
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -262,9 +274,13 @@ jobs:
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
 
       - name: Cache Rust build artifacts
         uses: swatinem/rust-cache@v2
+        with:
+          key: release-macos-${{ matrix.arch }}
 
       - name: Get the Obsidian plugin
         uses: actions/download-artifact@v4
@@ -278,21 +294,26 @@ jobs:
 
       - name: Build macOS app and DMG
         working-directory: app
-        run: npx tauri build --bundles app,dmg
+        run: npx tauri build --target ${{ matrix.target }} --bundles app,dmg
 
       - name: Upload the macOS files to the release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.meta.outputs.version }}
         run: |
-          DMG=$(ls target/release/bundle/dmg/*.dmg | head -n 1)
-          cp "$DMG" "Numlex-${TAG}-macOS-arm64.dmg"
-          cp "$DMG" "Numlex.dmg"
+          BUNDLE="target/${{ matrix.target }}/release/bundle"
+          DMG=$(ls "$BUNDLE/dmg/"*.dmg | head -n 1)
+          ARCH="${{ matrix.arch }}"
+          cp "$DMG" "Numlex-${TAG}-macOS-${ARCH}.dmg"
           # In-app updates replace the app with the one in this archive.
-          COPYFILE_DISABLE=1 tar -czf "Numlex-${TAG}-macOS-arm64.app.tar.gz" \
-            -C target/release/bundle/macos "Numlex Desktop.app"
-          gh release upload "$TAG" "Numlex-${TAG}-macOS-arm64.dmg" "Numlex.dmg" \
-            "Numlex-${TAG}-macOS-arm64.app.tar.gz" --clobber -R "${{ github.repository }}"
+          COPYFILE_DISABLE=1 tar -czf "Numlex-${TAG}-macOS-${ARCH}.app.tar.gz" \
+            -C "$BUNDLE/macos" "Numlex Desktop.app"
+          FILES="Numlex-${TAG}-macOS-${ARCH}.dmg Numlex-${TAG}-macOS-${ARCH}.app.tar.gz"
+          if [ "${{ matrix.upload_alias }}" = "true" ]; then
+            cp "$DMG" "Numlex.dmg"
+            FILES="$FILES Numlex.dmg"
+          fi
+          gh release upload "$TAG" $FILES --clobber -R "${{ github.repository }}"
 
   sign:
     needs: [meta, macos]

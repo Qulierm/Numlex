@@ -20,6 +20,7 @@ CONFIG = Path(__file__).parent.parent / "app/src-tauri/tauri.conf.json"
 PACKAGES = {
     "windows-x86_64-nsis": "Numlex-{}-Windows-x64-setup.exe",
     "darwin-aarch64-app": "Numlex-{}-macOS-arm64.app.tar.gz",
+    "darwin-x86_64-app": "Numlex-{}-macOS-x64.app.tar.gz",
     "linux-x86_64-appimage": "Numlex-{}-Linux-x86_64.AppImage",
     "linux-x86_64-deb": "Numlex-{}-Linux-amd64.deb",
 }

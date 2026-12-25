@@ -86,7 +86,7 @@ and tests define the behavior of the current branch.
 
 The [latest release](https://github.com/Qulierm/Numlex/releases/latest) has packages for every system:
 
-- **macOS** (Apple silicon): open the disk image and drag **Numlex Desktop.app** into Applications.
+- **macOS** (12.3+, Apple silicon & Intel): open the disk image (`arm64` or `x64`) and drag **Numlex Desktop.app** into Applications.
 - **Windows** (x64): run the installer, or use the portable program without installing.
 - **Linux** (x86_64): a `.deb` package or an AppImage.
 

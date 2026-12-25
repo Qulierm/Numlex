@@ -8,6 +8,18 @@ on:
 jobs:
   build-macos:
     runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            target: aarch64-apple-darwin
+            run_tests: true
+          - arch: x64
+            target: x86_64-apple-darwin
+            run_tests: false
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "12.3"
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -21,30 +33,36 @@ jobs:
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
 
       - name: Cache Rust build artifacts
         uses: swatinem/rust-cache@v2
+        with:
+          key: macos-${{ matrix.arch }}
 
       - name: Install frontend dependencies
         working-directory: app
         run: npm ci
 
       - name: Run frontend checks
+        if: matrix.run_tests
         working-directory: app
         run: |
           npx tsc --noEmit
           npm test
 
       - name: Run Rust tests
+        if: matrix.run_tests
         run: cargo test --workspace
 
       - name: Build macOS app and DMG
         working-directory: app
-        run: npx tauri build --bundles dmg
+        run: npx tauri build --target ${{ matrix.target }} --bundles dmg
 
       - name: Upload macOS DMG
         uses: actions/upload-artifact@v4
         with:
-          name: numlex-desktop-macos-arm64-dmg
-          path: target/release/bundle/dmg/*.dmg
+          name: numlex-desktop-macos-${{ matrix.arch }}-dmg
+          path: target/${{ matrix.target }}/release/bundle/dmg/*.dmg
           if-no-files-found: error

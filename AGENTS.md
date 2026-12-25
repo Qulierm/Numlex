@@ -187,7 +187,7 @@ window reaches the shell only through `app/src/backend.ts`.
   them out of unrelated changes.
 - TypeScript is strict, imports carry `.ts`, and types use `import type`. No enums
   or parameter properties: Node runs the tests without compiling them.
-- The page has to work in Safari 15 and Chrome 105 web views.
+- The page has to work in Safari 15.4 (macOS 12.3+) and Chrome 105 web views.
 - Add a dependency only when it saves real work. `package.json` pins the exact
   versions of what the page uses. `Cargo.lock` and `package-lock.json` change
   only together with a dependency.
@@ -302,6 +302,8 @@ git diff --check
   engine and the plugin again and set `NUMLEX_REQUIRE_PLUGIN=1`; GitHub does both.
 - A release ends with `latest.json` among its files. It goes to the website last,
   unchanged, as `public/desktop/latest.json`. When GitHub had no Mac, upload
-  `Numlex-<version>-macOS-arm64.dmg`, `Numlex.dmg` and
-  `Numlex-<version>-macOS-arm64.app.tar.gz` by hand and run "Sign release".
+  `Numlex-<version>-macOS-arm64.dmg`, `Numlex.dmg`,
+  `Numlex-<version>-macOS-arm64.app.tar.gz`,
+  `Numlex-<version>-macOS-x64.dmg` and
+  `Numlex-<version>-macOS-x64.app.tar.gz` by hand and run "Sign release".
 - Never read, print or commit private keys or certificates.
